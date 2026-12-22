@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>DEVANTO | دعوة أمين المخزن التجريبية</title>
+  <style>
+    :root { color-scheme: light; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f5f8; color: #172033; }
+    main { width: min(92vw, 440px); box-sizing: border-box; padding: 28px; background: white; border: 1px solid #e1e6ee; border-radius: 16px; box-shadow: 0 12px 34px #17203312; }
+    h1 { margin: 0 0 8px; font-size: 23px; }
+    p { color: #586477; line-height: 1.7; }
+    label { display: block; margin: 16px 0 7px; font-weight: 700; }
+    input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #cbd3df; border-radius: 9px; font-size: 16px; }
+    button { width: 100%; margin-top: 16px; padding: 13px; border: 0; border-radius: 9px; background: #1d4ed8; color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #e8edf5; color: #172033; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .hidden { display: none; }
+    #status { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 16px; padding: 12px; border-radius: 9px; background: #f3f5f8; color: #172033; }
+    .notice { font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DEVANTO</h1>
+  <p>بوابة إدارية لإرسال دعوة حساب أمين المخزن التجريبي فقط.</p>
+
+  <section id="login">
+    <label for="email">بريد مسؤول النظام</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">كلمة المرور</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button id="loginBtn" type="button">تسجيل الدخول والتحقق من الصلاحية</button>
+  </section>
+
+  <section id="admin" class="hidden">
+    <p id="adminInfo">تم التحقق من صلاحية مسؤول النظام.</p>
+    <p class="notice">لن تُرسل الدعوة تلقائيًا. الإرسال لا يحدث إلا عند الضغط على الزر أدناه.</p>
+    <button id="inviteBtn" type="button">إرسال دعوة حساب الاختبار</button>
+    <button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button>
+  </section>
+
+  <div id="status" role="status" aria-live="polite">لم يتم تسجيل الدخول بعد.</div>
+</main>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
+
+  const SUPABASE_URL = "https://zigmswmjgfriacjgafiu.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC";
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false
+    }
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const loginSection = $("login");
+  const adminSection = $("admin");
+  const statusBox = $("status");
+  const loginBtn = $("loginBtn");
+  const inviteBtn = $("inviteBtn");
+  let adminVerified = false;
+
+  function status(message) {
+    statusBox.textContent = message;
+  }
+
+  loginBtn.addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || !password) {
+      status("أدخل البريد الإلكتروني وكلمة المرور.");
+      return;
+    }
+
+    loginBtn.disabled = true;
+    status("جارٍ التحقق من بيانات الدخول...");
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data.user) throw new Error("فشل تسجيل الدخول. راجع بيانات الدخول.");
+
+      const { data: isAdmin, error: roleError } = await supabase.rpc("is_admin");
+      if (roleError || isAdmin !== true) {
+        await supabase.auth.signOut();
+        throw new Error("هذا الحساب لا يملك صلاحية مسؤول النظام. لم يتم إرسال أي دعوة.");
+      }
+
+      adminVerified = true;
+      $("password").value = "";
+      loginSection.classList.add("hidden");
+      adminSection.classList.remove("hidden");
+      status("تم تسجيل الدخول والتحقق من صلاحية الأدمن. لم يتم إرسال دعوة حتى الآن.");
+    } catch (err) {
+      adminVerified = false;
+      status(err?.message || "تعذر إكمال تسجيل الدخول.");
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  inviteBtn.addEventListener("click", async () => {
+    if (!adminVerified) {
+      status("انتهت حالة التحقق. سجّل الدخول مرة أخرى.");
+      return;
+    }
+    if (!window.confirm("تأكيد إرسال دعوة حساب أمين المخزن التجريبي إلى البريد المحدد داخل دالة الاختبار؟")) return;
+
+    inviteBtn.disabled = true;
+    status("جارٍ استدعاء دالة الاختبار...");
+    try {
+      const { data, error } = await supabase.functions.invoke("invite-warehouse-keeper-test", {
+        body: {}
+      });
+      if (error) throw new Error(error.message || "فشل استدعاء دالة الاختبار.");
+      status(JSON.stringify(data, null, 2));
+    } catch (err) {
+      status(err?.message || "حدث خطأ أثناء استدعاء دالة الاختبار.");
+    } finally {
+      inviteBtn.disabled = false;
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    adminVerified = false;
+    adminSection.classList.add("hidden");
+    loginSection.classList.remove("hidden");
+    status("تم تسجيل الخروج. لم يتم إرسال دعوة إضافية.");
+  });
+</script>
+</body>
+</html>
