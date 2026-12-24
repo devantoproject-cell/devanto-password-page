@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | العملاء</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;color:#d2e2d9;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.back{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none}.light,.back{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:#fff}.wrap{max-width:1150px;margin:24px auto;padding:0 14px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{font-size:23px;margin:0}.muted{font-size:12px;color:#718078;margin-top:7px}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:12px;margin:16px 0;font-size:13px;line-height:1.8}.error{background:#fff0ef;color:#9a3029}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.filters input,.filters select{background:#fff;border:1px solid #dce5df;border-radius:10px;padding:12px;font:inherit;color:#17352c;min-width:160px;flex:1}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.pill{background:#fff;border:1px solid #e0e8e3;border-radius:12px;padding:11px 15px;font-size:13px}.pill b{font-size:18px;color:#176b4e;margin-right:5px}.tablebox{background:#fff;border:1px solid #e0e8e3;border-radius:14px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:right;padding:12px 11px;border-bottom:1px solid #edf1ee;font-size:13px;white-space:nowrap}th{background:#f7faf8;color:#5d7066;position:sticky;top:0}tr:last-child td{border-bottom:0}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f3eb;color:#216342;font-size:11px}.suspended{background:#fff0e2;color:#8a4b12}.archived{background:#eee;color:#666}.hold{color:#9a3029;font-weight:bold}.empty{text-align:center;padding:28px;color:#718078}.footer{text-align:center;color:#849189;font-size:12px;padding:24px}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="sub" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a class="back" href="./admin.html">العودة للوحة المسؤول</a><button class="light" id="refresh">تحديث</button><button class="danger" id="logout">خروج</button></div></header>
+<main class="wrap">
+<div class="head"><div><h1>سجل العملاء</h1><div class="muted">عرض وفلترة بيانات العملاء — لا توجد عمليات تعديل في هذه الصفحة.</div></div><div class="muted" id="loadedAt"></div></div>
+<div id="message" class="notice">جارٍ التحقق من صلاحيات مسؤول النظام وتحميل العملاء...</div>
+<div class="filters"><input id="search" type="search" placeholder="ابحث بالاسم أو كود العميل أو الهاتف"><select id="status"><option value="">كل الحالات</option><option value="active">نشط</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></div>
+<div class="summary"><div class="pill">العملاء المعروضون <b id="shown">—</b></div><div class="pill">إجمالي ما تم تحميله <b id="total">—</b></div></div>
+<div class="tablebox"><table><thead><tr><th>كود العميل</th><th>اسم العميل</th><th>الهاتف</th><th>المحافظة</th><th>المركز</th><th>الرصيد الافتتاحي</th><th>حد الائتمان</th><th>الحالة</th><th>موقف الائتمان</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+<div class="footer">DEVANTO — بيانات العملاء للعرض فقط · صلاحيات Supabase RLS هي المتحكمة في الوصول</div>
+</main>
+<script>
+const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id);let customers=[];
+function message(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
+function money(v){return Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";}
+function render(){
+ const term=$("search").value.trim().toLocaleLowerCase(),status=$("status").value;
+ const list=customers.filter(c=>(!status||c.status===status)&&(!term||[c.name,c.customer_code,c.phone,c.governorate,c.center].some(v=>String(v||"").toLocaleLowerCase().includes(term))));
+ $("shown").textContent=list.length.toLocaleString("ar-EG");$("total").textContent=customers.length.toLocaleString("ar-EG");
+ $("rows").innerHTML=list.length?list.map(c=>{const st=c.status||"active";const statusText={active:"نشط",suspended:"موقوف",archived:"مؤرشف"}[st]||st;return '<tr><td>'+esc(c.customer_code||"—")+'</td><td><b>'+esc(c.name||"—")+'</b></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.governorate||"—")+'</td><td>'+esc(c.center||"—")+'</td><td>'+money(c.opening_balance)+'</td><td>'+money(c.credit_limit)+'</td><td><span class="status '+esc(st)+'">'+statusText+'</span></td><td>'+(c.credit_hold?'<span class="hold">إيقاف ائتماني</span>':"طبيعي")+'</td></tr>'}).join(""):'<tr><td colspan="9" class="empty">لا توجد نتائج مطابقة.</td></tr>';
+}
+function esc(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function load(){
+ $("refresh").disabled=true;
+ try{
+  const {data:{user},error:ue}=await client.auth.getUser();
+  if(ue||!user){message("انتهت الجلسة. سجّل الدخول مرة أخرى.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),900);return;}
+  const {data:p,error:pe}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+  if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){message("الوصول لمسؤول النظام النشط فقط. سيتم إعادتك للدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1200);return;}
+  $("identity").textContent="مسؤول النظام · "+(user.email||"");
+  const {data,error}=await client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,credit_limit,credit_hold,status,created_at").order("name",{ascending:true}).limit(500);
+  if(error)throw error;
+  customers=data||[];render();
+  $("loadedAt").textContent="آخر تحديث: "+new Intl.DateTimeFormat("ar-EG",{timeStyle:"short",dateStyle:"short"}).format(new Date());
+  message("تم تحميل بيانات العملاء بنجاح. المعروض حتى 500 سجل في هذه الصفحة، وجميع العمليات للقراءة فقط.");
+ }catch(e){message("تعذر تحميل العملاء: "+(e.message||"خطأ غير معروف"),true);$("rows").innerHTML='<tr><td colspan="9" class="empty">تعذر تحميل البيانات.</td></tr>';}
+ finally{$("refresh").disabled=false;}
+}
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("status").addEventListener("change",render);
+$("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html")});load();
+</script></body></html>
