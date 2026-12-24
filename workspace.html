@@ -20,7 +20,8 @@
  <div class="section"><h3>فحص مرتجعات العملاء</h3><div class="muted">فحص الكميات وتحديد الصالح للإعادة أو الإصلاح أو التالف أو المرفوض. اعتماد المرتجع النهائي يظل للإدارة.</div><div id="warehouseReturns"></div></div>
  <div class="section"><h3>طلبات إرجاع المصنع</h3><div class="muted">متابعة الطلبات وحالاتها فقط؛ الاعتماد أو الرفض للإدارة.</div><div id="factoryReturns"></div></div>
  <div class="section"><h3>سجل طلبات التحميل</h3><div class="muted">عرض آخر الطلبات بكل الحالات، بما فيها المستلمة والمرفوضة والملغاة.</div><div id="loadingHistory"></div></div>
-</section>\n<section class="section"><h2>مساحات العمل المتاحة</h2><div class="modules" id="modules"></div></section>
+</section>
+<section class="section"><h2>مساحات العمل المتاحة</h2><div class="modules" id="modules"></div></section>
 <div class="footer">DEVANTO — كل إجراء تنفيذي يمر عبر دوال Supabase المحمية وتحقق الصلاحيات.</div>
 </main>
 <script>
@@ -131,7 +132,7 @@ async function renderWarehouseExtras(){
  $("warehouseExtras").hidden=false;
  await Promise.all([renderWarehouseReturns(),renderFactoryReturns(),renderLoadingHistory()]);
 }
-\nasync function count(table){
+async function count(table){
  const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
  if(error)return {value:"—",state:"غير متاح من صلاحيات الحساب"};
  return {value:(count??0).toLocaleString("ar-EG"),state:"قراءة مباشرة من قاعدة البيانات"};
@@ -190,7 +191,7 @@ $("warehouseExtras").addEventListener("click",async ev=>{
   await renderWarehouseExtras();
  }catch(e){msg(e.message||"تعذر تنفيذ المهمة.",true);btn.disabled=false;}
 });
-\n$("refresh").addEventListener("click",load);
+$("refresh").addEventListener("click",load);
 $("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 load();
 </script></body></html>
