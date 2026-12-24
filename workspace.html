@@ -12,7 +12,8 @@
 <main class="wrap">
 <div class="head"><div><h1 id="title">لوحة العمل</h1><div class="muted" id="subtitle">ملخص بيانات حسابك من قاعدة بيانات DEVANTO</div></div><div class="muted" id="today"></div></div>
 <div id="message" class="notice">جارٍ التحقق من الصلاحيات...</div>
-<section class="grid" id="metrics"></section>\n<section class="section warehouse-panel" id="warehousePanel" hidden><h2>تنفيذ تجهيز طلبات التحميل</h2><div class="muted">يتم تنفيذ التجهيز من خلال دوال Supabase المحمية فقط.</div><div id="loadingRequests"></div></section>
+<section class="grid" id="metrics"></section>
+<section class="section warehouse-panel" id="warehousePanel" hidden><h2>تنفيذ تجهيز طلبات التحميل</h2><div class="muted">يتم تنفيذ التجهيز من خلال دوال Supabase المحمية فقط.</div><div id="loadingRequests"></div></section>
 <section class="section"><h2>مساحات العمل المتاحة</h2><div class="modules" id="modules"></div></section>
 <div class="footer">DEVANTO — البيانات المعروضة محكومة بصلاحيات Supabase RLS. هذه اللوحة لا تنفذ تعديلات على السجلات.</div>
 </main>
@@ -92,7 +93,8 @@ async function load(){
   $("metrics").innerHTML=cfg.metrics.map(m=>'<div class="card"><div class="label">'+m[0]+'</div><div class="num">…</div><div class="state">جارٍ التحميل</div></div>').join("");
   const values=await Promise.all(cfg.metrics.map(m=>count(m[1])));
   $("metrics").innerHTML=cfg.metrics.map((m,i)=>'<div class="card"><div class="label">'+m[0]+'</div><div class="num">'+values[i].value+'</div><div class="state">'+values[i].state+'</div></div>').join("");
-  if(profile.role==="warehouse_keeper") await renderWarehousePanel();\n  const failed=values.filter(v=>v.value==="—").length;
+  if(profile.role==="warehouse_keeper") await renderWarehousePanel();
+  const failed=values.filter(v=>v.value==="—").length;
   msg(failed?"تم فتح لوحة الدور. بعض المؤشرات غير متاحة حسب صلاحيات قاعدة البيانات، ولم يتم تجاوز أي صلاحية.":"تم التحقق من الدور وتحميل المؤشرات المسموح بها. هذه الصفحة للعرض فقط حاليًا.");
  }catch(e){msg(e.message||"تعذر تحميل لوحة الدور.",true);if(/الجلسة/.test(e.message||"")){await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1000);}}
  finally{$("refresh").disabled=false;}
