@@ -16,7 +16,7 @@
 <h2>دعوة مستخدم جديد</h2>
 <form id="inviteForm">
 <label for="email">البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com">
-<label for="role">الدور</label><select id="role" required><option value="rep">مندوب</option><option value="warehouse_keeper">أمين مخزن</option><option value="owner" selected>صاحب المصنع</option><option value="accountant">محاسب</option><option value="admin">مسؤول نظام</option></select>
+<label for="role">الدور</label><select id="role" required><option value="rep">مندوب</option><option value="warehouse_keeper">أمين مخزن</option><option value="owner" selected>صاحب المصنع</option><option value="admin">مسؤول نظام</option></select>
 <button id="inviteBtn" type="submit">إرسال دعوة</button>
 </form>
 <p class="muted">سيُرسل النظام دعوة إلى البريد المختار. لا تشارك كلمة مرور أي مستخدم.</p>
@@ -49,7 +49,7 @@ async function loadUsers(){
   tbody.innerHTML=(data.users||[]).map(u=>'<tr><td>'+escapeHtml(u.email||"—")+'</td><td>'+roleName(u.role)+'</td><td>'+(u.is_deleted?"مؤرشف":u.is_active?"نشط":"غير نشط")+'</td><td>'+(u.email_confirmed?"مؤكد":"بانتظار التأكيد")+'</td></tr>').join("")||'<tr><td colspan="4">لا توجد حسابات.</td></tr>';
  }catch(e){tbody.innerHTML='<tr><td colspan="4">'+escapeHtml(e.message)+'</td></tr>';}
 }
-function roleName(r){return ({admin:"مسؤول النظام",rep:"مندوب",warehouse_keeper:"أمين مخزن",owner:"صاحب المصنع",accountant:"محاسب"})[r]||"غير محدد";}
+function roleName(r){return ({admin:"مسؤول النظام",rep:"مندوب",warehouse_keeper:"أمين مخزن",owner:"صاحب المصنع"})[r]||"غير محدد";}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function init(){
  try{
