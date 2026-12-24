@@ -5,14 +5,14 @@
 <meta name="theme-color" content="#102b25"><title>DEVANTO | لوحة العمل</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:22px;font-weight:bold;letter-spacing:1px}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.actions{display:flex;gap:8px}button{border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer}.light{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:white}.wrap{max-width:1100px;margin:25px auto;padding:0 15px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{margin:0;font-size:24px}.muted{font-size:13px;color:#718078;margin-top:7px}.notice{padding:13px 15px;border-radius:12px;background:#e8f1ec;color:#28533f;font-size:13px;line-height:1.8;margin:18px 0}.error{background:#fff0ef;color:#9a3029}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}.card{background:white;border:1px solid #e0e8e3;border-radius:15px;padding:18px;min-height:112px}.label{font-size:13px;color:#65766e}.num{font-size:29px;font-weight:bold;color:#176b4e;margin-top:12px;font-variant-numeric:tabular-nums}.state{font-size:11px;color:#849189;margin-top:7px}.section{margin-top:25px}.section h2{font-size:17px}.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.module{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px}.module b{display:block;margin-bottom:7px}.module span{font-size:12px;color:#718078;line-height:1.8}.footer{text-align:center;color:#849189;font-size:12px;padding:28px 10px}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:22px;font-weight:bold;letter-spacing:1px}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.actions{display:flex;gap:8px}button{border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer}.light{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:white}.wrap{max-width:1100px;margin:25px auto;padding:0 15px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{margin:0;font-size:24px}.muted{font-size:13px;color:#718078;margin-top:7px}.notice{padding:13px 15px;border-radius:12px;background:#e8f1ec;color:#28533f;font-size:13px;line-height:1.8;margin:18px 0}.error{background:#fff0ef;color:#9a3029}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}.card{background:white;border:1px solid #e0e8e3;border-radius:15px;padding:18px;min-height:112px}.label{font-size:13px;color:#65766e}.num{font-size:29px;font-weight:bold;color:#176b4e;margin-top:12px;font-variant-numeric:tabular-nums}.state{font-size:11px;color:#849189;margin-top:7px}.section{margin-top:25px}.section h2{font-size:17px}.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.module{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px}.module b{display:block;margin-bottom:7px}.module span{font-size:12px;color:#718078;line-height:1.8}.warehouse-panel{margin-top:25px}.request-card{background:#fff;border:1px solid #dce7e0;border-radius:14px;padding:16px;margin:12px 0}.request-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.item-row{display:grid;grid-template-columns:1fr 100px;gap:10px;align-items:center;border-top:1px solid #edf1ee;padding:10px 0}.qty{width:100%;padding:10px;border:1px solid #cbd8d0;border-radius:8px;font-size:16px}.primary{background:#176b4e;color:white}.muted-btn{background:#e6eee9;color:#17352c}.footer{text-align:center;color:#849189;font-size:12px;padding:28px 10px}
 </style></head>
 <body>
 <header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الحساب...</div></div><div class="actions"><button class="light" id="refresh">تحديث البيانات</button><button class="danger" id="logout">تسجيل الخروج</button></div></header>
 <main class="wrap">
 <div class="head"><div><h1 id="title">لوحة العمل</h1><div class="muted" id="subtitle">ملخص بيانات حسابك من قاعدة بيانات DEVANTO</div></div><div class="muted" id="today"></div></div>
 <div id="message" class="notice">جارٍ التحقق من الصلاحيات...</div>
-<section class="grid" id="metrics"></section>
+<section class="grid" id="metrics"></section>\n<section class="section warehouse-panel" id="warehousePanel" hidden><h2>تنفيذ تجهيز طلبات التحميل</h2><div class="muted">يتم تنفيذ التجهيز من خلال دوال Supabase المحمية فقط.</div><div id="loadingRequests"></div></section>
 <section class="section"><h2>مساحات العمل المتاحة</h2><div class="modules" id="modules"></div></section>
 <div class="footer">DEVANTO — البيانات المعروضة محكومة بصلاحيات Supabase RLS. هذه اللوحة لا تنفذ تعديلات على السجلات.</div>
 </main>
@@ -24,6 +24,51 @@ const roleConfig={
  rep:{name:"مندوب المبيعات",title:"لوحة المندوب",desc:"متابعة العملاء المسندين إليك والزيارات والتحصيلات ووعود السداد.",metrics:[["عملائي","customers"],["زياراتي","visits"],["تحصيلاتي","collections"],["وعود السداد","customer_payment_promises"],["فواتيري","invoices"],["مرتجعاتي","returns"],["استحقاقات عمولتي","commission_accruals"]],modules:[["العملاء","العملاء المسندون إلى حسابك فقط."],["الزيارات","سجل الزيارات التي سجلتها."],["التحصيل ووعود السداد","متابعة التحصيلات والوعود المرتبطة بعملائك."],["الفواتير والمرتجعات","متابعة عملياتك حسب صلاحيات الحساب."]]},
  warehouse_keeper:{name:"أمين المخزن",title:"لوحة أمين المخزن",desc:"متابعة طلبات التحميل وتجهيز الأصناف وأرصدة المخزون.",metrics:[["طلبات التحميل","loading_requests"],["بنود التحميل","loading_request_items"],["أصناف مخزون المصنع","factory_stock"],["أرصدة السيارات","vehicle_stock"],["المرتجعات","returns"],["طلبات إرجاع المصنع","factory_return_requests"]],modules:[["طلبات التحميل","متابعة الطلبات وتجهيز الكميات."],["مخزون المصنع","متابعة الكميات المتاحة والمحجوزة."],["مخزون السيارات","متابعة الأرصدة وحركات السيارات."],["المرتجعات","متابعة المرتجعات والبنود المرتبطة بها."]]}
 };
+function esc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function renderWarehousePanel(){
+ const panel=$("warehousePanel");
+ if(!panel || !panel.hidden){} 
+ panel.hidden=false;
+ const host=$("loadingRequests");host.innerHTML='<div class="notice">جارٍ تحميل الطلبات...</div>';
+ const {data,error}=await client.from("loading_requests")
+  .select("id,request_number,status,created_at,loading_request_items(id,requested_quantity,prepared_quantity,variant_id,product_variants(color,size,barcode,product_models(model_name,model_code)))")
+  .in("status",["submitted","preparing"]).order("created_at",{ascending:false});
+ if(error){host.innerHTML='<div class="notice error">تعذر قراءة طلبات التحميل: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد طلبات تحميل قيد التجهيز حاليًا.</div>';return;}
+ host.innerHTML=data.map(req=>{
+  const items=(req.loading_request_items||[]).map(item=>{
+   const v=item.product_variants||{},m=v.product_models||{};
+   const title=[m.model_name||m.model_code,v.color,v.size,v.barcode].filter(Boolean).join(" · ")||"صنف";
+   const current=item.prepared_quantity??item.requested_quantity;
+   return '<div class="item-row"><div><b>'+esc(title)+'</b><div class="muted">المطلوب: '+esc(item.requested_quantity)+' · المجهز سابقًا: '+esc(item.prepared_quantity??"—")+'</div></div>'+
+    (req.status==="preparing"?'<input class="qty prep-qty" type="number" inputmode="numeric" min="0" max="'+Number(item.requested_quantity)+'" step="1" value="'+Number(current)+'" data-item-id="'+esc(item.id)+'" aria-label="الكمية المجهزة">':'<span class="muted">بانتظار بدء التجهيز</span>')+'</div>';
+  }).join("");
+  const action=req.status==="submitted"
+   ?'<button class="primary" data-action="start" data-request="'+esc(req.id)+'">بدء التجهيز وحجز المخزون</button>'
+   :'<button class="primary" data-action="save" data-request="'+esc(req.id)+'">حفظ الكميات المجهزة</button>';
+  return '<article class="request-card"><div class="request-head"><div><b>طلب تحميل '+esc(req.request_number)+'</b><div class="muted">الحالة: '+(req.status==="submitted"?"مُرسل للتجهيز":"قيد التجهيز")+'</div></div>'+action+'</div><div style="margin-top:12px">'+items+'</div></article>';
+ }).join("");
+}
+$("loadingRequests").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("button[data-action]");if(!btn)return;
+ const requestId=btn.dataset.request;btn.disabled=true;
+ try{
+  if(btn.dataset.action==="start"){
+   const {data,error}=await client.rpc("prepare_loading_request",{p_request_id:requestId});
+   if(error)throw error;
+   msg("بدأ تجهيز الطلب وتم حجز الكميات المطلوبة بنجاح.");
+  }else{
+   const card=btn.closest(".request-card");
+   const inputs=[...card.querySelectorAll(".prep-qty")];
+   const prepared_items=inputs.map(input=>({item_id:input.dataset.itemId,quantity:Number(input.value)}));
+   if(!prepared_items.length||prepared_items.some(x=>!Number.isInteger(x.quantity)||x.quantity<0))throw new Error("راجع الكميات؛ يجب إدخال أعداد صحيحة غير سالبة.");
+   const {data,error}=await client.rpc("record_loading_preparation",{p_request_id:requestId,p_prepared_items:prepared_items});
+   if(error)throw error;
+   msg("تم حفظ كميات التجهيز وتحرير أي فرق غير مجهز من الحجز.");
+  }
+  await renderWarehousePanel();
+ }catch(e){msg(e.message||"تعذر تنفيذ العملية.",true);btn.disabled=false;}
+});
 function msg(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
 async function count(table){
  const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
@@ -47,7 +92,7 @@ async function load(){
   $("metrics").innerHTML=cfg.metrics.map(m=>'<div class="card"><div class="label">'+m[0]+'</div><div class="num">…</div><div class="state">جارٍ التحميل</div></div>').join("");
   const values=await Promise.all(cfg.metrics.map(m=>count(m[1])));
   $("metrics").innerHTML=cfg.metrics.map((m,i)=>'<div class="card"><div class="label">'+m[0]+'</div><div class="num">'+values[i].value+'</div><div class="state">'+values[i].state+'</div></div>').join("");
-  const failed=values.filter(v=>v.value==="—").length;
+  if(profile.role==="warehouse_keeper") await renderWarehousePanel();\n  const failed=values.filter(v=>v.value==="—").length;
   msg(failed?"تم فتح لوحة الدور. بعض المؤشرات غير متاحة حسب صلاحيات قاعدة البيانات، ولم يتم تجاوز أي صلاحية.":"تم التحقق من الدور وتحميل المؤشرات المسموح بها. هذه الصفحة للعرض فقط حاليًا.");
  }catch(e){msg(e.message||"تعذر تحميل لوحة الدور.",true);if(/الجلسة/.test(e.message||"")){await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1000);}}
  finally{$("refresh").disabled=false;}
