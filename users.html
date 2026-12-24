@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | المستخدمون والأمان</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:white;padding:18px 20px}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:900px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid #e0e8e3;border-radius:16px;padding:18px;margin:14px 0}.card h1,.card h2{margin:0 0 14px;font-size:19px}label{display:block;font-size:13px;margin:13px 0 6px;font-weight:bold}input,select{width:100%;padding:12px;border:1px solid #ccd8d1;border-radius:10px;font:inherit;background:#fff}button,.back{display:inline-block;border:0;border-radius:10px;padding:12px 16px;background:#176b4e;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer;margin-top:14px}button:disabled{opacity:.55}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px}.error{background:#fff0ef;color:#9a3029}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}td,th{text-align:right;padding:11px;border-bottom:1px solid #e8eeea}th{color:#62736a}.muted{color:#718078;font-size:12px}
+</style></head>
+<body>
+<header class="top"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></header>
+<main class="wrap">
+<a class="back" href="./admin.html">العودة للوحة الإدارة</a>
+<section class="card"><h1>المستخدمون والأمان</h1><div id="status" class="notice">جارٍ التحقق من صلاحيات مسؤول النظام...</div></section>
+<section class="card">
+<h2>دعوة مستخدم جديد</h2>
+<form id="inviteForm">
+<label for="email">البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com">
+<label for="role">الدور</label><select id="role" required><option value="rep">مندوب</option><option value="warehouse_keeper">أمين مخزن</option><option value="owner" selected>صاحب المصنع</option><option value="accountant">محاسب</option><option value="admin">مسؤول نظام</option></select>
+<button id="inviteBtn" type="submit">إرسال دعوة</button>
+</form>
+<p class="muted">سيُرسل النظام دعوة إلى البريد المختار. لا تشارك كلمة مرور أي مستخدم.</p>
+</section>
+<section class="card"><h2>حسابات النظام</h2><button id="reload" type="button">تحديث قائمة المستخدمين</button><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>الحالة</th><th>تأكيد البريد</th></tr></thead><tbody id="users"><tr><td colspan="4">جارٍ التحميل...</td></tr></tbody></table></div></section>
+</main>
+<script>
+const supabase=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const statusEl=document.getElementById("status"),tbody=document.getElementById("users");
+function say(t,error=false){statusEl.textContent=t;statusEl.className=error?"notice error":"notice";}
+async function callAdmin(body){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session)throw new Error("انتهت الجلسة؛ سجّل الدخول مرة أخرى.");
+ const {data,error}=await supabase.functions.invoke("user-account-admin",{body});
+ if(error)throw new Error(error.message||"تعذر الاتصال بخدمة إدارة المستخدمين.");
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+async function loadUsers(){
+ tbody.innerHTML='<tr><td colspan="4">جارٍ التحميل...</td></tr>';
+ try{
+  const data=await callAdmin({action:"list"});
+  tbody.innerHTML=(data.users||[]).map(u=>'<tr><td>'+escapeHtml(u.email||"—")+'</td><td>'+roleName(u.role)+'</td><td>'+(u.is_deleted?"مؤرشف":u.is_active?"نشط":"غير نشط")+'</td><td>'+(u.email_confirmed?"مؤكد":"بانتظار التأكيد")+'</td></tr>').join("")||'<tr><td colspan="4">لا توجد حسابات.</td></tr>';
+ }catch(e){tbody.innerHTML='<tr><td colspan="4">'+escapeHtml(e.message)+'</td></tr>';}
+}
+function roleName(r){return ({admin:"مسؤول النظام",rep:"مندوب",warehouse_keeper:"أمين مخزن",owner:"صاحب المصنع",accountant:"محاسب"})[r]||"غير محدد";}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function init(){
+ try{
+  const {data:{user},error}=await supabase.auth.getUser();
+  if(error||!user)throw new Error("سجّل الدخول بحساب مسؤول النظام أولًا.");
+  const {data:role,error:roleError}=await supabase.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+  if(roleError||!role||role.role!=="admin"||role.is_active!==true||role.is_deleted===true)throw new Error("هذه الصفحة مخصصة لمسؤول النظام النشط فقط.");
+  document.getElementById("identity").textContent="مسؤول النظام · "+user.email;
+  say("تم التحقق من صلاحيات مسؤول النظام.");
+  await loadUsers();
+ }catch(e){say(e.message,true);document.getElementById("inviteBtn").disabled=true;}
+}
+document.getElementById("inviteForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=document.getElementById("inviteBtn");btn.disabled=true;
+ try{
+  const email=document.getElementById("email").value.trim().toLowerCase(),role=document.getElementById("role").value;
+  const data=await callAdmin({action:"invite",email,role});
+  say("تم إرسال الدعوة إلى "+email+" بالدور: "+roleName(data.role)+". اطلب من المستخدم فتح البريد وتعيين كلمة المرور.");
+  document.getElementById("email").value="";await loadUsers();
+ }catch(err){say(err.message,true);}
+ finally{btn.disabled=false;}
+});
+document.getElementById("reload").addEventListener("click",loadUsers);
+init();
+</script></body></html>
