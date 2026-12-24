@@ -14,8 +14,14 @@
 <div id="message" class="notice">جارٍ التحقق من الصلاحيات...</div>
 <section class="grid" id="metrics"></section>
 <section class="section warehouse-panel" id="warehousePanel" hidden><h2>تنفيذ تجهيز طلبات التحميل</h2><div class="muted">يتم تنفيذ التجهيز من خلال دوال Supabase المحمية فقط.</div><div id="loadingRequests"></div></section>
-<section class="section"><h2>مساحات العمل المتاحة</h2><div class="modules" id="modules"></div></section>
-<div class="footer">DEVANTO — البيانات المعروضة محكومة بصلاحيات Supabase RLS. هذه اللوحة لا تنفذ تعديلات على السجلات.</div>
+
+<section class="section warehouse-panel" id="warehouseExtras" hidden>
+ <h2>باقي مهام المخزن</h2>
+ <div class="section"><h3>فحص مرتجعات العملاء</h3><div class="muted">فحص الكميات وتحديد الصالح للإعادة أو الإصلاح أو التالف أو المرفوض. اعتماد المرتجع النهائي يظل للإدارة.</div><div id="warehouseReturns"></div></div>
+ <div class="section"><h3>طلبات إرجاع المصنع</h3><div class="muted">متابعة الطلبات وحالاتها فقط؛ الاعتماد أو الرفض للإدارة.</div><div id="factoryReturns"></div></div>
+ <div class="section"><h3>سجل طلبات التحميل</h3><div class="muted">عرض آخر الطلبات بكل الحالات، بما فيها المستلمة والمرفوضة والملغاة.</div><div id="loadingHistory"></div></div>
+</section>\n<section class="section"><h2>مساحات العمل المتاحة</h2><div class="modules" id="modules"></div></section>
+<div class="footer">DEVANTO — كل إجراء تنفيذي يمر عبر دوال Supabase المحمية وتحقق الصلاحيات.</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -76,7 +82,56 @@ $("loadingRequests").addEventListener("click",async ev=>{
   await renderWarehousePanel();
  }catch(e){msg(e.message||"تعذر تنفيذ العملية.",true);btn.disabled=false;}
 });
-async function count(table){
+
+async function renderLoadingHistory(){
+ const host=$("loadingHistory");
+ const {data,error}=await client.from("loading_requests")
+  .select("id,request_number,status,created_at,submitted_at,received_at,rejected_at,cancelled_at")
+  .order("created_at",{ascending:false}).limit(30);
+ if(error){host.innerHTML='<div class="notice error">تعذر تحميل سجل التحميل: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد طلبات تحميل مسجلة.</div>';return;}
+ const labels={draft:"مسودة",submitted:"مُرسل للتجهيز",preparing:"قيد التجهيز",ready:"جاهز للاستلام",received:"تم الاستلام",rejected:"مرفوض",cancelled:"ملغي"};
+ host.innerHTML='<div class="request-card">'+data.map(r=>'<div class="item-row"><div><b>'+esc(r.request_number)+'</b><div class="muted">'+esc(new Date(r.created_at).toLocaleString("ar-EG"))+'</div></div><b>'+esc(labels[r.status]||r.status)+'</b></div>').join("")+'</div>';
+}
+async function renderWarehouseReturns(){
+ const host=$("warehouseReturns");
+ const {data,error}=await client.from("returns")
+  .select("id,amount,reason,status,created_at,return_items(id,variant_id,quantity,unit_price,sellable_quantity,repair_quantity,damaged_quantity,rejected_quantity,inspected_at,product_variants(color,size,barcode,product_models(model_name,model_code)))")
+  .eq("status","pending").order("created_at",{ascending:false});
+ if(error){host.innerHTML='<div class="notice error">تعذر تحميل مرتجعات العملاء: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد مرتجعات عملاء معلقة للفحص حاليًا.</div>';return;}
+ host.innerHTML=data.map(r=>{
+  const items=(r.return_items||[]).map(it=>{
+   const v=it.product_variants||{},m=v.product_models||{};
+   const title=[m.model_name||m.model_code,v.color,v.size,v.barcode].filter(Boolean).join(" · ")||"صنف";
+   const done=!!it.inspected_at;
+   return '<div class="request-card return-item-card" data-item="'+esc(it.id)+'" data-quantity="'+Number(it.quantity)+'"><b>'+esc(title)+'</b><div class="muted">الكمية المرتجعة: '+Number(it.quantity)+' · سعر الوحدة: '+esc(it.unit_price)+'</div>'+
+    (done?'<div class="notice">تم فحص هذا البند بالفعل.</div>':
+    '<div class="item-row"><label>صالح</label><input class="qty inspect-sellable" type="number" min="0" step="1" value="0"></div>'+
+    '<div class="item-row"><label>يحتاج إصلاح</label><input class="qty inspect-repair" type="number" min="0" step="1" value="0"></div>'+
+    '<div class="item-row"><label>تالف</label><input class="qty inspect-damaged" type="number" min="0" step="1" value="0"></div>'+
+    '<div class="item-row"><label>مرفوض</label><input class="qty inspect-rejected" type="number" min="0" step="1" value="'+Number(it.quantity)+'"></div>'+
+    '<button class="primary" data-action="inspect-return" data-item="'+esc(it.id)+'">حفظ فحص البند</button>')+'</div>';
+  }).join("");
+  return '<article class="request-card"><div class="request-head"><div><b>مرتجع #'+esc(r.id.slice(0,8))+'</b><div class="muted">'+esc(r.reason||"بدون سبب مسجل")+' · '+esc(r.amount)+'</div></div></div>'+items+
+   '<div style="margin-top:12px"><input class="qty reject-return-reason" placeholder="سبب رفض المرتجع (إلزامي)"><button class="danger" data-action="reject-return" data-return="'+esc(r.id)+'" style="margin-top:8px">رفض المرتجع بالكامل</button></div></article>';
+ }).join("");
+}
+async function renderFactoryReturns(){
+ const host=$("factoryReturns");
+ const {data,error}=await client.from("factory_return_requests")
+  .select("id,request_number,status,reason,created_at,reviewed_at,factory_return_request_items(quantity)")
+  .order("created_at",{ascending:false}).limit(30);
+ if(error){host.innerHTML='<div class="notice error">تعذر تحميل طلبات إرجاع المصنع: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد طلبات إرجاع للمصنع.</div>';return;}
+ const labels={pending:"بانتظار مراجعة الإدارة",approved:"تم الاعتماد",rejected:"مرفوض"};
+ host.innerHTML='<div class="request-card">'+data.map(r=>'<div class="item-row"><div><b>'+esc(r.request_number)+'</b><div class="muted">'+esc(r.reason||"")+' · البنود: '+(r.factory_return_request_items||[]).length+' · الكمية: '+(r.factory_return_request_items||[]).reduce((n,i)=>n+Number(i.quantity||0),0)+'</div></div><b>'+esc(labels[r.status]||r.status)+'</b></div>').join("")+'</div>';
+}
+async function renderWarehouseExtras(){
+ $("warehouseExtras").hidden=false;
+ await Promise.all([renderWarehouseReturns(),renderFactoryReturns(),renderLoadingHistory()]);
+}
+\nasync function count(table){
  const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
  if(error)return {value:"—",state:"غير متاح من صلاحيات الحساب"};
  return {value:(count??0).toLocaleString("ar-EG"),state:"قراءة مباشرة من قاعدة البيانات"};
@@ -98,13 +153,44 @@ async function load(){
   $("metrics").innerHTML=cfg.metrics.map(m=>'<div class="card"><div class="label">'+m[0]+'</div><div class="num">…</div><div class="state">جارٍ التحميل</div></div>').join("");
   const values=await Promise.all(cfg.metrics.map(m=>count(m[1])));
   $("metrics").innerHTML=cfg.metrics.map((m,i)=>'<div class="card"><div class="label">'+m[0]+'</div><div class="num">'+values[i].value+'</div><div class="state">'+values[i].state+'</div></div>').join("");
-  if(profile.role==="warehouse_keeper") await renderWarehousePanel();
+  if(profile.role==="warehouse_keeper"){await renderWarehousePanel();await renderWarehouseExtras();}
   const failed=values.filter(v=>v.value==="—").length;
-  msg(failed?"تم فتح لوحة الدور. بعض المؤشرات غير متاحة حسب صلاحيات قاعدة البيانات، ولم يتم تجاوز أي صلاحية.":"تم التحقق من الدور وتحميل المؤشرات المسموح بها. هذه الصفحة للعرض فقط حاليًا.");
+  msg(failed?"تم فتح لوحة الدور. بعض المؤشرات غير متاحة حسب صلاحيات قاعدة البيانات، ولم يتم تجاوز أي صلاحية.":"تم التحقق من الدور وتحميل المؤشرات المسموح بها. تم تحميل المهام والمؤشرات المسموح بها حسب صلاحيات الحساب.");
  }catch(e){msg(e.message||"تعذر تحميل لوحة الدور.",true);if(/الجلسة/.test(e.message||"")){await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1000);}}
  finally{$("refresh").disabled=false;}
 }
-$("refresh").addEventListener("click",load);
+
+$("warehouseExtras").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("button[data-action]");if(!btn)return;
+ const action=btn.dataset.action;btn.disabled=true;
+ try{
+  if(action==="inspect-return"){
+   const card=btn.closest(".return-item-card");
+   const vals={
+    sellable:Number(card.querySelector(".inspect-sellable").value),
+    repair:Number(card.querySelector(".inspect-repair").value),
+    damaged:Number(card.querySelector(".inspect-damaged").value),
+    rejected:Number(card.querySelector(".inspect-rejected").value)
+   };
+   const qty=Number(card.dataset.quantity);
+   if(Object.values(vals).some(v=>!Number.isInteger(v)||v<0)||Object.values(vals).reduce((a,b)=>a+b,0)!==qty)
+    throw new Error("مجموع كميات الفحص يجب أن يساوي الكمية المرتجعة بالضبط.");
+   const {error}=await client.rpc("inspect_return_item",{p_item_id:btn.dataset.item,p_sellable_quantity:vals.sellable,p_repair_quantity:vals.repair,p_damaged_quantity:vals.damaged,p_rejected_quantity:vals.rejected,p_notes:null});
+   if(error)throw error;
+   msg("تم حفظ فحص البند بنجاح.");
+  }else if(action==="reject-return"){
+   const card=btn.closest(".request-card");
+   const reason=card.querySelector(".reject-return-reason").value.trim();
+   if(!reason)throw new Error("اكتب سبب رفض المرتجع أولًا.");
+   if(!window.confirm("تأكيد رفض المرتجع بالكامل؟ سيتم تسجيل كل كمياته كمرفوضة.")){btn.disabled=false;return;}
+   const {error}=await client.rpc("reject_return",{p_return_id:btn.dataset.return,p_rejection_reason:reason});
+   if(error)throw error;
+   msg("تم تسجيل رفض المرتجع.");
+  }
+  await renderWarehouseExtras();
+ }catch(e){msg(e.message||"تعذر تنفيذ المهمة.",true);btn.disabled=false;}
+});
+\n$("refresh").addEventListener("click",load);
 $("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 load();
 </script></body></html>
