@@ -23,7 +23,7 @@ window.forgotPassword=async function(){
  resetButton.disabled=true;
  try{
   const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
-  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://zigmswmjgfriacjgafiu.supabase.co/functions/v1/warehouse-invite-landing"});
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://devantoproject-cell.github.io/devanto-password-page/activate.html"});
   if(error)throw error;
   show("لو البريد مسجل، هيوصلك رابط آمن لإعادة تعيين كلمة المرور. افتح أحدث رسالة واضغط الرابط مرة واحدة.",true);
  }catch(err){show("تعذر إرسال رابط إعادة التعيين: "+(err.message||"حاول مرة أخرى."));}
