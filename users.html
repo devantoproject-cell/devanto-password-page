@@ -21,6 +21,12 @@
 </form>
 <p class="muted">سيُرسل النظام دعوة إلى البريد المختار. لا تشارك كلمة مرور أي مستخدم.</p>
 </section>
+<section class="card">
+<h2>استعادة كلمة مرور صاحب المصنع</h2>
+<p class="muted">ينشئ رابطًا مباشرًا لمرة واحدة للحساب الموجود، دون إرسال بريد أو تغيير كلمة المرور تلقائيًا. لا تشارك الرابط مع أي شخص.</p>
+<button id="ownerRecoveryBtn" type="button">إنشاء رابط استعادة لصاحب المصنع</button>
+<div id="recoveryResult" class="notice" style="display:none;margin-top:12px"></div>
+</section>
 <section class="card"><h2>حسابات النظام</h2><button id="reload" type="button">تحديث قائمة المستخدمين</button><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>الحالة</th><th>تأكيد البريد</th></tr></thead><tbody id="users"><tr><td colspan="4">جارٍ التحميل...</td></tr></tbody></table></div></section>
 </main>
 <script>
@@ -63,6 +69,21 @@ document.getElementById("inviteForm").addEventListener("submit",async e=>{
   say("تم إرسال الدعوة إلى "+email+" بالدور: "+roleName(data.role)+". اطلب من المستخدم فتح البريد وتعيين كلمة المرور.");
   document.getElementById("email").value="";await loadUsers();
  }catch(err){say(err.message,true);}
+ finally{btn.disabled=false;}
+});
+document.getElementById("ownerRecoveryBtn").addEventListener("click",async()=>{
+ const btn=document.getElementById("ownerRecoveryBtn"),box=document.getElementById("recoveryResult");
+ btn.disabled=true;box.style.display="block";box.textContent="جارٍ إنشاء رابط آمن...";
+ try{
+  const data=await callAdmin({action:"generate_recovery_link",email:"modemer074@gmail.com"});
+  if(!data.action_link)throw new Error("لم يرجع النظام رابط الاستعادة.");
+  box.textContent="تم إنشاء رابط استعادة لمرة واحدة. افتحه بنفسك وعيّن كلمة مرور جديدة:";
+  const link=document.createElement("a");
+  link.href=data.action_link;link.target="_blank";link.rel="noopener noreferrer";
+  link.textContent="فتح رابط استعادة كلمة المرور";
+  link.style.display="block";link.style.marginTop="10px";link.style.fontWeight="bold";
+  box.appendChild(link);
+ }catch(err){box.textContent=err.message;box.className="notice error";}
  finally{btn.disabled=false;}
 });
 document.getElementById("reload").addEventListener("click",loadUsers);
