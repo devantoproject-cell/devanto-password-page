@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | لوحة مسؤول النظام</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:22px;font-weight:bold;letter-spacing:1px}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.actions{display:flex;gap:8px}button{border:0;border-radius:10px;padding:10px 15px;font-weight:bold;cursor:pointer}.light{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:white}.wrap{max-width:1100px;margin:26px auto;padding:0 16px}.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}.heading h1{margin:0;font-size:23px}.muted{color:#718078;font-size:13px;margin-top:7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.card{background:#fff;border:1px solid #e0e8e3;border-radius:16px;padding:18px;box-shadow:0 5px 18px #17352c08}.klabel{font-size:13px;color:#65766e}.number{font-size:30px;font-weight:bold;margin-top:12px;color:#176b4e;font-variant-numeric:tabular-nums}.state{font-size:12px;color:#74847c;margin-top:8px}.section{margin-top:24px}.section h2{font-size:17px;margin:0 0 12px}.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.module{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px}.module b{display:block;margin-bottom:7px}.module span{font-size:12px;color:#7b8982}.notice{padding:13px 15px;border-radius:12px;background:#e8f1ec;color:#28533f;font-size:13px;line-height:1.8;margin-top:18px}.error{background:#fff0ef;color:#9a3029}.footer{font-size:12px;color:#849189;text-align:center;padding:28px 12px}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">تحديث البيانات</button><button class="danger" id="logout">تسجيل الخروج</button></div></header>
+<main class="wrap">
+<div class="heading"><div><h1>لوحة مسؤول النظام</h1><div class="muted" id="today"></div></div><div class="muted">ملخص مباشر من قاعدة بيانات DEVANTO</div></div>
+<div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب وتحميل الملخص...</div>
+<section class="grid" id="metrics" aria-live="polite">
+<div class="card"><div class="klabel">العملاء</div><div class="number">—</div></div><div class="card"><div class="klabel">فواتير البيع</div><div class="number">—</div></div><div class="card"><div class="klabel">عمليات التحصيل</div><div class="number">—</div></div><div class="card"><div class="klabel">الزيارات</div><div class="number">—</div></div><div class="card"><div class="klabel">طلبات التحميل</div><div class="number">—</div></div><div class="card"><div class="klabel">المرتجعات</div><div class="number">—</div></div><div class="card"><div class="klabel">تحصيلات معلّقة</div><div class="number">—</div></div><div class="card"><div class="klabel">مرتجعات معلّقة</div><div class="number">—</div></div><div class="card"><div class="klabel">طلبات صرف العمولات</div><div class="number">—</div></div>
+</section>
+<section class="section"><h2>أقسام النظام</h2><div class="modules">
+<div class="module"><b>العملاء والزيارات</b><span>ملفات العملاء والتوزيع والزيارات والمديونيات — الصفحات التفصيلية قيد الربط.</span></div>
+<div class="module"><b>المبيعات والتحصيل</b><span>الفواتير والتحصيلات والخصومات ووعود السداد — الصفحات التفصيلية قيد الربط.</span></div>
+<div class="module"><b>المخازن والسيارات</b><span>طلبات التحميل وأرصدة المخزون والسيارات والمرتجعات — الصفحات التفصيلية قيد الربط.</span></div>
+<div class="module"><b>العمولات والتقارير</b><span>استحقاقات العمولات والصرف والأداء والتقارير — الصفحات التفصيلية قيد الربط.</span></div>
+<div class="module"><b>المستخدمون والأمان</b><span>الأدوار وحالة الحسابات وسجل التدقيق — الصفحات التفصيلية قيد الربط.</span></div>
+</div></section>
+<div class="footer">DEVANTO — لوحة مسؤول النظام · صلاحيات القراءة محكومة بسياسات Supabase RLS</div>
+</main>
+<script>
+const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const message=document.getElementById("message"),metrics=document.getElementById("metrics");
+const defs=[["العملاء","customers"],["فواتير البيع","invoices"],["عمليات التحصيل","collections"],["الزيارات","visits"],["طلبات التحميل","loading_requests"],["المرتجعات","returns"],["تحصيلات معلّقة","collections","pending"],["مرتجعات معلّقة","returns","pending"],["طلبات صرف العمولات","commission_payouts"]];
+function showMessage(t,error=false){message.textContent=t;message.className=error?"notice error":"notice"}
+async function countRows(table,status){let q=client.from(table).select("id",{count:"exact",head:true});if(status)q=q.eq("status",status);const {count,error}=await q;if(error)throw new Error(table+": "+error.message);return count??0;}
+async function loadDashboard(){
+ const refresh=document.getElementById("refresh");refresh.disabled=true;
+ try{
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError||!user){showMessage("انتهت الجلسة. برجاء تسجيل الدخول مرة أخرى.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),900);return;}
+  const {data:profile,error:profileError}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+  if(profileError||!profile||profile.role!=="admin"||profile.is_active!==true||profile.is_deleted===true){showMessage("هذا القسم مخصص لمسؤول النظام النشط فقط. سيتم إعادتك لصفحة الدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1300);return;}
+  document.getElementById("identity").textContent="مسؤول النظام · "+(user.email||"");
+  document.getElementById("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
+  const values=await Promise.all(defs.map(x=>countRows(x[1],x[2])));
+  metrics.innerHTML=defs.map((x,i)=>'<div class="card"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة حسب صلاحيات حسابك</div></div>').join("");
+  showMessage("تم التحقق من حساب مسؤول النظام. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
+ }catch(err){showMessage("تعذر تحميل بعض بيانات الملخص: "+(err.message||"خطأ غير معروف"),true);}
+ finally{refresh.disabled=false;}
+}
+document.getElementById("refresh").addEventListener("click",loadDashboard);
+document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
+loadDashboard();
+</script></body></html>

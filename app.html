@@ -33,7 +33,8 @@ window.loginNow=async function(){
   if(!profile||profile.is_active!==true||profile.is_deleted===true){await client.auth.signOut();throw new Error("الحساب غير نشط أو لا يملك صلاحية دخول النظام.");}
   const roles={owner:"مالك المصنع",admin:"مسؤول النظام",rep:"مندوب مبيعات",warehouse_keeper:"أمين المخزن"};
   if(!roles[profile.role]){await client.auth.signOut();throw new Error("دور الحساب غير معروف.");}
-  form.hidden=true;show("تم تسجيل الدخول بنجاح — "+roles[profile.role]+"\nواجهة العمل الخاصة بالدور لم تُربط بعد.",true);
+  if(profile.role==="admin"){show("تم تسجيل الدخول. جاري فتح لوحة مسؤول النظام...",true);window.location.replace("./admin.html");return;}
+  form.hidden=true;show("تم تسجيل الدخول بنجاح — "+roles[profile.role]+"\nواجهة هذا الدور لم تُربط بعد.",true);
  }catch(err){show(err.message||"تعذر تسجيل الدخول. حاول مرة أخرى.");}
  finally{btn.disabled=false;}
 };
