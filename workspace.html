@@ -198,7 +198,7 @@ async function renderInventoryCounts(){
   }).join("");
   const status=inventoryStatusLabels[count.status]||count.status;
   const footer=count.status==="draft"?'<button class="primary" data-inventory-action="submit-count" data-count="'+esc(count.id)+'">إرسال الجرد لمراجعة الإدارة</button>':(count.status==="rejected"?'<div class="notice error">سبب الرفض: '+esc(count.review_reason||"غير محدد")+'</div>':(count.status==="submitted"?'<div class="notice">بانتظار مراجعة الإدارة. لا يمكن لأمين المخزن اعتماد الفروق.</div>':''));
-  return '<article class="request-card"><div class="request-head"><div><b>'+esc(label)+'</b><div class="muted">'+esc(new Date(count.created_at).toLocaleString("ar-EG"))+'</div></div><b>'+esc(status)+'</b></div>'+rows+footer+'</article>';
+  return '<article class="request-card" data-inventory-count="'+esc(count.id)+'"><div class="request-head"><div><b>'+esc(label)+'</b><div class="muted">'+esc(new Date(count.created_at).toLocaleString("ar-EG"))+'</div></div><b>'+esc(status)+'</b></div>'+rows+footer+'</article>';
  }));
  host.innerHTML=createBox+cards.join("");
 }
@@ -246,15 +246,16 @@ $("inventoryReminders").addEventListener("click",async ev=>{
 $("inventoryCounts").addEventListener("click",async ev=>{
  const btn=ev.target.closest("button[data-inventory-action]");if(!btn)return;
  const action=btn.dataset.inventoryAction;btn.disabled=true;
+ let focusCountId=null;
  try{
   if(action==="create-factory"){
    const {data,error}=await client.rpc("create_inventory_count",{p_warehouse_type:"factory"});
-   if(error)throw error;msg("تم إنشاء مسودة جرد المصنع. ابدأ تسجيل الكميات الفعلية.");
+   if(error)throw error;focusCountId=data;msg("تم فتح مسودة جرد المصنع. إذا كانت هناك مسودة مفتوحة فسيتم استخدامها بدل إنشاء نسخة مكررة.");
   }else if(action==="create-vehicle"){
    const vehicleId=$("inventoryVehicleSelect")?.value;
    if(!vehicleId)throw new Error("اختر السيارة أولًا.");
    const {data,error}=await client.rpc("create_vehicle_inventory_count",{p_vehicle_id:vehicleId});
-   if(error)throw error;msg("تم إنشاء مسودة جرد السيارة المحددة.");
+   if(error)throw error;focusCountId=data;msg("تم فتح مسودة جرد السيارة المحددة. إذا كانت هناك مسودة مفتوحة فسيتم استخدامها بدل إنشاء نسخة مكررة.");
   }else if(action==="save-item"){
    const card=btn.closest(".request-card");
    const qtyInput=card.querySelector(".inventory-counted");
@@ -265,10 +266,18 @@ $("inventoryCounts").addEventListener("click",async ev=>{
    if(error)throw error;msg("تم حفظ كمية الصنف في مسودة الجرد.");
   }else if(action==="submit-count"){
    if(!window.confirm("إرسال الجرد لمراجعة الإدارة؟ لن يمكن تعديل بنوده بعد الإرسال.")){btn.disabled=false;return;}
+   const {data:countItems,error:itemsError}=await client.from("inventory_count_items").select("id,counted_quantity").eq("count_id",btn.dataset.count);
+   if(itemsError)throw itemsError;
+   const missing=(countItems||[]).filter(item=>item.counted_quantity===null).length;
+   if(missing>0)throw new Error("لا يمكن إرسال الجرد بعد. متبقي تسجيل الكمية الفعلية لـ "+missing+" أصناف.");
    const {data,error}=await client.rpc("submit_inventory_count",{p_count_id:btn.dataset.count});
    if(error)throw error;msg("تم إرسال الجرد لمراجعة الإدارة بنجاح.");
   }
   await renderInventoryCounts();
+  if(focusCountId){
+   const target=$("inventoryCounts").querySelector('[data-inventory-count="'+focusCountId+'"]');
+   if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.style.outline="2px solid var(--primary,#2563eb)";target.style.outlineOffset="3px";}
+  }
  }catch(e){msg(e.message||"تعذر تنفيذ عملية الجرد.",true);btn.disabled=false;}
 });
 
