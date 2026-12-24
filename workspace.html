@@ -196,7 +196,7 @@ async function renderInventoryReminders(){
  host.innerHTML=data.map(r=>{
   const vehicle=warehouseActiveVehicles.find(v=>v.id===r.vehicle_id);
   const target=r.target_type==="factory"?"مخزن المصنع":"السيارة "+(vehicle?.display_name||vehicle?.vehicle_code||"المحددة");
-  return '<article class="request-card"><div class="request-head"><b>'+esc(r.title)+'</b><b>'+ (r.status==="acknowledged"?"تم الاطلاع":"بانتظار الاطلاع")+'</b></div><div class="muted">'+esc(target)+' · أسبوع '+esc(r.week_start)+'</div><p>'+esc(r.message)+'</p>'+(r.status==="pending"?'<div class="muted">تذكير جديد - راجع المطلوب ونفّذ الجرد.</div>':'<div class="muted">تم الاطلاع: '+esc(r.acknowledged_at?new Date(r.acknowledged_at).toLocaleString("ar-EG"):"—")+'</div>')+'</article>';
+  return '<article class="request-card"><div class="request-head"><b>'+esc(r.title)+'</b><b>'+ (r.status==="acknowledged"?"تم الاطلاع":"بانتظار الاطلاع")+'</b></div><div class="muted">'+esc(target)+' · أسبوع '+esc(r.week_start)+'</div><p>'+esc(r.message)+'</p>'+(r.status==="pending"?'<button class="muted-btn" data-reminder-ack="'+esc(r.id)+'">تأكيد الاطلاع</button>':'<div class="muted">تم الاطلاع: '+esc(r.acknowledged_at?new Date(r.acknowledged_at).toLocaleString("ar-EG"):"—")+'</div>')+'</article>';
  }).join("");
 }
 async function renderWarehouseMovementLogs(){
@@ -220,6 +220,15 @@ async function renderWarehouseMovementLogs(){
  else html+='<article class="request-card"><b>حركات مخزون السيارات</b>'+(vehicle.data?.length?render(vehicle.data,"vehicle"):'<div class="muted">لا توجد حركات مسجلة.</div>')+'</article>';
  host.innerHTML=html;
 }
+$("inventoryReminders").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("button[data-reminder-ack]");if(!btn)return;
+ btn.disabled=true;
+ try{
+  const {error}=await client.from("inventory_count_reminders").update({status:"acknowledged",acknowledged_at:new Date().toISOString()}).eq("id",btn.dataset.reminderAck).eq("status","pending");
+  if(error)throw error;msg("تم تسجيل الاطلاع على التذكير.");
+  await renderInventoryReminders();
+ }catch(e){msg(e.message||"تعذر تأكيد الاطلاع.",true);btn.disabled=false;}
+});
 $("inventoryCounts").addEventListener("click",async ev=>{
  const btn=ev.target.closest("button[data-inventory-action]");if(!btn)return;
  const action=btn.dataset.inventoryAction;btn.disabled=true;
