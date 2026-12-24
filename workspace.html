@@ -21,7 +21,9 @@
  <div class="section"><h3>طلبات إرجاع المصنع</h3><div class="muted">متابعة الطلبات وحالاتها فقط؛ الاعتماد أو الرفض للإدارة.</div><div id="factoryReturns"></div></div>
  <div class="section"><h3>تفاصيل مخزون المصنع</h3><div id="factoryStockDetails"></div></div>
  <div class="section"><h3>تفاصيل مخزون السيارات</h3><div id="vehicleStockDetails"></div></div>
- <div class="section"><h3>سجل طلبات التحميل</h3><div class="muted">عرض آخر الطلبات بكل الحالات، بما فيها المستلمة والمرفوضة والملغاة.</div><div id="loadingHistory"></div></div>
+ <div class="section"><h3>الجرد الفعلي للمخزون</h3><div class="muted">إنشاء جرد للمصنع أو لسيارة محددة، وتسجيل الكميات الفعلية ثم إرسال الجرد لمراجعة الإدارة. لا يتم تعديل الرصيد إلا بعد اعتماد الإدارة.</div><div id="inventoryCounts"></div></div>
+ <div class="section"><h3>تذكيرات الجرد الأسبوعية</h3><div id="inventoryReminders"></div></div>
+ <div class="section"><h3>سجلات حركة المخزون</h3><div id="warehouseMovementLogs"></div></div>
 </section>
 <section class="section"><h2>مساحات العمل المتاحة</h2><div class="modules" id="modules"></div></section>
 <div class="footer">DEVANTO — كل إجراء تنفيذي يمر عبر دوال Supabase المحمية وتحقق الصلاحيات.</div>
@@ -61,7 +63,7 @@ async function renderWarehousePanel(){
   }).join("");
   const action=req.status==="submitted"
    ?'<button class="primary" data-action="start" data-request="'+esc(req.id)+'">بدء التجهيز وحجز المخزون</button>'
-   :'<button class="primary" data-action="save" data-request="'+esc(req.id)+'">حفظ الكميات المجهزة</button>';
+   :'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-action="save" data-request="'+esc(req.id)+'">حفظ الكميات المجهزة</button><button class="muted-btn" data-action="ready" data-request="'+esc(req.id)+'">اعتماد الجاهزية للاستلام</button></div>';
   return '<article class="request-card"><div class="request-head"><div><b>طلب تحميل '+esc(req.request_number)+'</b><div class="muted">الحالة: '+(req.status==="submitted"?"مُرسل للتجهيز":"قيد التجهيز")+'</div></div>'+action+'</div><div style="margin-top:12px">'+items+'</div></article>';
  }).join("");
 }
@@ -73,7 +75,7 @@ $("loadingRequests").addEventListener("click",async ev=>{
    const {data,error}=await client.rpc("prepare_loading_request",{p_request_id:requestId});
    if(error)throw error;
    msg("بدأ تجهيز الطلب وتم حجز الكميات المطلوبة بنجاح.");
-  }else{
+  }else if(btn.dataset.action==="save"){
    const card=btn.closest(".request-card");
    const inputs=[...card.querySelectorAll(".prep-qty")];
    const prepared_items=inputs.map(input=>({item_id:input.dataset.itemId,quantity:Number(input.value)}));
@@ -81,6 +83,11 @@ $("loadingRequests").addEventListener("click",async ev=>{
    const {data,error}=await client.rpc("record_loading_preparation",{p_request_id:requestId,p_prepared_items:prepared_items});
    if(error)throw error;
    msg("تم حفظ كميات التجهيز وتحرير أي فرق غير مجهز من الحجز.");
+  }else if(btn.dataset.action==="ready"){
+   if(!window.confirm("تأكيد أن الطلب أصبح جاهزًا للاستلام؟")){btn.disabled=false;return;}
+   const {data,error}=await client.rpc("approve_loading_readiness",{p_request_id:requestId});
+   if(error)throw error;
+   msg("تم اعتماد جاهزية الطلب للاستلام.");
   }
   await renderWarehousePanel();
  }catch(e){msg(e.message||"تعذر تنفيذ العملية.",true);btn.disabled=false;}
@@ -146,9 +153,116 @@ async function renderStockDetails(){
  else vehicleHost.innerHTML='<div class="request-card">'+vehicles.data.map(v=>{const car=v.sales_vehicles||{};return '<div class="item-row"><div><b>'+esc(title(v))+'</b><div class="muted">'+esc(car.display_name||car.vehicle_code||"سيارة غير محددة")+' · محجوز للمرتجع: '+Number(v.reserved_return_quantity)+'</div></div><b>الكمية: '+Number(v.quantity)+'</b></div>';}).join("")+'</div>';
 }
 
+
+let warehouseActiveVehicles=[];
+const inventoryStatusLabels={draft:"مسودة - قيد العد",submitted:"مرسل لمراجعة الإدارة",approved:"معتمد وتمت تسوية الرصيد",rejected:"مرفوض - يحتاج إعادة جرد"};
+async function renderInventoryCounts(){
+ const host=$("inventoryCounts");
+ host.innerHTML='<div class="notice">جارٍ تحميل سجلات الجرد...</div>';
+ const [vehicles,counts]=await Promise.all([
+  client.from("sales_vehicles").select("id,vehicle_code,display_name").eq("is_active",true).order("vehicle_code"),
+  client.from("inventory_counts").select("id,warehouse_type,vehicle_id,status,created_at,submitted_at,reviewed_at,review_reason").order("created_at",{ascending:false}).limit(20)
+ ]);
+ if(vehicles.error){host.innerHTML='<div class="notice error">تعذر تحميل قائمة السيارات: '+esc(vehicles.error.message)+'</div>';return;}
+ warehouseActiveVehicles=vehicles.data||[];
+ if(counts.error){host.innerHTML='<div class="notice error">تعذر تحميل سجلات الجرد: '+esc(counts.error.message)+'</div>';return;}
+ const vehicleOptions=warehouseActiveVehicles.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.display_name||v.vehicle_code)+'</option>').join("");
+ const createBox='<div class="request-card"><b>بدء جرد جديد</b><div class="item-row"><div>جرد مخزن المصنع</div><button class="primary" data-inventory-action="create-factory">إنشاء جرد المصنع</button></div><div class="item-row"><div style="flex:1"><label>السيارة المطلوب جردها</label><select class="qty" id="inventoryVehicleSelect">'+vehicleOptions+'</select></div><button class="primary" data-inventory-action="create-vehicle">إنشاء جرد السيارة</button></div></div>';
+ if(!counts.data?.length){host.innerHTML=createBox+'<div class="notice">لا توجد عمليات جرد سابقة.</div>';return;}
+ const cards=await Promise.all(counts.data.map(async count=>{
+  const {data:items,error:itemError}=await client.from("inventory_count_items")
+   .select("id,variant_id,system_quantity,counted_quantity,notes,product_variants(color,size,barcode,product_models(model_name,model_code))")
+   .eq("count_id",count.id).order("variant_id");
+  const vehicle=warehouseActiveVehicles.find(v=>v.id===count.vehicle_id);
+  const label=count.warehouse_type==="factory"?"مخزن المصنع":"سيارة "+(vehicle?.display_name||vehicle?.vehicle_code||"غير محددة");
+  const rows=itemError?'<div class="notice error">تعذر تحميل بنود الجرد: '+esc(itemError.message)+'</div>':(items||[]).map(item=>{
+   const v=item.product_variants||{},m=v.product_models||{};
+   const name=[m.model_name||m.model_code,v.color,v.size,v.barcode].filter(Boolean).join(" · ")||"صنف";
+   const delta=item.counted_quantity===null?"بانتظار العد":(Number(item.counted_quantity)-Number(item.system_quantity));
+   return '<div class="request-card"><b>'+esc(name)+'</b><div class="muted">رصيد النظام: '+Number(item.system_quantity)+' · الفرق: '+esc(delta)+'</div>'+
+    (count.status==="draft"?'<div class="item-row"><input class="qty inventory-counted" type="number" min="0" step="1" value="'+(item.counted_quantity===null?"":Number(item.counted_quantity))+'" placeholder="الكمية الفعلية" data-variant="'+esc(item.variant_id)+'"><input class="qty inventory-notes" type="text" value="'+esc(item.notes||"")+'" placeholder="ملاحظة" data-notes="'+esc(item.variant_id)+'"></div><button class="muted-btn" data-inventory-action="save-item" data-count="'+esc(count.id)+'" data-variant="'+esc(item.variant_id)+'">حفظ كمية الصنف</button>':'<div class="muted">الكمية الفعلية: '+(item.counted_quantity===null?"—":Number(item.counted_quantity))+(item.notes?" · "+esc(item.notes):"")+'</div>')+'</div>';
+  }).join("");
+  const status=inventoryStatusLabels[count.status]||count.status;
+  const footer=count.status==="draft"?'<button class="primary" data-inventory-action="submit-count" data-count="'+esc(count.id)+'">إرسال الجرد لمراجعة الإدارة</button>':(count.status==="rejected"?'<div class="notice error">سبب الرفض: '+esc(count.review_reason||"غير محدد")+'</div>':(count.status==="submitted"?'<div class="notice">بانتظار مراجعة الإدارة. لا يمكن لأمين المخزن اعتماد الفروق.</div>':''));
+  return '<article class="request-card"><div class="request-head"><div><b>'+esc(label)+'</b><div class="muted">'+esc(new Date(count.created_at).toLocaleString("ar-EG"))+'</div></div><b>'+esc(status)+'</b></div>'+rows+footer+'</article>';
+ }));
+ host.innerHTML=createBox+cards.join("");
+}
+async function renderInventoryReminders(){
+ const host=$("inventoryReminders");
+ const {data,error}=await client.from("inventory_count_reminders").select("id,target_type,vehicle_id,week_start,title,message,status,created_at,acknowledged_at").order("created_at",{ascending:false}).limit(30);
+ if(error){host.innerHTML='<div class="notice error">تعذر تحميل التذكيرات: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد تذكيرات جرد مسجلة لهذا الحساب.</div>';return;}
+ host.innerHTML=data.map(r=>{
+  const vehicle=warehouseActiveVehicles.find(v=>v.id===r.vehicle_id);
+  const target=r.target_type==="factory"?"مخزن المصنع":"السيارة "+(vehicle?.display_name||vehicle?.vehicle_code||"المحددة");
+  return '<article class="request-card"><div class="request-head"><b>'+esc(r.title)+'</b><b>'+ (r.status==="acknowledged"?"تم الاطلاع":"بانتظار الاطلاع")+'</b></div><div class="muted">'+esc(target)+' · أسبوع '+esc(r.week_start)+'</div><p>'+esc(r.message)+'</p>'+(r.status==="pending"?'<button class="muted-btn" data-reminder-ack="'+esc(r.id)+'">تأكيد الاطلاع</button>':'<div class="muted">تم الاطلاع: '+esc(r.acknowledged_at?new Date(r.acknowledged_at).toLocaleString("ar-EG"):"—")+'</div>')+'</article>';
+ }).join("");
+}
+async function renderWarehouseMovementLogs(){
+ const host=$("warehouseMovementLogs");
+ const [factory,vehicle]=await Promise.all([
+  client.from("factory_stock_movements").select("created_at,movement_type,quantity,notes,product_variants(color,size,barcode,product_models(model_name,model_code))").order("created_at",{ascending:false}).limit(30),
+  client.from("vehicle_movements").select("created_at,movement_type,quantity,notes,vehicle_id,product_variants(color,size,barcode,product_models(model_name,model_code))").order("created_at",{ascending:false}).limit(30)
+ ]);
+ const vehicles=warehouseActiveVehicles;
+ const movementLabel={loading_out:"صرف تحميل",loading_in:"استلام",return_in:"مرتجع",adjustment_in:"تسوية زيادة",adjustment_out:"تسوية عجز",factory_return_out:"إرجاع للمصنع"};
+ const render=(rows,type)=>rows.map(r=>{
+  const p=r.product_variants||{},m=p.product_models||{};
+  const name=[m.model_name||m.model_code,p.color,p.size,p.barcode].filter(Boolean).join(" · ")||"صنف";
+  const car=type==="vehicle"?(vehicles.find(v=>v.id===r.vehicle_id)?.display_name||vehicles.find(v=>v.id===r.vehicle_id)?.vehicle_code||"سيارة غير محددة"):"مخزن المصنع";
+  return '<div class="item-row"><div><b>'+esc(name)+'</b><div class="muted">'+esc(car)+' · '+esc(movementLabel[r.movement_type]||r.movement_type)+' · '+esc(r.notes||"")+'</div><div class="muted">'+esc(new Date(r.created_at).toLocaleString("ar-EG"))+'</div></div><b>'+Number(r.quantity)+'</b></div>';
+ }).join("");
+ let html="";
+ if(factory.error)html+='<div class="notice error">حركات المصنع: '+esc(factory.error.message)+'</div>';
+ else html+='<article class="request-card"><b>حركات مخزن المصنع</b>'+(factory.data?.length?render(factory.data,"factory"):'<div class="muted">لا توجد حركات مسجلة.</div>')+'</article>';
+ if(vehicle.error)html+='<div class="notice error">حركات السيارات: '+esc(vehicle.error.message)+'</div>';
+ else html+='<article class="request-card"><b>حركات مخزون السيارات</b>'+(vehicle.data?.length?render(vehicle.data,"vehicle"):'<div class="muted">لا توجد حركات مسجلة.</div>')+'</article>';
+ host.innerHTML=html;
+}
+$("inventoryCounts").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("button[data-inventory-action]");if(!btn)return;
+ const action=btn.dataset.inventoryAction;btn.disabled=true;
+ try{
+  if(action==="create-factory"){
+   const {data,error}=await client.rpc("create_inventory_count",{p_warehouse_type:"factory"});
+   if(error)throw error;msg("تم إنشاء مسودة جرد المصنع. ابدأ تسجيل الكميات الفعلية.");
+  }else if(action==="create-vehicle"){
+   const vehicleId=$("inventoryVehicleSelect")?.value;
+   if(!vehicleId)throw new Error("اختر السيارة أولًا.");
+   const {data,error}=await client.rpc("create_vehicle_inventory_count",{p_vehicle_id:vehicleId});
+   if(error)throw error;msg("تم إنشاء مسودة جرد السيارة المحددة.");
+  }else if(action==="save-item"){
+   const card=btn.closest(".request-card");
+   const qtyInput=card.querySelector(".inventory-counted");
+   const noteInput=card.querySelector(".inventory-notes");
+   const qty=Number(qtyInput.value);
+   if(qtyInput.value.trim()===""||!Number.isInteger(qty)||qty<0)throw new Error("أدخل كمية فعلية صحيحة لا تقل عن صفر.");
+   const {error}=await client.rpc("record_inventory_count_item",{p_count_id:btn.dataset.count,p_variant_id:btn.dataset.variant,p_counted_quantity:qty,p_notes:noteInput.value.trim()||null});
+   if(error)throw error;msg("تم حفظ كمية الصنف في مسودة الجرد.");
+  }else if(action==="submit-count"){
+   if(!window.confirm("إرسال الجرد لمراجعة الإدارة؟ لن يمكن تعديل بنوده بعد الإرسال.")){btn.disabled=false;return;}
+   const {data,error}=await client.rpc("submit_inventory_count",{p_count_id:btn.dataset.count});
+   if(error)throw error;msg("تم إرسال الجرد لمراجعة الإدارة بنجاح.");
+  }
+  await renderInventoryCounts();
+ }catch(e){msg(e.message||"تعذر تنفيذ عملية الجرد.",true);btn.disabled=false;}
+});
+$("inventoryReminders").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("button[data-reminder-ack]");if(!btn)return;
+ btn.disabled=true;
+ try{
+  const {error}=await client.from("inventory_count_reminders").update({status:"acknowledged",acknowledged_at:new Date().toISOString()}).eq("id",btn.dataset.reminderAck).eq("status","pending");
+  if(error)throw error;msg("تم تسجيل الاطلاع على التذكير.");
+  await renderInventoryReminders();
+ }catch(e){msg(e.message||"تعذر تأكيد الاطلاع.",true);btn.disabled=false;}
+});
+
 async function renderWarehouseExtras(){
  $("warehouseExtras").hidden=false;
- await Promise.all([renderWarehouseReturns(),renderFactoryReturns(),renderLoadingHistory(),renderStockDetails()]);
+ await renderStockDetails();
+ await renderInventoryCounts();
+ await Promise.all([renderWarehouseReturns(),renderFactoryReturns(),renderLoadingHistory(),renderInventoryReminders(),renderWarehouseMovementLogs()]);
 }
 async function count(table){
  const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
