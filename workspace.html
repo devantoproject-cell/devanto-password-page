@@ -145,17 +145,26 @@ async function renderFactoryReturns(){
 
 async function renderStockDetails(){
  const factoryHost=$("factoryStockDetails"),vehicleHost=$("vehicleStockDetails");
- const [factory,vehicles]=await Promise.all([
+ const [factory,vehicles,activeVehicles]=await Promise.all([
   client.from("factory_stock").select("quantity,reserved_quantity,updated_at,product_variants(color,size,barcode,product_models(model_name,model_code))").order("updated_at",{ascending:false}).limit(100),
-  client.from("vehicle_stock").select("quantity,reserved_return_quantity,updated_at,product_variants(color,size,barcode,product_models(model_name,model_code)),sales_vehicles(vehicle_code,display_name)").order("updated_at",{ascending:false}).limit(200)
+  client.from("vehicle_stock").select("quantity,reserved_return_quantity,updated_at,product_variants(color,size,barcode,product_models(model_name,model_code)),sales_vehicles!inner(id,vehicle_code,display_name,is_active)").eq("sales_vehicles.is_active",true).order("updated_at",{ascending:false}).limit(200),
+  client.from("sales_vehicles").select("id,vehicle_code,display_name").eq("is_active",true).order("vehicle_code")
  ]);
- const title=v=>{const p=v?.product_variants||{},m=p.product_models||{};return [m.model_name||m.model_code,p.color,p.size,p.barcode].filter(Boolean).join(" · ")||"صنف";};
+ const title=v=>{const p=v?.product_variants||{},m=p.product_models||{};const name=[m.model_name||m.model_code,p.color,p.size,p.barcode].filter(Boolean).join(" · ");return (m.model_code&&/^TEST[-_]/i.test(m.model_code)?"بيانات اختبار — ":"")+(name||"بيانات الصنف غير مكتملة");};
  if(factory.error)factoryHost.innerHTML='<div class="notice error">تعذر قراءة مخزون المصنع: '+esc(factory.error.message)+'</div>';
  else if(!factory.data?.length)factoryHost.innerHTML='<div class="notice">لا توجد أرصدة مسجلة بمخزون المصنع.</div>';
  else factoryHost.innerHTML='<div class="request-card">'+factory.data.map(v=>'<div class="item-row"><div><b>'+esc(title(v))+'</b><div class="muted">المتاح: '+Math.max(0,Number(v.quantity)-Number(v.reserved_quantity))+' · المحجوز: '+Number(v.reserved_quantity)+'</div></div><b>الإجمالي: '+Number(v.quantity)+'</b></div>').join("")+'</div>';
  if(vehicles.error)vehicleHost.innerHTML='<div class="notice error">تعذر قراءة مخزون السيارات: '+esc(vehicles.error.message)+'</div>';
- else if(!vehicles.data?.length)vehicleHost.innerHTML='<div class="notice">لا توجد أرصدة مسجلة بالسيارات.</div>';
- else vehicleHost.innerHTML='<div class="request-card">'+vehicles.data.map(v=>{const car=v.sales_vehicles||{};return '<div class="item-row"><div><b>'+esc(title(v))+'</b><div class="muted">'+esc(car.display_name||car.vehicle_code||"سيارة غير محددة")+' · محجوز للمرتجع: '+Number(v.reserved_return_quantity)+'</div></div><b>الكمية: '+Number(v.quantity)+'</b></div>';}).join("")+'</div>';
+ else if(activeVehicles.error)vehicleHost.innerHTML='<div class="notice error">تعذر قراءة السيارات النشطة: '+esc(activeVehicles.error.message)+'</div>';
+ else if(!activeVehicles.data?.length)vehicleHost.innerHTML='<div class="notice">لا توجد سيارات نشطة مسجلة حاليًا.</div>';
+ else {
+  const stockRows=vehicles.data||[];
+  const activeCards=activeVehicles.data.map(car=>{
+   const rows=stockRows.filter(v=>v.sales_vehicles?.id===car.id);
+   return rows.length?rows.map(v=>'<div class="item-row"><div><b>'+esc(title(v))+'</b><div class="muted">'+esc(car.display_name||car.vehicle_code)+' · محجوز للمرتجع: '+Number(v.reserved_return_quantity)+'</div></div><b>الكمية: '+Number(v.quantity)+'</b></div>').join(""):'<div class="item-row"><div><b>'+esc(car.display_name||car.vehicle_code)+'</b><div class="muted">لا يوجد رصيد مسجل لهذه السيارة حتى الآن.</div></div><b>غير مسجل</b></div>';
+  }).join("");
+  vehicleHost.innerHTML='<div class="request-card">'+activeCards+'</div>';
+ }
 }
 
 
