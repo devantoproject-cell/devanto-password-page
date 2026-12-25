@@ -15,7 +15,9 @@
 <section class="grid" id="metrics"></section>
 <section class="section warehouse-panel" id="warehousePanel" hidden><h2>تنفيذ تجهيز طلبات التحميل</h2><div class="muted">يتم تنفيذ التجهيز من خلال دوال Supabase المحمية فقط.</div><div id="loadingRequests"></div><div class="section" id="loadingHistorySection"><h3>سجل طلبات التحميل</h3><div id="loadingHistory"></div></div></section>
 
-<section class="section" id="repReturnsSection" hidden><h2>مرتجعاتي</h2><div class="muted">طلبات المرتجع المرتبطة بعملائك أو التي سجلتها أنت، مع متابعة قرار الإدارة.</div><div id="repReturns"></div></section>
+<section class="section" id="repReturnsSection" hidden><h2>مرتجعاتي</h2><div class="muted">سجّل طلب مرتجع من فاتورة صادرة لعميل مسند إليك، ثم تابع قرار الإدارة.</div>
+ <article class="request-card"><b>إنشاء طلب مرتجع</b><div class="item-row"><label for="repReturnInvoice">الفاتورة</label><select class="qty" id="repReturnInvoice"><option value="">جارٍ تحميل الفواتير...</option></select></div><div id="repReturnItems" class="muted">اختر فاتورة لعرض الأصناف.</div><div class="item-row"><label for="repReturnReason">سبب المرتجع (اختياري)</label><input class="qty" id="repReturnReason" type="text" maxlength="500" placeholder="اكتب سبب المرتجع"></div><button class="primary" id="repCreateReturn" type="button">إرسال طلب المرتجع للإدارة</button><div class="muted">يتم إرسال الطلب بحالة انتظار، ولا يعتمد المندوب المرتجع بنفسه.</div></article>
+ <div id="repReturns"></div></section>
 <section class="section" id="repCommissionsSection" hidden><h2>عمولاتي</h2><div class="muted">تفاصيل الاستحقاقات وطلبات الصرف والتسويات المرتبطة بالمرتجعات. الاعتماد والصرف للإدارة فقط.</div><div id="repCommissionSummary" class="grid"></div><div class="section"><h3>استحقاقات العمولة</h3><div id="repAccruals"></div></div><div class="section"><h3>طلبات صرف العمولة</h3><div id="repPayouts"></div></div><div class="section"><h3>تسويات عمولة المرتجعات</h3><div id="repReversals"></div></div></section>
 <section class="section warehouse-panel" id="warehouseExtras" hidden>
  <h2>باقي مهام المخزن</h2>
@@ -292,6 +294,26 @@ async function renderWarehouseExtras(){
  await Promise.all([renderWarehouseReturns(),renderFactoryReturns(),renderLoadingHistory(),renderInventoryReminders(),renderWarehouseMovementLogs()]);
 }
 function repStatusLabel(s){return ({pending:"بانتظار مراجعة الإدارة",approved:"مقبول",rejected:"مرفوض"})[s]||s||"غير محدد";}
+let repReturnInvoices=[];
+async function loadRepReturnInvoices(){
+ const select=$("repReturnInvoice");
+ const {data,error}=await client.from("invoices").select("id,invoice_number,customer_id,created_at,total").eq("status","issued").order("created_at",{ascending:false}).limit(100);
+ if(error){select.innerHTML='<option value="">تعذر تحميل الفواتير</option>';$("repReturnItems").innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return;}
+ repReturnInvoices=data||[];
+ select.innerHTML='<option value="">اختر فاتورة صادرة</option>'+repReturnInvoices.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.invoice_number)+' · '+esc(new Date(x.created_at).toLocaleDateString("ar-EG"))+' · '+Number(x.total||0).toLocaleString("ar-EG")+' ج.م</option>').join("");
+ if(!repReturnInvoices.length)$("repReturnItems").innerHTML='<div class="notice">لا توجد فواتير صادرة متاحة لعملائك.</div>';
+}
+async function loadRepReturnItems(invoiceId){
+ const host=$("repReturnItems");
+ if(!invoiceId){host.innerHTML='<div class="muted">اختر فاتورة لعرض الأصناف.</div>';return;}
+ host.innerHTML='<div class="notice">جارٍ تحميل أصناف الفاتورة...</div>';
+ const {data,error}=await client.from("invoice_items").select("id,variant_id,quantity,unit_price,product_variants(color,size,barcode,product_models(model_name,model_code))").eq("invoice_id",invoiceId).order("created_at");
+ if(error){host.innerHTML='<div class="notice error">تعذر تحميل الأصناف: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد أصناف مسجلة في هذه الفاتورة.</div>';return;}
+ host.innerHTML=data.map(x=>{const v=x.product_variants||{},m=v.product_models||{},name=[m.model_name||m.model_code,v.color,v.size,v.barcode].filter(Boolean).join(" · ")||"صنف";
+ return '<div class="item-row"><div><b>'+esc(name)+'</b><div class="muted">المباع: '+Number(x.quantity)+' · سعر الوحدة: '+Number(x.unit_price).toLocaleString("ar-EG")+' ج.م</div></div><input class="qty rep-return-qty" type="number" min="0" max="'+Number(x.quantity)+'" step="1" value="0" data-invoice-item="'+esc(x.id)+'" data-variant="'+esc(x.variant_id)+'" data-unit-price="'+Number(x.unit_price)+'" aria-label="كمية المرتجع"></div>';
+ }).join("");
+}
 async function renderRepReturns(){
  const host=$("repReturns");host.innerHTML='<div class="notice">جارٍ تحميل طلبات المرتجع...</div>';
  const {data,error}=await client.from("returns").select("id,amount,reason,status,created_at,invoice_id,rejection_reason,return_items(id,quantity,unit_price,sellable_quantity,repair_quantity,damaged_quantity,rejected_quantity)").order("created_at",{ascending:false}).limit(50);
@@ -318,7 +340,23 @@ async function renderRepCommissions(){
  h.reversals.innerHTML=r.error?'<div class="notice error">تعذر قراءة تسويات المرتجعات: '+esc(r.error.message)+'</div>':(!revs.length?'<div class="notice">لا توجد تسويات عمولة ناتجة عن مرتجعات.</div>':revs.map(x=>'<article class="request-card"><div class="request-head"><b>تسوية عمولة مرتجع</b><b>'+Number(x.commission_amount||0).toLocaleString("ar-EG")+' ج.م</b></div><div class="muted">قيمة الاسترداد: '+Number(x.refund_amount||0).toLocaleString("ar-EG")+' ج.م · المسترد من العمولة: '+Number(x.recovered_amount||0).toLocaleString("ar-EG")+' ج.م</div><div class="muted">'+esc(x.reason||"")+' · '+esc(new Date(x.created_at).toLocaleString("ar-EG"))+'</div></article>').join(""));
  if(a.error&&p.error&&r.error)h.accruals.innerHTML='<div class="notice error">بيانات العمولات غير متاحة لهذا الحساب. '+esc([a.error.message,p.error.message,r.error.message].join(" · "))+'</div>';
 }
-async function renderRepWorkspace(){$("repReturnsSection").hidden=false;$("repCommissionsSection").hidden=false;await Promise.all([renderRepReturns(),renderRepCommissions()]);}
+async function renderRepWorkspace(){$("repReturnsSection").hidden=false;$("repCommissionsSection").hidden=false;await Promise.all([loadRepReturnInvoices(),renderRepReturns(),renderRepCommissions()]);}
+$("repReturnInvoice").addEventListener("change",ev=>loadRepReturnItems(ev.target.value));
+$("repCreateReturn").addEventListener("click",async()=>{
+ const btn=$("repCreateReturn");btn.disabled=true;
+ try{
+  const invoiceId=$("repReturnInvoice").value,invoice=repReturnInvoices.find(x=>x.id===invoiceId);
+  if(!invoice)throw new Error("اختر فاتورة صادرة أولًا.");
+  const items=[...$("repReturnItems").querySelectorAll(".rep-return-qty")].map(input=>({invoice_item_id:input.dataset.invoiceItem,variant_id:input.dataset.variant,quantity:Number(input.value),unit_price:Number(input.dataset.unitPrice)})).filter(x=>x.quantity>0);
+  if(!items.length)throw new Error("حدد كمية مرتجعة لصنف واحد على الأقل.");
+  if(items.some(x=>!Number.isInteger(x.quantity)||x.quantity<1))throw new Error("أدخل كميات صحيحة أكبر من صفر.");
+  const {data,error}=await client.rpc("create_customer_return",{p_customer_id:invoice.customer_id,p_invoice_id:invoice.id,p_reason:$("repReturnReason").value.trim()||null,p_items:items});
+  if(error)throw error;
+  msg("تم إرسال طلب المرتجع للإدارة بنجاح. رقم الطلب: "+String(data).slice(0,8));
+  $("repReturnReason").value="";await loadRepReturnItems(invoiceId);await renderRepReturns();
+ }catch(e){msg(e.message||"تعذر إرسال طلب المرتجع.",true);}
+ finally{btn.disabled=false;}
+});
 async function count(table){
  const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
  if(error)return {value:"—",state:"غير متاح من صلاحيات الحساب"};
