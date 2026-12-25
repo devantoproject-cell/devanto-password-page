@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#102b25"><title>DEVANTO | المستخدمون والأمان</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:white;padding:18px 20px}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:900px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid #e0e8e3;border-radius:16px;padding:18px;margin:14px 0}.card h1,.card h2{margin:0 0 14px;font-size:19px}label{display:block;font-size:13px;margin:13px 0 6px;font-weight:bold}input,select{width:100%;padding:12px;border:1px solid #ccd8d1;border-radius:10px;font:inherit;background:#fff}button,.back{display:inline-block;border:0;border-radius:10px;padding:12px 16px;background:#176b4e;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer;margin-top:14px}button:disabled{opacity:.55}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px}.error{background:#fff0ef;color:#9a3029}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}td,th{text-align:right;padding:11px;border-bottom:1px solid #e8eeea}th{color:#62736a}.muted{color:#718078;font-size:12px}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:white;padding:18px 20px}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:900px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid #e0e8e3;border-radius:16px;padding:18px;margin:14px 0}.card h1,.card h2{margin:0 0 14px;font-size:19px}label{display:block;font-size:13px;margin:13px 0 6px;font-weight:bold}input,select{width:100%;padding:12px;border:1px solid #ccd8d1;border-radius:10px;font:inherit;background:#fff}button,.back{display:inline-block;border:0;border-radius:10px;padding:12px 16px;background:#176b4e;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer;margin-top:14px}button:disabled{opacity:.55}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px}.error{background:#fff0ef;color:#9a3029}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}td,th{text-align:right;padding:11px;border-bottom:1px solid #e8eeea;vertical-align:middle}th{color:#62736a}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{margin:2px;padding:8px 10px;font-size:12px}.btn-danger{background:#9a3029}.btn-muted{background:#52665c}.role-select{min-width:130px;padding:8px;font-size:12px}.muted{color:#718078;font-size:12px}
 </style></head>
 <body>
 <header class="top"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></header>
@@ -28,7 +28,7 @@
 <button id="ownerRecoveryBtn" type="button">إنشاء رابط استعادة لصاحب المصنع</button>
 <div id="recoveryResult" class="notice" style="display:none;margin-top:12px"></div>
 </section>
-<section class="card"><h2>حسابات النظام</h2><button id="reload" type="button">تحديث قائمة المستخدمين</button><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>الحالة</th><th>تأكيد البريد</th></tr></thead><tbody id="users"><tr><td colspan="4">جارٍ التحميل...</td></tr></tbody></table></div></section>
+<section class="card"><h2>حسابات النظام</h2><button id="reload" type="button">تحديث قائمة المستخدمين</button><div class="tablewrap"><table><thead><tr><th>البريد</th><th>الدور</th><th>الحالة</th><th>تأكيد البريد</th><th>آخر دخول</th><th>الإجراءات</th></tr></thead><tbody id="users"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div></section>
 </main>
 <script>
 const supabase=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
@@ -43,11 +43,48 @@ async function callAdmin(body){
  return data;
 }
 async function loadUsers(){
- tbody.innerHTML='<tr><td colspan="4">جارٍ التحميل...</td></tr>';
+ tbody.innerHTML='<tr><td colspan="6">جارٍ التحميل...</td></tr>';
  try{
-  const data=await callAdmin({action:"list"});
-  tbody.innerHTML=(data.users||[]).map(u=>'<tr><td>'+escapeHtml(u.email||"—")+'</td><td>'+roleName(u.role)+'</td><td>'+(u.is_deleted?"مؤرشف":u.is_active?"نشط":"غير نشط")+'</td><td>'+(u.email_confirmed?"مؤكد":"بانتظار التأكيد")+'</td></tr>').join("")||'<tr><td colspan="4">لا توجد حسابات.</td></tr>';
- }catch(e){tbody.innerHTML='<tr><td colspan="4">'+escapeHtml(e.message)+'</td></tr>';}
+  const data=await callAdmin({action:"list"});tbody.replaceChildren();
+  (data.users||[]).forEach(u=>{
+   const tr=document.createElement("tr");
+   const cell=(v)=>{const x=document.createElement("td");x.textContent=v;tr.appendChild(x);return x;};
+   cell(u.email||"—");cell(roleName(u.role));cell(u.is_deleted?"مؤرشف":u.is_active?"نشط":"غير نشط");
+   cell(u.email_confirmed?"مؤكد":"بانتظار التأكيد");
+   cell(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString("ar-EG"):"لم يسجل دخول");
+   const wrap=document.createElement("div");wrap.className="actions";
+   const roleSelect=document.createElement("select");roleSelect.className="role-select";
+   [["admin","مسؤول النظام"],["rep","مندوب"],["warehouse_keeper","أمين مخزن"],["owner","صاحب المصنع"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;roleSelect.appendChild(o);});
+   roleSelect.value=u.role||"rep";roleSelect.disabled=!!u.is_deleted;
+   const change=document.createElement("button");change.type="button";change.textContent="تغيير الدور";change.disabled=!!u.is_deleted;
+   change.addEventListener("click",async()=>{
+    if(roleSelect.value===u.role)return say("الدور المختار هو الدور الحالي.");
+    const reason=prompt("اكتب سبب تغيير الدور (3 أحرف على الأقل):");if(reason===null)return;
+    if(reason.trim().length<3)return say("سبب التغيير يجب ألا يقل عن 3 أحرف.",true);
+    change.disabled=true;
+    try{await callAdmin({action:"change_role",user_id:u.id,role:roleSelect.value,reason:reason.trim()});say("تم تغيير دور "+(u.email||"المستخدم")+" إلى "+roleName(roleSelect.value)+".");await loadUsers();}
+    catch(e){say(e.message,true);change.disabled=false;}
+   });
+   wrap.append(roleSelect,change);
+   const sb=document.createElement("button");sb.type="button";
+   if(u.is_deleted){sb.textContent="مؤرشف";sb.disabled=true;sb.className="btn-muted";}
+   else if(u.is_active){sb.textContent="تعطيل";sb.className="btn-danger";sb.addEventListener("click",()=>changeStatus(u,"deactivate",sb));}
+   else{sb.textContent="تفعيل";sb.addEventListener("click",()=>changeStatus(u,"activate",sb));}
+   wrap.appendChild(sb);
+   if(!u.is_deleted){const ab=document.createElement("button");ab.type="button";ab.textContent="أرشفة";ab.className="btn-danger";ab.addEventListener("click",()=>changeStatus(u,"archive",ab));wrap.appendChild(ab);}
+   const actions=cell("");actions.appendChild(wrap);
+  });
+  if(!tbody.children.length)tbody.innerHTML='<tr><td colspan="6">لا توجد حسابات.</td></tr>';
+ }catch(e){tbody.innerHTML='<tr><td colspan="6">'+escapeHtml(e.message)+'</td></tr>';}
+}
+async function changeStatus(user,action,button){
+ const labels={deactivate:"تعطيل",activate:"تفعيل",archive:"أرشفة"};
+ if(!confirm("تأكيد "+labels[action]+" الحساب: "+(user.email||user.id)+"؟"))return;
+ const reason=prompt("اكتب سبب "+labels[action]+" (3 أحرف على الأقل):");if(reason===null)return;
+ if(reason.trim().length<3)return say("السبب يجب ألا يقل عن 3 أحرف.",true);
+ button.disabled=true;
+ try{await callAdmin({action,user_id:user.id,reason:reason.trim()});say("تم "+labels[action]+" الحساب بنجاح.");await loadUsers();}
+ catch(e){say(e.message,true);button.disabled=false;}
 }
 function roleName(r){return ({admin:"مسؤول النظام",rep:"مندوب",warehouse_keeper:"أمين مخزن",owner:"صاحب المصنع"})[r]||"غير محدد";}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
