@@ -41,6 +41,14 @@ async function load(){
   results.forEach((x,i)=>{if(x.error)throw new Error("تعذر تحميل "+labels[i]+": "+x.error.message);});
   [vehicles,variants]=[results[0].data||[],results[1].data||[]];
   cache={factory:results[2].data||[],vehicleStock:results[3].data||[],loading:results[4].data||[],counts:results[5].data||[],factoryReturns:results[6].data||[]};
+  const countIds=cache.counts.map(x=>x.id),loadingIds=cache.loading.map(x=>x.id);
+  const [countItemsResult,loadingItemsResult]=await Promise.all([
+   countIds.length?db.from("inventory_count_items").select("count_id,variant_id,system_quantity,counted_quantity,notes,product_variants(color,size,product_models(model_name,model_code))").in("count_id",countIds):Promise.resolve({data:[],error:null}),
+   loadingIds.length?db.from("loading_request_items").select("id,request_id,variant_id,requested_quantity,prepared_quantity,received_quantity,product_variants(color,size,product_models(model_name,model_code))").in("request_id",loadingIds):Promise.resolve({data:[],error:null})
+  ]);
+  if(countItemsResult.error)throw countItemsResult.error;
+  if(loadingItemsResult.error)throw loadingItemsResult.error;
+  cache.countItems=countItemsResult.data||[];cache.loadingItems=loadingItemsResult.data||[];
   const counts=[["طلبات تحميل",cache.loading.length],["طلبات تحميل مفتوحة",cache.loading.filter(x=>["submitted","preparing","ready","draft"].includes(x.status)).length],["جرد بانتظار المراجعة",cache.counts.filter(x=>x.status==="submitted").length],["مرتجعات مصنع معلقة",cache.factoryReturns.filter(x=>x.status==="pending").length],["سيارات نشطة",vehicles.filter(x=>x.is_active).length]];
   $("metrics").innerHTML=counts.map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="metric">'+x[1]+'</div></div>').join("");
   const vehicleName=id=>{const v=vehicles.find(x=>x.id===id);return v?.display_name||v?.vehicle_code||"غير محددة";};
