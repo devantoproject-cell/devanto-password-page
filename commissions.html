@@ -3,7 +3,17 @@
 *{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:white;padding:18px 20px}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:1150px;margin:22px auto;padding:0 14px}.back,button{display:inline-block;border:0;border-radius:10px;padding:10px 14px;background:#176b4e;color:white;font-weight:bold;text-decoration:none;cursor:pointer}.back{margin-bottom:14px}.muted-btn{background:#52665c}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px;margin:12px 0}.error{background:#fff0ef;color:#9a3029}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card,.panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px;margin:14px 0}.metric{font-size:25px;font-weight:bold;color:#176b4e;margin-top:8px}.muted{font-size:12px;color:#718078}.panel h2{font-size:17px;margin:0 0 12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px;font-size:13px}td,th{text-align:right;padding:10px;border-bottom:1px solid #e8eeea;vertical-align:top}th{color:#62736a}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#dfe9e3;color:#17352c}.tabs button.active{background:#176b4e;color:white}.section{display:none}.section.active{display:block}select,input{font:inherit;border:1px solid #ccd8d1;border-radius:9px;padding:9px;margin:5px}
 </style></head><body><header class="top"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></header><main class="wrap"><a class="back" href="./admin.html">العودة للوحة الأدمن</a><div id="message" class="notice">جارٍ التحقق من الصلاحيات...</div><div class="grid" id="metrics"></div>
 <div class="tabs"><button class="active" data-tab="commissions">العمولات</button><button data-tab="salesReport">تقرير المبيعات</button><button data-tab="collectionReport">تقرير التحصيل</button></div>
-<section id="commissions" class="section active panel"><h2>الاستحقاقات وطلبات الصرف</h2><div class="notice">الأدمن يراجع الأرقام والسجلات فقط. تغيير نسبة العمولة واعتماد طلب الصرف وتنفيذ الدفع صلاحيات صاحب المصنع حصريًا، ولا توجد أزرار لهذه العمليات في حساب الأدمن.</div><h3>قواعد العمولة</h3><div id="rules" class="tablewrap"></div><h3 style="margin-top:18px">استحقاقات المندوبين</h3><div id="accruals" class="tablewrap"></div><h3 style="margin-top:18px">طلبات الصرف</h3><div id="payouts" class="tablewrap"></div><h3 style="margin-top:18px">عكس العمولة بسبب رد المبالغ</h3><div id="reversals" class="tablewrap"></div></section>
+<section id="commissions" class="section active panel"><h2>الاستحقاقات وطلبات الصرف</h2><div class="notice">الأدمن يراجع الأرقام والسجلات فقط. تغيير نسبة العمولة واعتماد طلب الصرف وتنفيذ الدفع صلاحيات صاحب المصنع حصريًا، ولا توجد أزرار لهذه العمليات في حساب الأدمن.</div>
+<div class="card"><h3>إدارة مستهدفات التحصيل للمندوبين</h3><div class="muted">الأدمن يستطيع تحديد المستهدفات اليومية والأسبوعية والشهرية مع تاريخ سريان وسبب، مع الاحتفاظ بسجل الإصدارات السابقة.</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px">
+<div><label>المندوب</label><select id="targetRep"><option value="">جارٍ تحميل المندوبين...</option></select></div>
+<div><label>المستهدف اليومي</label><input id="targetDaily" type="number" min="0" step="0.01"></div>
+<div><label>المستهدف الأسبوعي</label><input id="targetWeekly" type="number" min="0" step="0.01"></div>
+<div><label>المستهدف الشهري</label><input id="targetMonthly" type="number" min="0" step="0.01"></div>
+<div><label>تاريخ السريان</label><input id="targetFrom" type="date"></div>
+<div><label>سبب التعديل</label><input id="targetReason" type="text" placeholder="سبب واضح للتعديل"></div>
+</div><button id="saveTargets" type="button">حفظ المستهدفات</button><div id="targetMessage" class="muted"></div>
+<h3 style="margin-top:18px">سجل مستهدفات المندوبين</h3><div id="targetHistory" class="tablewrap"></div></div><h3>قواعد العمولة</h3><div id="rules" class="tablewrap"></div><h3 style="margin-top:18px">استحقاقات المندوبين</h3><div id="accruals" class="tablewrap"></div><h3 style="margin-top:18px">طلبات الصرف</h3><div id="payouts" class="tablewrap"></div><h3 style="margin-top:18px">عكس العمولة بسبب رد المبالغ</h3><div id="reversals" class="tablewrap"></div></section>
 <section id="salesReport" class="section panel"><h2>تقرير أداء المبيعات</h2><div><label>الفترة</label><select id="salesPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="salesDate"><button id="loadSales">عرض التقرير</button></div><div id="salesRows" class="tablewrap"></div></section>
 <section id="collectionReport" class="section panel"><h2>تقرير التحصيل وأداء المندوبين</h2><div><label>الفترة</label><select id="collectionPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="collectionDate"><button id="loadCollection">عرض التقرير</button></div><div id="collectionRows" class="tablewrap"></div></section>
 </main><script>
@@ -35,11 +45,32 @@ async function load(){
   $("payouts").innerHTML=table(["المندوب (معرّف)","الشهر","إجمالي التحصيل","العمولة","الحالة","طلب الصرف","سبب القرار"],p.map(x=>'<tr><td>'+esc(x.rep_user_id)+'</td><td>'+esc(x.period_month)+'</td><td>'+money(x.total_collected)+'</td><td>'+money(x.commission_amount)+'</td><td>'+esc(x.status)+'</td><td>'+dt(x.requested_at)+'</td><td>'+esc(x.decision_reason)+'</td></tr>'));
   $("reversals").innerHTML=table(["المندوب (معرّف)","المبلغ المرتجع","العمولة المعكوسة","المسترد من صرف سابق","السبب","التاريخ"],rvs.map(x=>'<tr><td>'+esc(x.rep_user_id)+'</td><td>'+money(x.refund_amount)+'</td><td>'+money(x.commission_amount)+'</td><td>'+money(x.recovered_amount)+'</td><td>'+esc(x.reason)+'</td><td>'+dt(x.created_at)+'</td></tr>'));
   $("salesDate").value=today();$("collectionDate").value=today();say("تم تحميل بيانات العمولات. إجراءات اعتماد وصرف العمولات وتغيير النسبة تظل لصاحب المصنع فقط.");
-  await loadSales();await loadCollection();
+  await loadTargets();await loadSales();await loadCollection();
  }catch(e){say(e.message||"تعذر تحميل القسم.",true);}
+}
+async function loadTargets(){
+ const [usersResult,targetResult]=await Promise.all([
+  db.functions.invoke("user-account-admin",{body:{action:"list"}}),
+  db.from("rep_collection_targets").select("rep_user_id,daily_target,weekly_target,monthly_target,effective_from,effective_to,reason").order("effective_from",{ascending:false}).limit(100)
+ ]);
+ if(usersResult.error)throw usersResult.error;if(usersResult.data?.error)throw new Error(usersResult.data.error);
+ if(targetResult.error)throw targetResult.error;
+ const reps=(usersResult.data?.users||[]).filter(x=>x.role==="rep"&&x.is_active&&!x.is_deleted);
+ const byId=new Map(reps.map(x=>[x.id,x.email||x.full_name||x.id]));
+ $("targetRep").innerHTML='<option value="">اختر المندوب</option>'+reps.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.email||x.full_name||x.id)+'</option>').join("");
+ $("targetFrom").value=today();
+ $("targetHistory").innerHTML=table(["المندوب","يومي","أسبوعي","شهري","من تاريخ","حتى تاريخ","السبب"],(targetResult.data||[]).map(x=>'<tr><td>'+esc(byId.get(x.rep_user_id)||x.rep_user_id)+'</td><td>'+money(x.daily_target)+'</td><td>'+money(x.weekly_target)+'</td><td>'+money(x.monthly_target)+'</td><td>'+esc(x.effective_from)+'</td><td>'+esc(x.effective_to||"ساري")+'</td><td>'+esc(x.reason)+'</td></tr>'));
 }
 async function loadSales(){try{const data=await rpc("get_sales_performance_report",{p_period_type:$("salesPeriod").value,p_anchor_date:$("salesDate").value||today(),p_rep_user_id:null});$("salesRows").innerHTML=table(["المندوب","عدد الفواتير","إجمالي المبيعات","المرتجعات المقبولة","صافي المبيعات","الترتيب"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+Number(x.issued_invoice_count)+'</td><td>'+money(x.gross_sales)+'</td><td>'+money(x.approved_return_amount)+'</td><td>'+money(x.net_sales)+'</td><td>'+Number(x.rep_rank)+'</td></tr>'));}catch(e){$("salesRows").textContent=e.message;}}
 async function loadCollection(){try{const data=await rpc("get_customer_collection_report",{p_period_type:$("collectionPeriod").value,p_anchor_date:$("collectionDate").value||today(),p_rep_user_id:null});$("collectionRows").innerHTML=table(["المندوب","المستهدف","المسجل","المؤكد","المعلق","نقدي","تحويل بنكي","محفظة","InstaPay","نسبة الإنجاز","وعود مكسورة"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+money(x.target_amount)+'</td><td>'+money(x.recorded_amount)+'</td><td>'+money(x.confirmed_amount)+'</td><td>'+money(x.pending_handover_amount)+'</td><td>'+money(x.cash_amount)+'</td><td>'+money(x.bank_transfer_amount)+'</td><td>'+money(x.mobile_wallet_amount)+'</td><td>'+money(x.instapay_amount)+'</td><td>'+ (x.achievement_percent==null?"—":Number(x.achievement_percent).toFixed(1)+"%")+'</td><td>'+Number(x.broken_promises_count||0)+' · '+money(x.broken_promises_amount)+'</td></tr>'));}catch(e){$("collectionRows").textContent=e.message;}}
+$("saveTargets").addEventListener("click",async()=>{
+ const rep=$("targetRep").value,d=Number($("targetDaily").value),w=Number($("targetWeekly").value),m=Number($("targetMonthly").value),from=$("targetFrom").value,reason=$("targetReason").value.trim();
+ if(!rep||!from||!reason||![d,w,m].every(Number.isFinite)||[d,w,m].some(x=>x<0)||(d===0&&w===0&&m===0)){ $("targetMessage").textContent="راجع المندوب والمبالغ وتاريخ السريان والسبب؛ يجب أن يكون مستهدف واحد على الأقل أكبر من صفر.";return;}
+ const b=$("saveTargets");b.disabled=true;
+ try{await rpc("admin_set_rep_collection_targets",{p_rep_user_id:rep,p_daily_target:d,p_weekly_target:w,p_monthly_target:m,p_effective_from:from,p_reason:reason});$("targetMessage").textContent="تم حفظ المستهدفات الجديدة مع سجل تدقيق.";await loadTargets();}
+ catch(e){$("targetMessage").textContent=e.message||"تعذر حفظ المستهدفات.";}
+ finally{b.disabled=false;}
+});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));}));
 $("loadSales").addEventListener("click",loadSales);$("loadCollection").addEventListener("click",loadCollection);load();
 </script></body></html>
