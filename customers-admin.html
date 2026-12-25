@@ -67,7 +67,7 @@ async function load(){
   const {data:p,error:pe}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
   if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){message("الوصول لمسؤول النظام النشط فقط. سيتم إعادتك للدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1200);return;}
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
-  const [customerResult,assignmentResult,usersResult]=await Promise.all([
+  const [customerResult,assignmentResult,usersResult,logsResult]=await Promise.all([
    client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,opening_balance_date,credit_limit,credit_hold,status,created_at").order("name",{ascending:true}).limit(500),
    client.from("customer_assignments").select("customer_id,rep_user_id,assigned_at").is("ended_at",null),
    client.functions.invoke("user-account-admin",{body:{action:"list"}}),
