@@ -122,10 +122,11 @@ async function renderWarehouseReturns(){
    const done=!!it.inspected_at;
    return '<div class="request-card return-item-card" data-item="'+esc(it.id)+'" data-quantity="'+Number(it.quantity)+'"><b>'+esc(title)+'</b><div class="muted">الكمية المرتجعة: '+Number(it.quantity)+' · سعر الوحدة: '+esc(it.unit_price)+'</div>'+
     (done?'<div class="notice">تم فحص هذا البند بالفعل.</div>':
-    '<div class="item-row"><label>صالح</label><input class="qty inspect-sellable" type="number" min="0" step="1" value="0"></div>'+
-    '<div class="item-row"><label>يحتاج إصلاح</label><input class="qty inspect-repair" type="number" min="0" step="1" value="0"></div>'+
-    '<div class="item-row"><label>تالف</label><input class="qty inspect-damaged" type="number" min="0" step="1" value="0"></div>'+
-    '<div class="item-row"><label>مرفوض</label><input class="qty inspect-rejected" type="number" min="0" step="1" value="'+Number(it.quantity)+'"></div>'+
+    '<div class="notice">اختر تصنيف الكميات. اضغط «تحديد الكمية كلها» للتصنيف الكامل، أو أدخل الكميات يدويًا للتوزيع بين أكثر من تصنيف. البداية صفر ولا يتم افتراض رفض أي قطعة.</div>'+
+    '<div class="item-row"><label>صالح</label><input class="qty inspect-sellable" type="number" min="0" max="'+Number(it.quantity)+'" step="1" value="0"><button type="button" class="muted-btn" data-set-inspection="sellable">تحديد الكمية كلها</button></div>'+
+    '<div class="item-row"><label>يحتاج إصلاح</label><input class="qty inspect-repair" type="number" min="0" max="'+Number(it.quantity)+'" step="1" value="0"><button type="button" class="muted-btn" data-set-inspection="repair">تحديد الكمية كلها</button></div>'+
+    '<div class="item-row"><label>تالف</label><input class="qty inspect-damaged" type="number" min="0" max="'+Number(it.quantity)+'" step="1" value="0"><button type="button" class="muted-btn" data-set-inspection="damaged">تحديد الكمية كلها</button></div>'+
+    '<div class="item-row"><label>مرفوض</label><input class="qty inspect-rejected" type="number" min="0" max="'+Number(it.quantity)+'" step="1" value="0"><button type="button" class="muted-btn" data-set-inspection="rejected">تحديد الكمية كلها</button></div>'+
     '<button class="primary" data-action="inspect-return" data-item="'+esc(it.id)+'">حفظ فحص البند</button>')+'</div>';
   }).join("");
   return '<article class="request-card"><div class="request-head"><div><b>مرتجع #'+esc(r.id.slice(0,8))+'</b><div class="muted">'+esc(r.reason||"بدون سبب مسجل")+' · '+esc(r.amount)+'</div></div></div>'+items+
@@ -317,6 +318,17 @@ async function load(){
 }
 
 $("warehouseExtras").addEventListener("click",async ev=>{
+ const setBtn=ev.target.closest("button[data-set-inspection]");
+ if(setBtn){
+  const card=setBtn.closest(".return-item-card");
+  if(!card)return;
+  const map={sellable:".inspect-sellable",repair:".inspect-repair",damaged:".inspect-damaged",rejected:".inspect-rejected"};
+  Object.values(map).forEach(selector=>{const input=card.querySelector(selector);if(input)input.value="0";});
+  const selected=card.querySelector(map[setBtn.dataset.setInspection]);
+  if(selected)selected.value=card.dataset.quantity;
+  msg("تم تحديد كل الكمية في تصنيف "+({sellable:"صالح",repair:"يحتاج إصلاح",damaged:"تالف",rejected:"مرفوض"}[setBtn.dataset.setInspection]||"المحدد")+". راجع التصنيف ثم احفظ الفحص.");
+  return;
+ }
  const btn=ev.target.closest("button[data-action]");if(!btn)return;
  const action=btn.dataset.action;btn.disabled=true;
  try{
