@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | تسجيل زيارات الأدمن</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;color:#d2e2d9;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.back{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none}.primary{background:#176b4e;color:#fff}.light,.back{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:#fff}.wrap{max-width:1050px;margin:24px auto;padding:0 14px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{font-size:23px;margin:0}.muted{font-size:12px;color:#718078;margin-top:7px}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:12px;margin:16px 0;font-size:13px;line-height:1.8}.error{background:#fff0ef;color:#9a3029}.warn{background:#fff4df;color:#79521a}.panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:17px;margin:15px 0}.panel h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:13px;font-weight:bold}.field input,.field select,.field textarea{width:100%;border:1px solid #dce5df;border-radius:10px;padding:11px;font:inherit;color:#17352c;background:#fff}.field textarea{min-height:85px;resize:vertical}.sections{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.check{display:flex;align-items:center;gap:7px;background:#f5f8f6;border:1px solid #e0e8e3;border-radius:10px;padding:10px 12px;font-size:13px}.check input{width:auto}.inline{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;padding:11px;border-bottom:1px solid #edf1ee;font-size:12px;vertical-align:top}th{background:#f7faf8;color:#5d7066}.empty{text-align:center;color:#718078;padding:24px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ef;font-size:11px}.footer{text-align:center;color:#849189;font-size:12px;padding:22px}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="sub" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a class="back" href="./admin.html">العودة للوحة الأدمن</a><button class="light" id="refresh">تحديث</button><button class="danger" id="logout">خروج</button></div></header>
+<main class="wrap">
+<div class="head"><div><h1>تسجيل زيارة من حساب الأدمن</h1><div class="muted">تسجيل زيارة مكتملة عبر دالة Supabase المحمية، مع حفظ الأدمن كمنفذ فعلي للعملية.</div></div></div>
+<div id="message" class="notice">جارٍ التحقق من الحساب وتحميل العملاء...</div>
+<section class="panel">
+<h2>بيانات الزيارة</h2>
+<div class="grid">
+ <div class="field"><label for="customer">العميل</label><select id="customer"><option value="">جارٍ تحميل العملاء...</option></select><div class="muted" id="customerHint">العميل يجب أن يكون نشطًا وموقعه مسجلًا في قاعدة البيانات.</div></div>
+ <div class="field"><label>موقع الأدمن وقت الزيارة</label><div class="inline"><button class="primary" id="gps" type="button">تحديد موقعي الحالي</button><span class="muted" id="gpsState">لم يتم تحديد الموقع بعد.</span></div></div>
+ <div class="field"><label for="result">نتيجة الزيارة</label><select id="result"><option value="no_purchase">بدون شراء</option><option value="order">تم طلب شراء</option></select></div>
+ <div class="field"><label for="collectionAmount">تحصيل خلال الزيارة (جنيه)</label><input id="collectionAmount" type="number" min="0" step="0.01" value="0"></div>
+ <div class="field" id="methodWrap"><label for="method">وسيلة التحصيل</label><select id="method"><option value="">اختر الوسيلة عند وجود مبلغ</option><option value="cash">نقدي</option><option value="instapay">InstaPay</option><option value="mobile_wallet">محفظة إلكترونية</option><option value="bank_transfer">تحويل بنكي</option></select></div>
+</div>
+<div class="sections"><label class="check"><input type="checkbox" name="section" value="men"> رجالي</label><label class="check"><input type="checkbox" name="section" value="children"> أطفال</label><label class="check"><input type="checkbox" name="section" value="special_sizes"> مقاسات خاصة</label></div>
+<div class="field" style="margin-top:14px"><label for="notes">ملاحظات الزيارة</label><textarea id="notes" maxlength="2000" placeholder="ملاحظات اختيارية"></textarea></div>
+<div class="notice warn">مهم: الدالة تسجل زيارة مكتملة فور الحفظ، وليست فتح زيارة معلقة. عند اختيار «تم طلب شراء» يجب تسجيل البيع من قسم المبيعات؛ ولا يمكن إدخال تحصيل داخل زيارة الطلب.</div>
+<div class="inline"><button class="primary" id="submit" type="button">تسجيل الزيارة</button><span class="muted">سيتم تسجيل منفذ العملية بحساب الأدمن الحالي، وليس باسم المندوب.</span></div>
+</section>
+<section class="panel"><h2>آخر الزيارات المسجلة</h2><div class="tablebox" id="history"><div class="empty">جارٍ التحميل...</div></div></section>
+<div class="footer">DEVANTO — لا يتم تعديل موقع العميل تلقائيًا باستخدام موقع جهاز الأدمن.</div>
+</main>
+<script>
+const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id);let currentUser=null,customers=[],gps=null;
+const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
+function msg(t,kind="ok"){$("message").textContent=t;$("message").className="notice"+(kind==="error"?" error":kind==="warn"?" warn":"");}
+function updateCustomerHint(){
+ const c=customers.find(x=>x.id===$("customer").value);
+ if(!c){$("customerHint").textContent="اختر عميلًا نشطًا وموقعه مسجل.";return;}
+ $("customerHint").textContent=c.latitude==null||c.longitude==null?"لا يمكن تسجيل زيارة لهذا العميل قبل تسجيل إحداثيات موقعه الجغرافي في بيانات العميل.":"الموقع الجغرافي للعميل مسجل — جاهز لتسجيل الزيارة.";
+}
+async function loadHistory(){
+ const {data:visits,error}=await db.from("visits").select("id,customer_id,visit_time,visit_result,collection_amount,created_by").order("visit_time",{ascending:false}).limit(50);
+ if(error)throw error;
+ if(!visits?.length){$("history").innerHTML='<div class="empty">لا توجد زيارات مسجلة.</div>';return;}
+ const ids=visits.map(v=>v.id),customerIds=[...new Set(visits.map(v=>v.customer_id))];
+ const [sectionsResult,customersResult]=await Promise.all([
+  db.from("visit_sections").select("visit_id,section").in("visit_id",ids),
+  db.from("customers").select("id,name").in("id",customerIds)
+ ]);
+ if(sectionsResult.error)throw sectionsResult.error;if(customersResult.error)throw customersResult.error;
+ const cm=new Map((customersResult.data||[]).map(c=>[c.id,c.name]));
+ const sm=new Map();for(const s of sectionsResult.data||[]){if(!sm.has(s.visit_id))sm.set(s.visit_id,[]);sm.get(s.visit_id).push(({men:"رجالي",children:"أطفال",special_sizes:"مقاسات خاصة"})[s.section]||s.section);}
+ $("history").innerHTML='<table><thead><tr><th>العميل</th><th>تاريخ الزيارة</th><th>الأقسام</th><th>النتيجة</th><th>التحصيل</th><th>منفذ العملية</th></tr></thead><tbody>'+visits.map(v=>'<tr><td>'+esc(cm.get(v.customer_id))+'</td><td>'+esc(new Date(v.visit_time).toLocaleString("ar-EG"))+'</td><td>'+esc((sm.get(v.id)||[]).join("، ")||"—")+'</td><td><span class="pill">'+(v.visit_result==="order"?"طلب شراء":"بدون شراء")+'</span></td><td>'+money(v.collection_amount)+'</td><td>'+(v.created_by===currentUser.id?"الأدمن الحالي":"مستخدم آخر")+'</td></tr>').join("")+'</tbody></table>';
+}
+async function load(){
+ $("refresh").disabled=true;
+ try{
+  const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw new Error("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+  const {data:role,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+  if(re||!role||role.role!=="admin"||role.is_active!==true||role.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
+  currentUser=user;$("identity").textContent="مسؤول النظام · "+(user.email||"");
+  const {data,error}=await db.from("customers").select("id,name,customer_code,phone,latitude,longitude,status").eq("status","active").order("name",{ascending:true}).limit(1000);
+  if(error)throw error;customers=data||[];
+  $("customer").innerHTML='<option value="">اختر العميل</option>'+customers.map(c=>'<option value="'+esc(c.id)+'" '+((c.latitude==null||c.longitude==null)?'disabled':'')+'>'+esc(c.name)+' · '+esc(c.customer_code||c.phone||"بدون كود")+(c.latitude==null||c.longitude==null?" — الموقع غير مسجل":"")+'</option>').join("");
+  const missing=customers.filter(c=>c.latitude==null||c.longitude==null).length;
+  updateCustomerHint();
+  await loadHistory();
+  msg("تم التحقق من حساب الأدمن وتحميل "+customers.length+" عميل نشط. العملاء الذين لا يملكون إحداثيات محفوظة غير قابلين لتسجيل الزيارة حتى استكمال موقعهم.",missing?"warn":"ok");
+ }catch(e){msg(e.message||"تعذر تحميل الصفحة.", "error");}
+ finally{$("refresh").disabled=false;}
+}
+$("customer").addEventListener("change",updateCustomerHint);
+$("gps").addEventListener("click",()=>{
+ if(!navigator.geolocation){msg("المتصفح لا يدعم تحديد الموقع الجغرافي.","error");return;}
+ $("gps").disabled=true;$("gpsState").textContent="جارٍ تحديد الموقع...";
+ navigator.geolocation.getCurrentPosition(pos=>{gps={latitude:pos.coords.latitude,longitude:pos.coords.longitude};$("gpsState").textContent=gps.latitude.toFixed(6)+", "+gps.longitude.toFixed(6);$("gps").disabled=false;msg("تم تحديد موقع جهاز الأدمن. لن يتم تغيير موقع العميل المحفوظ.");},err=>{$("gpsState").textContent="تعذر تحديد الموقع";$("gps").disabled=false;msg("تعذر تحديد الموقع: "+err.message,"error");},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+$("result").addEventListener("change",()=>{
+ const isOrder=$("result").value==="order";$("collectionAmount").disabled=isOrder;$("method").disabled=isOrder;
+ if(isOrder){$("collectionAmount").value="0";$("method").value="";}
+});
+$("submit").addEventListener("click",async()=>{
+ const b=$("submit"),customer=customers.find(c=>c.id===$("customer").value),amount=Number($("collectionAmount").value||0),result=$("result").value;
+ if(!customer)return msg("اختر عميلًا نشطًا وموقعه مسجل أولًا.","error");
+ if(customer.latitude==null||customer.longitude==null)return msg("موقع هذا العميل غير مسجل. لا يمكن تسجيل الزيارة قبل استكماله.","error");
+ if(!gps)return msg("حدد موقع جهاز الأدمن أولًا.","error");
+ const sections=[...document.querySelectorAll('input[name="section"]:checked')].map(x=>x.value);
+ if(!sections.length)return msg("اختر قسمًا واحدًا على الأقل من أقسام الزيارة.","error");
+ if(!Number.isFinite(amount)||amount<0)return msg("مبلغ التحصيل غير صحيح.","error");
+ if(result==="order"&&amount>0)return msg("في زيارة طلب الشراء، سجّل التحصيل من مسار الفاتورة وليس داخل الزيارة.","error");
+ const method=$("method").value;if(amount>0&&!method)return msg("اختر وسيلة التحصيل.","error");if(amount===0&&method)return msg("اترك وسيلة التحصيل فارغة عندما يكون المبلغ صفرًا.","error");
+ if(!confirm("تأكيد تسجيل زيارة مكتملة للعميل "+customer.name+"؟ سيتم تسجيل الأدمن الحالي كمنفذ العملية."))return;
+ b.disabled=true;
+ try{
+  const {data,error}=await db.rpc("record_customer_visit",{p_customer_id:customer.id,p_latitude:gps.latitude,p_longitude:gps.longitude,p_sections:sections,p_visit_result:result,p_collection_amount:amount,p_collection_method:amount>0?method:null,p_notes:$("notes").value.trim()||null,p_request_key:crypto.randomUUID()});
+  if(error)throw error;
+  msg("تم تسجيل الزيارة بنجاح. رقم العملية: "+data);
+  $("notes").value="";$("collectionAmount").value="0";$("method").value="";document.querySelectorAll('input[name="section"]').forEach(x=>x.checked=false);gps=null;$("gpsState").textContent="لم يتم تحديد الموقع بعد.";
+  await loadHistory();
+ }catch(e){msg((e.message||"تعذر تسجيل الزيارة.")+(e.hint?" — "+e.hint:""),"error");}
+ finally{b.disabled=false;}
+});
+$("refresh").addEventListener("click",load);
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.replace("./app.html");});
+load();
+</script></body></html>
