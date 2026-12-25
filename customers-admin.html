@@ -43,7 +43,7 @@
 </main>
 <script>
 const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
-const $=id=>document.getElementById(id);let customers=[],assignments=[],reps=[];
+const $=id=>document.getElementById(id);let customers=[],assignments=[],reps=[],openingBalanceCustomerIds=new Set();
 function message(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
 function money(v){return Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";}
 function render(){
@@ -55,7 +55,7 @@ function render(){
   const current=assignments.find(a=>a.customer_id===c.id);
   const rep=current?reps.find(r=>r.id===current.rep_user_id):null;
   const opts='<option value="">بدون تغيير</option>'+reps.map(r=>'<option value="'+esc(r.id)+'" '+(current&&current.rep_user_id===r.id?'selected':'')+'>'+esc(r.email||r.full_name||r.id)+'</option>').join("");
-  return '<tr><td>'+esc(c.customer_code||"—")+'</td><td><a class="customer-link" href="./customer.html?id='+encodeURIComponent(c.id)+'">'+esc(c.name||"—")+'</a></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.governorate||"—")+'</td><td>'+esc(c.center||"—")+'</td><td>'+money(c.opening_balance)+'</td><td>'+money(c.credit_limit)+'</td><td><span class="status '+esc(st)+'">'+statusText+'</span></td><td>'+(c.credit_hold?'<span class="hold">إيقاف ائتماني</span>':"طبيعي")+'</td><td>'+esc(rep?.email||"غير مسند")+'</td><td><div class="row-actions"><select class="rep-select" data-customer="'+esc(c.id)+'">'+opts+'</select><button data-action="assign" data-id="'+esc(c.id)+'">إسناد</button><select class="status-select" data-customer="'+esc(c.id)+'"><option value="active" '+(st==="active"?"selected":"")+'>نشط</option><option value="suspended" '+(st==="suspended"?"selected":"")+'>موقوف</option><option value="archived" '+(st==="archived"?"selected":"")+'>أرشيف</option></select><button data-action="status" data-id="'+esc(c.id)+'">حفظ الحالة</button><button class="'+(c.credit_hold?"danger":"light")+'" data-action="hold" data-id="'+esc(c.id)+'" data-hold="'+(!c.credit_hold)+'">'+(c.credit_hold?"رفع الإيقاف الائتماني":"إيقاف ائتماني")+'</button><button class="light" data-action="balance" data-id="'+esc(c.id)+'">تصحيح الرصيد</button><button class="light" data-action="plan" data-id="'+esc(c.id)+'">خطة التحصيل</button></div></td></tr>';
+  return '<tr><td>'+esc(c.customer_code||"—")+'</td><td><a class="customer-link" href="./customer.html?id='+encodeURIComponent(c.id)+'">'+esc(c.name||"—")+'</a></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.governorate||"—")+'</td><td>'+esc(c.center||"—")+'</td><td>'+money(c.opening_balance)+'</td><td>'+money(c.credit_limit)+'</td><td><span class="status '+esc(st)+'">'+statusText+'</span></td><td>'+(c.credit_hold?'<span class="hold">إيقاف ائتماني</span>':"طبيعي")+'</td><td>'+esc(rep?.email||"غير مسند")+'</td><td><div class="row-actions"><select class="rep-select" data-customer="'+esc(c.id)+'">'+opts+'</select><button data-action="assign" data-id="'+esc(c.id)+'">إسناد</button><select class="status-select" data-customer="'+esc(c.id)+'"><option value="active" '+(st==="active"?"selected":"")+'>نشط</option><option value="suspended" '+(st==="suspended"?"selected":"")+'>موقوف</option><option value="archived" '+(st==="archived"?"selected":"")+'>أرشيف</option></select><button data-action="status" data-id="'+esc(c.id)+'">حفظ الحالة</button><button class="'+(c.credit_hold?"danger":"light")+'" data-action="hold" data-id="'+esc(c.id)+'" data-hold="'+(!c.credit_hold)+'">'+(c.credit_hold?"رفع الإيقاف الائتماني":"إيقاف ائتماني")+'</button><button class="light" data-action="balance" data-id="'+esc(c.id)+'">'+(openingBalanceCustomerIds.has(c.id)?"تصحيح الرصيد":"تسجيل الرصيد الافتتاحي")+'</button><button class="light" data-action="plan" data-id="'+esc(c.id)+'">خطة التحصيل</button></div></td></tr>';
  }).join(""):'<tr><td colspan="11" class="empty">لا توجد نتائج مطابقة.</td></tr>';
 }
 function esc(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
@@ -68,15 +68,18 @@ async function load(){
   if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){message("الوصول لمسؤول النظام النشط فقط. سيتم إعادتك للدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1200);return;}
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
   const [customerResult,assignmentResult,usersResult]=await Promise.all([
-   client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,credit_limit,credit_hold,status,created_at").order("name",{ascending:true}).limit(500),
+   client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,opening_balance_date,credit_limit,credit_hold,status,created_at").order("name",{ascending:true}).limit(500),
    client.from("customer_assignments").select("customer_id,rep_user_id,assigned_at").is("ended_at",null),
-   client.functions.invoke("user-account-admin",{body:{action:"list"}})
+   client.functions.invoke("user-account-admin",{body:{action:"list"}}),
+   client.from("customer_opening_balance_log").select("customer_id")
   ]);
   if(customerResult.error)throw customerResult.error;
   if(assignmentResult.error)throw assignmentResult.error;
   if(usersResult.error)throw usersResult.error;
+  if(logsResult.error)throw logsResult.error;
   if(usersResult.data?.error)throw new Error(usersResult.data.error);
   customers=customerResult.data||[];assignments=assignmentResult.data||[];
+  openingBalanceCustomerIds=new Set((logsResult.data||[]).map(x=>x.customer_id));
   reps=(usersResult.data?.users||[]).filter(u=>u.role==="rep"&&u.is_active&&!u.is_deleted);
   render();
   $("loadedAt").textContent="آخر تحديث: "+new Intl.DateTimeFormat("ar-EG",{timeStyle:"short",dateStyle:"short"}).format(new Date());
@@ -153,10 +156,20 @@ document.addEventListener("click",async ev=>{
    const hold=b.dataset.hold==="true";reason=hold?prompt("سبب الإيقاف الائتماني (إلزامي):"):prompt("سبب رفع الإيقاف الائتماني:");if(reason===null)return;if(hold&&reason.trim().length<3)return message("السبب يجب ألا يقل عن 3 أحرف.",true);
    name="admin_set_customer_credit_hold";args={p_customer_id:id,p_hold:hold,p_reason:reason.trim()||null};confirmText=hold?"تفعيل الإيقاف الائتماني للعميل؟":"رفع الإيقاف الائتماني عن العميل؟";
   }else if(action==="balance"){
-   const customer=customers.find(c=>c.id===id),amount=prompt("الرصيد الافتتاحي الجديد (جنيه):",String(customer?.opening_balance??0));if(amount===null)return;
+   const customer=customers.find(c=>c.id===id);
+   const firstEntry=!openingBalanceCustomerIds.has(id);
+   const amount=prompt(firstEntry?"تسجيل الرصيد الافتتاحي لأول مرة (جنيه):":"الرصيد الافتتاحي الجديد (جنيه):",String(customer?.opening_balance??0));if(amount===null)return;
    const value=Number(amount);if(!Number.isFinite(value)||value<0)return message("أدخل مبلغًا صحيحًا غير سالب.",true);
-   reason=prompt("سبب تصحيح الرصيد الافتتاحي (إلزامي):");if(reason===null)return;if(reason.trim().length<3)return message("السبب يجب ألا يقل عن 3 أحرف.",true);
-   name="correct_customer_opening_balance";args={p_customer_id:id,p_new_amount:value,p_reason:reason.trim()};confirmText="تصحيح الرصيد الافتتاحي من "+money(customer?.opening_balance)+" إلى "+money(value)+"؟";
+   if(firstEntry){
+    const date=prompt("تاريخ استحقاق/بداية الرصيد (YYYY-MM-DD):",customer?.opening_balance_date||new Date().toISOString().slice(0,10));if(date===null)return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return message("صيغة التاريخ يجب أن تكون YYYY-MM-DD.",true);
+    reason=prompt("ملاحظات توثيق الرصيد (اختياري):","رصيد سابق قبل تشغيل DEVANTO");if(reason===null)return;
+    name="admin_set_existing_customer_opening_balance";args={p_customer_id:id,p_amount:value,p_opening_date:date,p_notes:reason.trim()||null};
+    confirmText="تسجيل الرصيد الافتتاحي لأول مرة بقيمة "+money(value)+" بتاريخ "+date+"؟";
+   }else{
+    reason=prompt("سبب تصحيح الرصيد الافتتاحي (إلزامي):");if(reason===null)return;if(reason.trim().length<3)return message("السبب يجب ألا يقل عن 3 أحرف.",true);
+    name="correct_customer_opening_balance";args={p_customer_id:id,p_new_amount:value,p_reason:reason.trim()};confirmText="تصحيح الرصيد الافتتاحي من "+money(customer?.opening_balance)+" إلى "+money(value)+"؟";
+   }
   }else if(action==="plan"){
    const planDate=prompt("تاريخ خطة التحصيل (YYYY-MM-DD):",new Date().toISOString().slice(0,10));if(planDate===null)return;
    const priority=prompt("الأولوية: critical أو high أو normal أو auto", "normal");if(priority===null)return;
