@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | المبيعات والتحصيلات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:white;padding:18px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:1150px;margin:22px auto;padding:0 14px}.back,button{display:inline-block;border:0;border-radius:10px;padding:10px 14px;background:#176b4e;color:white;font-weight:bold;text-decoration:none;cursor:pointer}.back{margin-bottom:14px}.danger{background:#9a3029}.muted-btn{background:#52665c}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px;margin:12px 0}.error{background:#fff0ef;color:#9a3029}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card,.panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px;margin:14px 0}.metric{font-size:28px;font-weight:bold;color:#176b4e;margin-top:8px}.muted{font-size:12px;color:#718078}.panel h2{font-size:17px;margin:0 0 12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}td,th{text-align:right;padding:10px;border-bottom:1px solid #e8eeea;vertical-align:top}th{color:#62736a}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ef;font-size:11px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#dfe9e3;color:#17352c}.tabs button.active{background:#176b4e;color:white}.section{display:none}.section.active{display:block}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><button class="muted-btn" id="refresh">تحديث البيانات</button></header>
+<main class="wrap"><a class="back" href="./admin.html">العودة للوحة الأدمن</a>
+<div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب...</div>
+<section class="grid" id="metrics"></section>
+<nav class="tabs">
+<button class="active" data-tab="invoices">فواتير البيع</button>
+<button data-tab="collections">التحصيلات</button>
+<button data-tab="discounts">طلبات الخصم</button>
+<button data-tab="deferrals">تأجيل الديون</button>
+<button data-tab="promises">وعود السداد</button>
+</nav>
+<section id="invoices" class="section active panel"><h2>فواتير البيع</h2><div class="muted">عرض الفواتير وتفاصيل حالتها. إلغاء الفاتورة عملية مالية تعيد الكميات للسيارة وتُنشئ رد المبالغ المرتبطة؛ لذلك تتطلب سببًا وتأكيدًا.</div><div class="tablewrap" id="invoiceRows"></div></section>
+<section id="collections" class="section panel"><h2>التحصيلات</h2><div class="muted">التحصيل النقدي وInstaPay والمحفظة يسجل مؤكدًا فور الإدخال حسب قواعد النظام. المراجعة هنا للسجلات القديمة التي ما زالت معلقة فقط.</div><div class="tablewrap" id="collectionRows"></div></section>
+<section id="discounts" class="section panel"><h2>طلبات الخصم</h2><div class="tablewrap" id="discountRows"></div></section>
+<section id="deferrals" class="section panel"><h2>طلبات تأجيل الديون</h2><div class="tablewrap" id="deferralRows"></div></section>
+<section id="promises" class="section panel"><h2>وعود السداد</h2><div class="tablewrap" id="promiseRows"></div></section>
+</main>
+<script>
+const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id), msg=(t,e=false)=>{ $("message").textContent=t;$("message").className=e?"notice error":"notice"; };
+let currentUser=null, cache={};
+const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
+const date=s=>s?new Date(s).toLocaleString("ar-EG"):"—";
+const statusName=s=>({issued:"صادرة",cancelled:"ملغاة",confirmed:"مؤكد",pending:"معلق",rejected:"مرفوض",approved:"مقبول",open:"مفتوح",kept:"تم الوفاء",broken:"مخالف",cancelled_promise:"ملغي"}[s]||s||"—");
+function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+headers.length+'">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
+async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+async function load(){
+ $("refresh").disabled=true;
+ try{
+  const {data:{user},error:uerr}=await db.auth.getUser();if(uerr||!user)throw new Error("انتهت الجلسة؛ سجّل الدخول مرة أخرى.");
+  const {data:role,error:rerr}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+  if(rerr||!role||role.role!=="admin"||role.is_active!==true||role.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
+  currentUser=user;$("identity").textContent="مسؤول النظام · "+(user.email||"");
+  const names=["customers","product_variants","invoices","collections","sales_discount_requests","customer_debt_deferral_requests","customer_payment_promises"];
+  const [customers,variants,invoices,collections,discounts,deferrals,promises]=await Promise.all([
+   db.from("customers").select("id,name,customer_code").limit(1000),
+   db.from("product_variants").select("id,color,size,product_models(model_name,model_code)").limit(1000),
+   db.from("invoices").select("id,invoice_number,customer_id,total,payment_method,status,created_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false}).limit(100),
+   db.from("collections").select("id,customer_id,invoice_id,amount,method,status,created_at,confirmed_at,review_reason").order("created_at",{ascending:false}).limit(100),
+   db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_by,requested_at,status,decision_reason").order("requested_at",{ascending:false}).limit(100),
+   db.from("customer_debt_deferral_requests").select("id,customer_id,amount,new_due_date,reason,status,requested_at,decision_reason").order("requested_at",{ascending:false}).limit(100),
+   db.from("customer_payment_promises").select("id,customer_id,amount,promised_date,status,notes,created_at,status_reason").order("created_at",{ascending:false}).limit(100)
+  ]);
+  for(const [label,result] of [["العملاء",customers],["الأصناف",variants],["الفواتير",invoices],["التحصيلات",collections],["الخصومات",discounts],["تأجيل الديون",deferrals],["الوعود",promises]])if(result.error)throw new Error("تعذر تحميل "+label+": "+result.error.message);
+  cache={customers:customers.data||[],variants:variants.data||[],invoices:invoices.data||[],collections:collections.data||[],discounts:discounts.data||[],deferrals:deferrals.data||[],promises:promises.data||[]};
+  const cm=new Map(cache.customers.map(x=>[x.id,x])), vm=new Map(cache.variants.map(x=>[x.id,x]));
+  const customer=id=>cm.get(id)?.name||"عميل غير معروف";
+  const product=id=>{const v=vm.get(id)||{},m=v.product_models||{};return [m.model_name||m.model_code,v.color,v.size].filter(Boolean).join(" · ")||"صنف";};
+  const pendingCollections=cache.collections.filter(x=>x.status==="pending").length;
+  const pendingDiscounts=cache.discounts.filter(x=>x.status==="pending").length;
+  const pendingDeferrals=cache.deferrals.filter(x=>x.status==="pending").length;
+  $("metrics").innerHTML=[["فواتير",cache.invoices.length],["إجمالي قيمة الفواتير",money(cache.invoices.filter(x=>x.status==="issued").reduce((n,x)=>n+Number(x.total||0),0))],["تحصيلات",cache.collections.length],["تحصيلات معلقة",pendingCollections],["طلبات خصم معلقة",pendingDiscounts],["تأجيلات معلقة",pendingDeferrals]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="metric">'+x[1]+'</div></div>').join("");
+  $("invoiceRows").innerHTML=table(["رقم الفاتورة","العميل","الإجمالي","طريقة الدفع","الحالة","التاريخ","الإجراء"],cache.invoices.map(x=>'<tr><td>'+esc(x.invoice_number||x.id.slice(0,8))+'</td><td>'+esc(customer(x.customer_id))+'</td><td>'+money(x.total)+'</td><td>'+esc(x.payment_method)+'</td><td><span class="pill">'+esc(statusName(x.status))+'</span></td><td>'+date(x.created_at)+'</td><td>'+(x.status==="issued"?'<button class="danger" data-action="cancel-invoice" data-id="'+esc(x.id)+'">إلغاء الفاتورة</button>':esc(x.cancellation_reason||"—"))+'</td></tr>')));
+  $("collectionRows").innerHTML=table(["العميل","الفاتورة","المبلغ","الوسيلة","الحالة","التاريخ","الإجراء"],cache.collections.map(x=>'<tr><td>'+esc(customer(x.customer_id))+'</td><td>'+esc(cache.invoices.find(i=>i.id===x.invoice_id)?.invoice_number||"تحصيل مستقل")+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.method)+'</td><td>'+esc(statusName(x.status))+'</td><td>'+date(x.created_at)+'</td><td>'+(x.status==="pending"?'<div class="actions"><button data-action="collection" data-id="'+esc(x.id)+'" data-decision="confirmed">تأكيد</button><button class="danger" data-action="collection" data-id="'+esc(x.id)+'" data-decision="rejected">رفض</button></div>':esc(x.review_reason||"—"))+'</td></tr>')));
+  $("discountRows").innerHTML=table(["العميل","الصنف","الكمية","السعر الحالي","السعر المطلوب","السبب","الحالة","الإجراء"],cache.discounts.map(x=>'<tr><td>'+esc(customer(x.customer_id))+'</td><td>'+esc(product(x.variant_id))+'</td><td>'+Number(x.quantity)+'</td><td>'+money(x.base_unit_price)+'</td><td>'+money(x.requested_unit_price)+'</td><td>'+esc(x.reason)+'</td><td>'+esc(statusName(x.status))+'</td><td>'+(x.status==="pending"?(x.requested_by===currentUser.id?'<span class="muted">لا يجوز اعتماد طلبك الشخصي</span>':'<div class="actions"><button data-action="discount" data-id="'+esc(x.id)+'" data-decision="approved">اعتماد</button><button class="danger" data-action="discount" data-id="'+esc(x.id)+'" data-decision="rejected">رفض</button></div>'):esc(x.decision_reason||"—"))+'</td></tr>')));
+  $("deferralRows").innerHTML=table(["العميل","المبلغ","موعد الاستحقاق الجديد","السبب","الحالة","الإجراء"],cache.deferrals.map(x=>'<tr><td>'+esc(customer(x.customer_id))+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.new_due_date)+'</td><td>'+esc(x.reason)+'</td><td>'+esc(statusName(x.status))+'</td><td>'+(x.status==="pending"?'<div class="actions"><button data-action="deferral" data-id="'+esc(x.id)+'" data-decision="approved">اعتماد</button><button class="danger" data-action="deferral" data-id="'+esc(x.id)+'" data-decision="rejected">رفض</button></div>':esc(x.decision_reason||"—"))+'</td></tr>')));
+  $("promiseRows").innerHTML=table(["العميل","المبلغ","التاريخ الموعود","الحالة","ملاحظات","الإجراء"],cache.promises.map(x=>'<tr><td>'+esc(customer(x.customer_id))+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.promised_date)+'</td><td>'+esc(statusName(x.status))+'</td><td>'+esc(x.notes||x.status_reason)+'</td><td>'+(x.status==="open"?'<div class="actions"><button data-action="promise" data-id="'+esc(x.id)+'" data-status="kept">تم الوفاء</button><button class="danger" data-action="promise" data-id="'+esc(x.id)+'" data-status="broken">مخالفة</button><button class="muted-btn" data-action="promise" data-id="'+esc(x.id)+'" data-status="cancelled">إلغاء</button></div>':"—")+'</td></tr>')));
+  msg("تم تحميل أقسام المبيعات والتحصيلات بصلاحيات مسؤول النظام. لم يتم تعديل أي سجل أثناء التحميل.");
+ }catch(e){msg(e.message||"تعذر تحميل الصفحة.",true);}
+ finally{$("refresh").disabled=false;}
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));}));
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-action]");if(!b)return;
+ const id=b.dataset.id,action=b.dataset.action,decision=b.dataset.decision;
+ let reason=null,callName=null,args=null,confirmText="";
+ if(action==="cancel-invoice"){reason=prompt("اكتب سبب إلغاء الفاتورة (إلزامي):");if(reason===null)return;if(reason.trim().length<3)return msg("سبب الإلغاء يجب ألا يقل عن 3 أحرف.",true);confirmText="سيتم إلغاء الفاتورة ورد التحصيلات المرتبطة وإعادة الكميات للسيارة. هل تؤكد؟";callName="cancel_sales_invoice";args={p_invoice_id:id,p_reason:reason.trim()};}
+ if(action==="collection"){if(decision==="rejected"){reason=prompt("اكتب سبب رفض التحصيل:");if(reason===null)return;if(reason.trim().length<3)return msg("سبب الرفض يجب ألا يقل عن 3 أحرف.",true);}confirmText=decision==="confirmed"?"تأكيد تسجيل التحصيل؟":"رفض التحصيل المعلق؟";callName="review_customer_collection";args={p_collection_id:id,p_decision:decision,p_reason:reason};}
+ if(action==="discount"){if(decision==="rejected"){reason=prompt("اكتب سبب رفض الخصم:");if(reason===null)return;if(reason.trim().length<3)return msg("سبب الرفض يجب ألا يقل عن 3 أحرف.",true);}confirmText=decision==="approved"?"اعتماد السعر المخفض للطلب؟":"رفض طلب الخصم؟";callName="admin_decide_sales_discount";args={p_request_id:id,p_decision:decision,p_reason:reason};}
+ if(action==="deferral"){if(decision==="rejected"){reason=prompt("اكتب سبب رفض التأجيل:");if(reason===null)return;if(reason.trim().length<3)return msg("سبب الرفض يجب ألا يقل عن 3 أحرف.",true);}confirmText=decision==="approved"?"اعتماد تأجيل الدين وتوزيعه على أرصدة العميل؟":"رفض طلب التأجيل؟";callName="admin_decide_customer_debt_deferral";args={p_request_id:id,p_decision:decision,p_decision_reason:reason};}
+ if(action==="promise"){if(b.dataset.status!=="kept"){reason=prompt("اكتب سبب تحديث حالة الوعد:");if(reason===null)return;if(reason.trim().length<3)return msg("السبب يجب ألا يقل عن 3 أحرف.",true);}confirmText="تحديث حالة وعد السداد؟";callName="admin_update_payment_promise_status";args={p_promise_id:id,p_status:b.dataset.status,p_reason:reason};}
+ if(!callName||!confirm(confirmText))return;
+ b.disabled=true;
+ try{await rpc(callName,args);msg("تم تنفيذ العملية بنجاح وتسجيلها في سجل النظام.");await load();}
+ catch(err){msg(err.message||"رفضت قاعدة البيانات العملية أو تعذر تنفيذها.",true);b.disabled=false;}
+});
+$("refresh").addEventListener("click",load);load();
+</script></body></html>
