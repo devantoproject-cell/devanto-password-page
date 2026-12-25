@@ -5,13 +5,37 @@
 <meta name="theme-color" content="#102b25"><title>DEVANTO | إدارة العملاء</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;color:#d2e2d9;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.back{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none}.light,.back{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:#fff}.wrap{max-width:1150px;margin:24px auto;padding:0 14px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{font-size:23px;margin:0}.muted{font-size:12px;color:#718078;margin-top:7px}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:12px;margin:16px 0;font-size:13px;line-height:1.8}.error{background:#fff0ef;color:#9a3029}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.filters input,.filters select{background:#fff;border:1px solid #dce5df;border-radius:10px;padding:12px;font:inherit;color:#17352c;min-width:160px;flex:1}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.pill{background:#fff;border:1px solid #e0e8e3;border-radius:12px;padding:11px 15px;font-size:13px}.pill b{font-size:18px;color:#176b4e;margin-right:5px}.tablebox{background:#fff;border:1px solid #e0e8e3;border-radius:14px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:right;padding:12px 11px;border-bottom:1px solid #edf1ee;font-size:13px;white-space:nowrap}th{background:#f7faf8;color:#5d7066;position:sticky;top:0}tr:last-child td{border-bottom:0}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f3eb;color:#216342;font-size:11px}.suspended{background:#fff0e2;color:#8a4b12}.archived{background:#eee;color:#666}.hold{color:#9a3029;font-weight:bold}.customer-link{color:#176b4e;font-weight:bold;text-decoration:none}.empty{text-align:center;padding:28px;color:#718078}.row-actions{display:flex;gap:5px;flex-wrap:wrap;min-width:330px}.row-actions button,.row-actions select{font-size:11px;padding:7px 8px;width:auto;max-width:150px}.row-actions .light{background:#e6eee9;color:#17352c}.footer{text-align:center;color:#849189;font-size:12px;padding:24px}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;color:#d2e2d9;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.back{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none}.light,.back{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:#fff}.wrap{max-width:1150px;margin:24px auto;padding:0 14px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{font-size:23px;margin:0}.muted{font-size:12px;color:#718078;margin-top:7px}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:12px;margin:16px 0;font-size:13px;line-height:1.8}.error{background:#fff0ef;color:#9a3029}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.filters input,.filters select{background:#fff;border:1px solid #dce5df;border-radius:10px;padding:12px;font:inherit;color:#17352c;min-width:160px;flex:1}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.pill{background:#fff;border:1px solid #e0e8e3;border-radius:12px;padding:11px 15px;font-size:13px}.pill b{font-size:18px;color:#176b4e;margin-right:5px}.tablebox{background:#fff;border:1px solid #e0e8e3;border-radius:14px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:right;padding:12px 11px;border-bottom:1px solid #edf1ee;font-size:13px;white-space:nowrap}th{background:#f7faf8;color:#5d7066;position:sticky;top:0}tr:last-child td{border-bottom:0}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f3eb;color:#216342;font-size:11px}.suspended{background:#fff0e2;color:#8a4b12}.archived{background:#eee;color:#666}.hold{color:#9a3029;font-weight:bold}.customer-link{color:#176b4e;font-weight:bold;text-decoration:none}.empty{text-align:center;padding:28px;color:#718078}.row-actions{display:flex;gap:5px;flex-wrap:wrap;min-width:330px}.row-actions button,.row-actions select{font-size:11px;padding:7px 8px;width:auto;max-width:150px}.row-actions .light{background:#e6eee9;color:#17352c}.footer{text-align:center;color:#849189;font-size:12px;padding:24px}.create-panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px;margin:16px 0}.create-panel h2{font-size:18px;margin:0 0 8px}.create-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}.create-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5d7066}.create-grid input,.create-grid textarea{width:100%;border:1px solid #dce5df;border-radius:9px;padding:10px;font:inherit;color:#17352c;background:#fff}.create-grid textarea{min-height:42px}.create-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.primary{background:#176b4e;color:#fff}.create-help{font-size:12px;color:#718078;line-height:1.7;margin-top:8px}
 </style></head>
 <body>
 <header class="top"><div><div class="brand">DEVANTO</div><div class="sub" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a class="back" href="./admin.html">العودة للوحة المسؤول</a><button class="light" id="refresh">تحديث</button><button class="danger" id="logout">خروج</button></div></header>
 <main class="wrap">
 <div class="head"><div><h1>سجل العملاء</h1><div class="muted">عرض العملاء وإدارة الإسناد والحالة والائتمان والرصيد وخطة التحصيل من خلال دوال Supabase المحمية.</div></div><div class="muted" id="loadedAt"></div></div>
 <div id="message" class="notice">جارٍ التحقق من صلاحيات مسؤول النظام وتحميل العملاء...</div>
+<section class="create-panel">
+  <h2>إضافة عميل جديد</h2>
+  <div class="muted">أدخل بيانات العميل، وسجّل المديونية السابقة كرصيد افتتاحي عند بدء استخدام DEVANTO.</div>
+  <form id="createCustomerForm">
+    <div class="create-grid">
+      <label>اسم العميل *<input id="newName" required maxlength="180"></label>
+      <label>رقم الهاتف *<input id="newPhone" required inputmode="tel" maxlength="30"></label>
+      <label>اسم المسؤول لدى العميل *<input id="newResponsible" required maxlength="180"></label>
+      <label>المحافظة<input id="newGovernorate" maxlength="100"></label>
+      <label>المركز<input id="newCenter" maxlength="100"></label>
+      <label>العنوان بالتفصيل *<input id="newAddress" required maxlength="500"></label>
+      <label>خط العرض GPS *<input id="newLatitude" required type="number" step="any" min="-90" max="90"></label>
+      <label>خط الطول GPS *<input id="newLongitude" required type="number" step="any" min="-180" max="180"></label>
+      <label>المديونية السابقة / الرصيد الافتتاحي (جنيه)<input id="newOpeningBalance" required type="number" min="0" step="0.01" value="0"></label>
+      <label>تاريخ الرصيد الافتتاحي *<input id="newOpeningDate" required type="date"></label>
+      <label style="grid-column:1/-1">ملاحظات الرصيد الافتتاحي<textarea id="newOpeningNotes" maxlength="1000" placeholder="مثال: مديونية قائمة قبل تشغيل البرنامج"></textarea></label>
+    </div>
+    <div class="create-actions">
+      <button class="primary" id="createCustomerSubmit" type="submit">حفظ العميل والرصيد الافتتاحي</button>
+      <button class="light" id="getLocation" type="button">تحديد الموقع الحالي GPS</button>
+    </div>
+    <div class="create-help">الاسم والهاتف والعنوان واسم المسؤول وموقع GPS بيانات إلزامية. يتم حفظ العميل والرصيد وسجل توثيقه في معاملة واحدة؛ إذا فشل أي جزء لا يُنشأ العميل جزئيًا.</div>
+  </form>
+</section>
 <div class="filters"><input id="search" type="search" placeholder="ابحث بالاسم أو كود العميل أو الهاتف"><select id="status"><option value="">كل الحالات</option><option value="active">نشط</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></div>
 <div class="summary"><div class="pill">العملاء المعروضون <b id="shown">—</b></div><div class="pill">إجمالي ما تم تحميله <b id="total">—</b></div></div>
 <div class="tablebox"><table><thead><tr><th>كود العميل</th><th>اسم العميل</th><th>الهاتف</th><th>المحافظة</th><th>المركز</th><th>الرصيد الافتتاحي</th><th>حد الائتمان</th><th>الحالة</th><th>موقف الائتمان</th><th>المندوب الحالي</th><th>إجراءات الإدارة</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
@@ -61,6 +85,55 @@ async function load(){
  finally{$("refresh").disabled=false;}
 }
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("status").addEventListener("change",render);
+$("newOpeningDate").value=new Date().toISOString().slice(0,10);
+$("getLocation").addEventListener("click",()=>{
+ if(!navigator.geolocation)return message("المتصفح لا يدعم تحديد الموقع.",true);
+ $("getLocation").disabled=true;
+ navigator.geolocation.getCurrentPosition(pos=>{
+  $("newLatitude").value=pos.coords.latitude;
+  $("newLongitude").value=pos.coords.longitude;
+  $("getLocation").disabled=false;
+  message("تم تحديد إحداثيات الموقع. راجعها قبل حفظ العميل.");
+ },err=>{
+  $("getLocation").disabled=false;
+  message("تعذر تحديد الموقع: "+(err.message||"تحقق من إذن الموقع أو أدخل الإحداثيات يدويًا."),true);
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+$("createCustomerForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();
+ const submit=$("createCustomerSubmit");
+ const args={
+  p_name:$("newName").value.trim(),
+  p_phone:$("newPhone").value.trim(),
+  p_governorate:$("newGovernorate").value.trim()||null,
+  p_center:$("newCenter").value.trim()||null,
+  p_address:$("newAddress").value.trim(),
+  p_latitude:Number($("newLatitude").value),
+  p_longitude:Number($("newLongitude").value),
+  p_responsible_name:$("newResponsible").value.trim(),
+  p_opening_balance:Number($("newOpeningBalance").value),
+  p_opening_balance_date:$("newOpeningDate").value,
+  p_opening_balance_notes:$("newOpeningNotes").value.trim()||null
+ };
+ if(!args.p_name||!args.p_phone||!args.p_address||!args.p_responsible_name||!args.p_opening_balance_date||
+    !Number.isFinite(args.p_latitude)||!Number.isFinite(args.p_longitude)||
+    !Number.isFinite(args.p_opening_balance)||args.p_opening_balance<0){
+  return message("راجع الحقول الإلزامية والمبالغ والإحداثيات.",true);
+ }
+ if(!confirm("تأكيد إنشاء العميل وتسجيل رصيد افتتاحي قدره "+money(args.p_opening_balance)+"؟"))return;
+ submit.disabled=true;
+ try{
+  const {data,error}=await client.rpc("admin_create_customer_with_opening_balance",args);
+  if(error)throw error;
+  $("createCustomerForm").reset();
+  $("newOpeningBalance").value="0";
+  $("newOpeningDate").value=new Date().toISOString().slice(0,10);
+  message("تم إنشاء العميل وتوثيق رصيده الافتتاحي بنجاح. كود العميل سيظهر في القائمة بعد التحديث.");
+  await load();
+  if(data)location.hash="customer-created";
+ }catch(e){message("تعذر إنشاء العميل: "+(e.message||"خطأ غير معروف"),true);}
+ finally{submit.disabled=false;}
+});
 $("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html")});load();
 
 document.addEventListener("click",async ev=>{
