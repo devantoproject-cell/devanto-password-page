@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | مراجعة المرتجعات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,a.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:13px}.light{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:#fff}.primary{background:#176b4e;color:#fff}.primary:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:1000px;margin:24px auto;padding:0 14px}.notice{padding:13px 15px;border-radius:12px;background:#e8f1ec;color:#28533f;font-size:13px;line-height:1.8;margin:14px 0}.error{background:#fff0ef;color:#9a3029}.card{background:#fff;border:1px solid #e0e8e3;border-radius:15px;padding:16px;margin:14px 0;box-shadow:0 5px 18px #17352c08}.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{font-size:12px;color:#718078;line-height:1.8}.item{border-top:1px solid #e8eee9;padding:12px 0}.item:first-of-type{margin-top:8px}.counts{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.chip{background:#eef3ef;border-radius:8px;padding:6px 9px;font-size:12px}.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}input{border:1px solid #d6e0da;border-radius:9px;padding:10px;font:inherit;min-width:220px;max-width:100%}.footer{text-align:center;color:#849189;font-size:12px;padding:25px}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الحساب...</div></div><div class="actions"><a class="btn light" href="./admin.html">لوحة الإدارة</a><button class="light" id="refresh">تحديث</button><button class="danger" id="logout">تسجيل الخروج</button></div></header>
+<main class="wrap"><h2>مراجعة واعتماد مرتجعات العملاء</h2><div class="muted">أمين المخزن يفحص ويصنّف الكميات. الإدارة تعتمد المرتجع أو ترفضه بعد مراجعة نتيجة الفحص.</div><div id="message" class="notice">جارٍ التحقق من صلاحيات الإدارة...</div><section id="returns"></section></main>
+<div class="footer">DEVANTO — الاعتماد النهائي يتم من خلال دوال Supabase المحمية.</div>
+<script>
+const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
+let busy=false;
+async function load(){
+ $("refresh").disabled=true;
+ try{
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError||!user)throw new Error("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+  const {data:profile,error:profileError}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+  if(profileError||!profile||profile.role!=="admin"||profile.is_active!==true||profile.is_deleted===true)throw new Error("هذه الصفحة مخصصة لحساب الإدارة النشط فقط.");
+  $("identity").textContent="مسؤول النظام · "+(user.email||"");
+  await renderReturns();
+ }catch(e){msg(e.message||"تعذر تحميل الصفحة.",true);$("returns").innerHTML="";}
+ finally{$("refresh").disabled=false;}
+}
+async function renderReturns(){
+ const host=$("returns");host.innerHTML='<div class="notice">جارٍ تحميل المرتجعات المعلقة...</div>';
+ const {data,error}=await client.from("returns").select("id,customer_id,amount,reason,status,created_at,return_items(id,variant_id,quantity,unit_price,sellable_quantity,repair_quantity,damaged_quantity,rejected_quantity,inspected_at,product_variants(color,size,barcode,product_models(model_name,model_code)))").eq("status","pending").order("created_at",{ascending:false});
+ if(error)throw new Error("تعذر تحميل المرتجعات: "+error.message);
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد مرتجعات معلقة حاليًا.</div>';return;}
+ const customerIds=[...new Set(data.map(r=>r.customer_id))];
+ const {data:customers,error:customerError}=await client.from("customers").select("id,name").in("id",customerIds);
+ if(customerError)throw new Error("تعذر تحميل أسماء العملاء: "+customerError.message);
+ const customerMap=new Map((customers||[]).map(c=>[c.id,c.name]));
+ host.innerHTML=data.map(r=>{
+  const items=r.return_items||[];
+  const inspected=items.length>0&&items.every(i=>!!i.inspected_at);
+  const accepted=items.reduce((n,i)=>n+(Number(i.sellable_quantity)+Number(i.repair_quantity)+Number(i.damaged_quantity))*Number(i.unit_price),0);
+  const itemHtml=items.map(i=>{
+   const v=i.product_variants||{},m=v.product_models||{};
+   const name=[m.model_name||m.model_code,v.color,v.size,v.barcode].filter(Boolean).join(" · ")||"صنف";
+   return '<div class="item"><b>'+esc(name)+'</b><div class="muted">الكمية المرتجعة: '+Number(i.quantity)+' · سعر الوحدة: '+Number(i.unit_price)+'</div>'+
+    (i.inspected_at?'<div class="counts"><span class="chip">صالح: '+Number(i.sellable_quantity)+'</span><span class="chip">إصلاح: '+Number(i.repair_quantity)+'</span><span class="chip">تالف: '+Number(i.damaged_quantity)+'</span><span class="chip">مرفوض: '+Number(i.rejected_quantity)+'</span></div>':'<div class="notice error">لم يتم فحص هذا البند بعد؛ لا يمكن اعتماد المرتجع.</div>')+'</div>';
+  }).join("");
+  return '<article class="card" data-return="'+esc(r.id)+'"><div class="head"><div><b>مرتجع #'+esc(r.id.slice(0,8))+'</b><div class="muted">العميل: '+esc(customerMap.get(r.customer_id)||"غير معروف")+' · '+esc(new Date(r.created_at).toLocaleString("ar-EG"))+'</div><div class="muted">السبب: '+esc(r.reason||"غير مسجل")+'</div></div><b>القيمة المسجلة: '+Number(r.amount).toFixed(2)+'</b></div>'+itemHtml+
+   '<div class="notice">نتيجة الفحص: '+(inspected?'مكتمل':'غير مكتمل')+' · قيمة الكميات المقبولة: '+accepted.toFixed(2)+'</div>'+
+   '<div class="actions-row"><button class="primary" data-action="approve" data-id="'+esc(r.id)+'" '+(!inspected||accepted<=0?'disabled':'')+'>اعتماد المرتجع</button><input type="text" data-reason placeholder="سبب رفض المرتجع (إلزامي)"><button class="danger" data-action="reject" data-id="'+esc(r.id)+'">رفض المرتجع بالكامل</button></div></article>';
+ }).join("");
+}
+$("returns").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("button[data-action]");if(!btn||busy)return;
+ const action=btn.dataset.action,id=btn.dataset.id,card=btn.closest("[data-return]");
+ if(action==="approve"&&!window.confirm("تأكيد اعتماد المرتجع؟ ستُضاف الكميات المقبولة فقط إلى مخزون المرتجعات الخاص بالعميل."))return;
+ let reason="";
+ if(action==="reject"){reason=card.querySelector("[data-reason]").value.trim();if(!reason){msg("اكتب سبب رفض المرتجع أولًا.",true);return;}if(!window.confirm("تأكيد رفض المرتجع بالكامل؟"))return;}
+ busy=true;btn.disabled=true;
+ try{
+  const {error}=action==="approve"?await client.rpc("approve_return",{p_return_id:id}):await client.rpc("reject_return",{p_return_id:id,p_rejection_reason:reason});
+  if(error)throw error;
+  msg(action==="approve"?"تم اعتماد المرتجع بنجاح.":"تم رفض المرتجع بالكامل.");
+  await renderReturns();
+ }catch(e){msg(e.message||"تعذر تنفيذ القرار.",true);btn.disabled=false;}
+ finally{busy=false;}
+});
+$("refresh").addEventListener("click",load);
+$("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
+load();
+</script></body></html>
