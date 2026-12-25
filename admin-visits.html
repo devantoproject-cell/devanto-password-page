@@ -26,7 +26,16 @@
 <div class="notice warn">مهم: الدالة تسجل زيارة مكتملة فور الحفظ، وليست فتح زيارة معلقة. عند اختيار «تم طلب شراء» يجب تسجيل البيع من قسم المبيعات؛ ولا يمكن إدخال تحصيل داخل زيارة الطلب.</div>
 <div class="inline"><button class="primary" id="submit" type="button">تسجيل الزيارة</button><span class="muted">سيتم تسجيل منفذ العملية بحساب الأدمن الحالي، وليس باسم المندوب.</span></div>
 </section>
-<section class="panel"><h2>آخر الزيارات المسجلة</h2><div class="tablebox" id="history"><div class="empty">جارٍ التحميل...</div></div></section>
+<section class="panel"><h2>سجل الزيارات والتحصيلات</h2>
+<div class="grid">
+ <div class="field"><label for="filterFrom">من تاريخ</label><input type="date" id="filterFrom"></div>
+ <div class="field"><label for="filterTo">إلى تاريخ</label><input type="date" id="filterTo"></div>
+ <div class="field"><label for="filterCustomer">العميل</label><select id="filterCustomer"><option value="">كل العملاء</option></select></div>
+ <div class="field"><label for="filterResult">نتيجة الزيارة</label><select id="filterResult"><option value="">كل النتائج</option><option value="no_purchase">بدون شراء</option><option value="order">طلب شراء</option></select></div>
+ <div class="field"><label>&nbsp;</label><button class="primary" id="applyFilters" type="button">تطبيق التصفية</button></div>
+</div>
+<div class="notice">إجمالي التحصيلات المؤكدة في الفترة: <b id="periodCollections">—</b> · عدد الزيارات: <b id="periodVisits">—</b></div>
+<div class="tablebox" id="history"><div class="empty">جارٍ التحميل...</div></div></section>
 <div class="footer">DEVANTO — لا يتم تعديل موقع العميل تلقائيًا باستخدام موقع جهاز الأدمن.</div>
 </main>
 <script>
@@ -35,13 +44,29 @@ const $=id=>document.getElementById(id);let currentUser=null,customers=[],gps=nu
 const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
 function msg(t,kind="ok"){$("message").textContent=t;$("message").className="notice"+(kind==="error"?" error":kind==="warn"?" warn":"");}
-function updateCustomerMap(){const c=customers.find(x=>x.id===$("customer").value);$("customerMap").innerHTML=c&&c.latitude!=null&&c.longitude!=null?'<a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(c.latitude+","+c.longitude)+'">عرض موقع العميل على الخريطة</a>':"";}\nfunction updateCustomerHint(){
+function updateCustomerMap(){const c=customers.find(x=>x.id===$("customer").value);$("customerMap").innerHTML=c&&c.latitude!=null&&c.longitude!=null?'<a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(c.latitude+","+c.longitude)+'">عرض موقع العميل على الخريطة</a>':"";}
+function updateCustomerHint(){
  const c=customers.find(x=>x.id===$("customer").value);
  if(!c){$("customerHint").textContent="اختر عميلًا نشطًا وموقعه مسجل.";return;}
  $("customerHint").textContent=c.latitude==null||c.longitude==null?"لا يمكن تسجيل زيارة لهذا العميل قبل تسجيل إحداثيات موقعه الجغرافي في بيانات العميل.":"الموقع الجغرافي للعميل مسجل — جاهز لتسجيل الزيارة.";updateCustomerMap();
 }
 async function loadHistory(){
- const {data:visits,error}=await db.from("visits").select("id,customer_id,visit_time,visit_result,collection_amount,created_by").order("visit_time",{ascending:false}).limit(50);
+ const from=$("filterFrom").value,to=$("filterTo").value,cid=$("filterCustomer").value,result=$("filterResult").value;
+ let vq=db.from("visits").select("id,customer_id,visit_time,visit_result,collection_amount,created_by").order("visit_time",{ascending:false}).limit(200);
+ if(from)vq=vq.gte("visit_time",from+"T00:00:00");
+ if(to)vq=vq.lt("visit_time",new Date(new Date(to+"T00:00:00").getTime()+86400000).toISOString());
+ if(cid)vq=vq.eq("customer_id",cid);
+ if(result)vq=vq.eq("visit_result",result);
+ const {data:visits,error}=await vq;
+ if(error)throw error;
+ let cq=db.from("collections").select("amount,created_at,customer_id").eq("status","confirmed");
+ if(from)cq=cq.gte("created_at",from+"T00:00:00");
+ if(to)cq=cq.lt("created_at",new Date(new Date(to+"T00:00:00").getTime()+86400000).toISOString());
+ if(cid)cq=cq.eq("customer_id",cid);
+ const {data:collectionRows,error:ce}=await cq.limit(5000);
+ if(ce)throw ce;
+ $("periodCollections").textContent=money((collectionRows||[]).reduce((sum,row)=>sum+Number(row.amount||0),0));
+ $("periodVisits").textContent=Number(visits?.length||0).toLocaleString("ar-EG");
  if(error)throw error;
  if(!visits?.length){$("history").innerHTML='<div class="empty">لا توجد زيارات مسجلة.</div>';return;}
  const ids=visits.map(v=>v.id),customerIds=[...new Set(visits.map(v=>v.customer_id))];
@@ -63,6 +88,7 @@ async function load(){
   currentUser=user;$("identity").textContent="مسؤول النظام · "+(user.email||"");
   const {data,error}=await db.from("customers").select("id,name,customer_code,phone,latitude,longitude,status").eq("status","active").order("name",{ascending:true}).limit(1000);
   if(error)throw error;customers=data||[];
+  $("filterCustomer").innerHTML='<option value="">كل العملاء</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
   $("customer").innerHTML='<option value="">اختر العميل</option>'+customers.map(c=>'<option value="'+esc(c.id)+'" '+((c.latitude==null||c.longitude==null)?'disabled':'')+'>'+esc(c.name)+' · '+esc(c.customer_code||c.phone||"بدون كود")+(c.latitude==null||c.longitude==null?" — الموقع غير مسجل":"")+'</option>').join("");
   const missing=customers.filter(c=>c.latitude==null||c.longitude==null).length;
   updateCustomerHint();
@@ -72,6 +98,7 @@ async function load(){
  finally{$("refresh").disabled=false;}
 }
 $("customer").addEventListener("change",updateCustomerHint);
+$("applyFilters").addEventListener("click",()=>loadHistory().catch(e=>msg(e.message||"تعذر تطبيق التصفية.","error")));
 $("gps").addEventListener("click",()=>{
  if(!navigator.geolocation){msg("المتصفح لا يدعم تحديد الموقع الجغرافي.","error");return;}
  $("gps").disabled=true;$("gpsState").textContent="جارٍ تحديد الموقع...";
