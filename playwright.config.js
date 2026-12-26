@@ -7,7 +7,7 @@ module.exports = defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: "https://devantoproject-cell.github.io/devanto-password-page",
+    baseURL: "https://devantoproject-cell.github.io",
     trace: "retain-on-failure",
     screenshot: "only-on-failure"
   },
