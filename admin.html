@@ -41,7 +41,7 @@ async function loadDashboard(){
   if(profileError||!profile||profile.role!=="admin"||profile.is_active!==true||profile.is_deleted===true){showMessage("هذا القسم مخصص لمسؤول النظام النشط فقط. سيتم إعادتك لصفحة الدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1300);return;}
   document.getElementById("identity").textContent="مسؤول النظام · "+(user.email||"");
   document.getElementById("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
-  const values=await Promise.all(defs.map(x=>countRows(x[1],x[2])));
+  const values=await Promise.all(defs.map(x=>countRows(x[1],x[3])));
   metrics.innerHTML=defs.map((x,i)=>'<div class="card metric-card"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة</div></div></div>').join("");
   showMessage("تم التحقق من حساب مسؤول النظام. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
  }catch(err){showMessage("تعذر تحميل بعض بيانات الملخص: "+(err.message||"خطأ غير معروف"),true);}
