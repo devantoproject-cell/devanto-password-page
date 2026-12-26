@@ -83,7 +83,7 @@ async function loadUsers(){
    });
    wrap.append(roleSelect,change);
    const sb=document.createElement("button");sb.type="button";
-   if(u.is_deleted){sb.textContent="مؤرشف";sb.disabled=true;sb.className="btn-muted";}
+   if(u.is_deleted){sb.textContent="استعادة";sb.className="btn-muted";sb.addEventListener("click",()=>changeStatus(u,"restore",sb));}
    else if(u.is_active){sb.textContent="تعطيل";sb.className="btn-danger";sb.addEventListener("click",()=>changeStatus(u,"deactivate",sb));}
    else{sb.textContent="تفعيل";sb.addEventListener("click",()=>changeStatus(u,"activate",sb));}
    wrap.appendChild(sb);
@@ -96,7 +96,7 @@ async function loadUsers(){
  }catch(e){tbody.innerHTML='<tr><td colspan="6">'+escapeHtml(e.message)+'</td></tr>';}
 }
 async function changeStatus(user,action,button){
- const labels={deactivate:"تعطيل",activate:"تفعيل",archive:"أرشفة"};
+ const labels={deactivate:"تعطيل",activate:"تفعيل",archive:"أرشفة",restore:"استعادة من الأرشيف"};
  if(!confirm("تأكيد "+labels[action]+" الحساب: "+(user.email||user.id)+"؟"))return;
  const reason=prompt("اكتب سبب "+labels[action]+" (3 أحرف على الأقل):");if(reason===null)return;
  if(reason.trim().length<3)return say("السبب يجب ألا يقل عن 3 أحرف.",true);
