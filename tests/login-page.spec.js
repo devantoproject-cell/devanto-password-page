@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
 test("login page loads with the expected Arabic controls", async ({ page }) => {
-  await page.goto("/app.html");
+  await page.goto("app.html");
 
   await expect(page).toHaveTitle(/DEVANTO.*تسجيل الدخول/);
   await expect(page.getByText("بوابة تسجيل الدخول")).toBeVisible();
@@ -11,7 +11,7 @@ test("login page loads with the expected Arabic controls", async ({ page }) => {
 });
 
 test("customers page redirects an unauthenticated visitor to login", async ({ page }) => {
-  await page.goto("/customers.html");
+  await page.goto("customers.html");
   await expect(page).toHaveURL(/\/app\.html$/);
   await expect(page.getByText("بوابة تسجيل الدخول")).toBeVisible();
 });
