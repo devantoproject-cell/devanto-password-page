@@ -59,8 +59,7 @@ $("facts").addEventListener("click",async ev=>{
  if(!confirm("تأكيد تعديل "+label+"؟"))return;
  b.disabled=true;
  try{
-  const patch={[field]:clean,status_reason:reason.trim(),updated_at:new Date().toISOString()};
-  const {error}=await db.from("customers").update(patch).eq("id",cid);
+  const {error}=await db.rpc("admin_update_customer_field",{p_customer_id:cid,p_field:field,p_value:clean,p_reason:reason.trim()});
   if(error)throw error;
   msg("تم تعديل "+label+" وتسجيل الحركة في سجل العميل.");
   await load();
