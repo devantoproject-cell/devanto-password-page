@@ -2,6 +2,7 @@
 <header class="top"><div><b>DEVANTO</b><div class="muted" id="identity">جارٍ التحقق...</div></div><div class="actions"><a class="back" href="./customers.html">قائمة العملاء</a><button class="light" id="refresh">تحديث</button><button class="danger" id="logout">خروج</button></div></header>
 <main class="wrap"><div id="message" class="notice">جارٍ تحميل ملف العميل...</div><section class="panel"><h1 id="name">ملف العميل</h1><div class="muted" id="code">—</div><div class="facts" id="facts"></div></section>
 <div class="cards"><div class="card"><span>الرصيد الافتتاحي</span><b id="opening">—</b></div><div class="card"><span>فواتير آجلة صادرة</span><b id="creditInvoices">—</b></div><div class="card"><span>تحصيلات مؤكدة</span><b id="collectionsTotal">—</b></div><div class="card"><span>مرتجعات معتمدة</span><b id="returnsTotal">—</b></div></div><div class="warning">المبالغ مؤشرات متابعة فقط وليست إعادة احتساب للرصيد المحاسبي النهائي أو بديلًا لتقرير المديونية المعتمد.</div>
+<section class="section"><h2>الحركات التعديلية على الرصيد الافتتاحي</h2><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>الرصيد السابق</th><th>الرصيد الجديد</th><th>سبب الحركة / الملاحظات</th><th>منفذ الحركة</th></tr></thead><tbody id="openingMovements"></tbody></table></div></section>
 <section class="section"><h2>الفواتير</h2><div class="tablebox"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>الاستحقاق</th></tr></thead><tbody id="invoices"></tbody></table></div></section>
 <section class="section"><h2>التحصيلات</h2><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>الحالة</th><th>الفاتورة</th></tr></thead><tbody id="collections"></tbody></table></div></section>
 <section class="section"><h2>الزيارات</h2><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>النتيجة</th><th>التحصيل</th><th>ملاحظات</th></tr></thead><tbody id="visits"></tbody></table></div></section>
@@ -19,6 +20,23 @@ async function load(){ $("refresh").disabled=true;try{
  if(!cid)throw Error("رابط العميل غير مكتمل.");$("identity").textContent="مسؤول النظام · "+(user.email||"");
  const {data:c,error:ce}=await db.from("customers").select("id,customer_code,name,phone,governorate,center,address,responsible_name,opening_balance,opening_balance_date,credit_limit,credit_hold,status,created_at").eq("id",cid).maybeSingle();if(ce)throw ce;if(!c)throw Error("العميل غير موجود أو لا تملك صلاحية عرضه.");
  $("name").textContent=c.name||"عميل";$("code").textContent="كود العميل: "+(c.customer_code||"—");$("opening").textContent=money(c.opening_balance);
+ const [openingLogResult,openingCorrectionsResult]=await Promise.all([
+  db.from("customer_opening_balance_log").select("created_at,amount,notes,created_by").eq("customer_id",cid).order("created_at",{ascending:true}),
+  db.from("customer_opening_balance_corrections").select("created_at,old_amount,new_amount,reason,created_by").eq("customer_id",cid).order("created_at",{ascending:true})
+ ]);
+ if(openingLogResult.error)throw openingLogResult.error;
+ if(openingCorrectionsResult.error)throw openingCorrectionsResult.error;
+ const openingMovements=[
+  ...(openingLogResult.data||[]).map(x=>({created_at:x.created_at,old_amount:null,new_amount:x.amount,reason:x.notes||"تسجيل الرصيد الافتتاحي",created_by:x.created_by})),
+  ...(openingCorrectionsResult.data||[]).map(x=>({created_at:x.created_at,old_amount:x.old_amount,new_amount:x.new_amount,reason:x.reason,created_by:x.created_by}))
+ ].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ table("openingMovements",openingMovements,[
+  x=>date(x.created_at)+" "+new Intl.DateTimeFormat("ar-EG",{hour:"2-digit",minute:"2-digit"}).format(new Date(x.created_at)),
+  x=>x.old_amount===null?"—":money(x.old_amount),
+  x=>money(x.new_amount),
+  x=>esc(x.reason||"—"),
+  x=>x.created_by===user.id?esc(user.email||"مسؤول النظام"):"مسؤول النظام"
+ ],5);
  const facts=[["الهاتف",c.phone],["المسؤول لدى العميل",c.responsible_name],["المحافظة",c.governorate],["المركز",c.center],["العنوان",c.address],["تاريخ الرصيد الافتتاحي",date(c.opening_balance_date)],["حد الائتمان",money(c.credit_limit)],["الحالة",labels[c.status]||c.status],["موقف الائتمان",c.credit_hold?"إيقاف ائتماني":"طبيعي"],["تاريخ التسجيل",date(c.created_at)]];
  $("facts").innerHTML=facts.map(x=>'<div class="fact"><span>'+esc(x[0])+'</span><b>'+esc(x[1]||"—")+'</b></div>').join("");
  const specs=[["invoices","id,invoice_number,total,payment_method,status,created_at,due_date","created_at"],["collections","id,amount,method,status,created_at,confirmed_at,invoice_id","created_at"],["visits","id,visit_time,visit_result,collection_amount,notes","visit_time"],["customer_payment_promises","id,amount,promised_date,status,notes","promised_date"],["returns","id,amount,status,reason,created_at","created_at"]];
