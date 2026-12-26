@@ -14,7 +14,7 @@
 <div id="message" class="notice">جارٍ التحقق من صلاحيات مسؤول النظام وتحميل العملاء...</div>
 <div class="filters"><input id="search" type="search" placeholder="ابحث بالاسم أو كود العميل أو الهاتف"><select id="status"><option value="">كل الحالات</option><option value="active">نشط</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></div>
 <div class="summary"><div class="pill">العملاء المعروضون <b id="shown">—</b></div><div class="pill">إجمالي ما تم تحميله <b id="total">—</b></div></div>
-<div class="tablebox"><table><thead><tr><th>كود العميل</th><th>اسم العميل</th><th>الهاتف</th><th>المحافظة</th><th>المركز</th><th>الرصيد الافتتاحي</th><th>حد الائتمان</th><th>الحالة</th><th>موقف الائتمان</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+<div class="tablebox"><table><thead><tr><th>كود العميل</th><th>اسم العميل</th><th>الهاتف</th><th>المحافظة</th><th>المركز</th><th>الرصيد الافتتاحي</th><th>الحالة</th><th>موقف الائتمان</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
 <div class="footer">DEVANTO — بيانات العملاء للعرض فقط · صلاحيات Supabase RLS هي المتحكمة في الوصول</div>
 </main>
 <script>
@@ -26,7 +26,7 @@ function render(){
  const term=$("search").value.trim().toLocaleLowerCase(),status=$("status").value;
  const list=customers.filter(c=>(!status||c.status===status)&&(!term||[c.name,c.customer_code,c.phone,c.governorate,c.center].some(v=>String(v||"").toLocaleLowerCase().includes(term))));
  $("shown").textContent=list.length.toLocaleString("ar-EG");$("total").textContent=customers.length.toLocaleString("ar-EG");
- $("rows").innerHTML=list.length?list.map(c=>{const st=c.status||"active";const statusText={active:"نشط",suspended:"موقوف",archived:"مؤرشف"}[st]||st;return '<tr><td>'+esc(c.customer_code||"—")+'</td><td><a class="customer-link" href="./customer.html?id='+encodeURIComponent(c.id)+'">'+esc(c.name||"—")+'</a></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.governorate||"—")+'</td><td>'+esc(c.center||"—")+'</td><td>'+money(c.opening_balance)+'</td><td>'+money(c.credit_limit)+'</td><td><span class="status '+esc(st)+'">'+statusText+'</span></td><td>'+(c.credit_hold?'<span class="hold">إيقاف ائتماني</span>':"طبيعي")+'</td></tr>'}).join(""):'<tr><td colspan="9" class="empty">لا توجد نتائج مطابقة.</td></tr>';
+ $("rows").innerHTML=list.length?list.map(c=>{const st=c.status||"active";const statusText={active:"نشط",suspended:"موقوف",archived:"مؤرشف"}[st]||st;return '<tr><td>'+esc(c.customer_code||"—")+'</td><td><a class="customer-link" href="./customer.html?id='+encodeURIComponent(c.id)+'">'+esc(c.name||"—")+'</a></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.governorate||"—")+'</td><td>'+esc(c.center||"—")+'</td><td>'+money(c.opening_balance)+'</td><td><span class="status '+esc(st)+'">'+statusText+'</span></td><td>'+(c.credit_hold?'<span class="hold">إيقاف ائتماني</span>':"طبيعي")+'</td></tr>'}).join(""):'<tr><td colspan="8" class="empty">لا توجد نتائج مطابقة.</td></tr>';
 }
 function esc(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function load(){
@@ -37,12 +37,12 @@ async function load(){
   const {data:p,error:pe}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
   if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){message("الوصول لمسؤول النظام النشط فقط. سيتم إعادتك للدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1200);return;}
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
-  const {data,error}=await client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,credit_limit,credit_hold,status,created_at").order("name",{ascending:true}).limit(500);
+  const {data,error}=await client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,credit_hold,status,created_at").order("name",{ascending:true}).limit(500);
   if(error)throw error;
   customers=data||[];render();
   $("loadedAt").textContent="آخر تحديث: "+new Intl.DateTimeFormat("ar-EG",{timeStyle:"short",dateStyle:"short"}).format(new Date());
   message("تم تحميل بيانات العملاء بنجاح. المعروض حتى 500 سجل في هذه الصفحة، وجميع العمليات للقراءة فقط.");
- }catch(e){message("تعذر تحميل العملاء: "+(e.message||"خطأ غير معروف"),true);$("rows").innerHTML='<tr><td colspan="9" class="empty">تعذر تحميل البيانات.</td></tr>';}
+ }catch(e){message("تعذر تحميل العملاء: "+(e.message||"خطأ غير معروف"),true);$("rows").innerHTML='<tr><td colspan="8" class="empty">تعذر تحميل البيانات.</td></tr>';}
  finally{$("refresh").disabled=false;}
 }
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("status").addEventListener("change",render);
