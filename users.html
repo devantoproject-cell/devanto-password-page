@@ -56,8 +56,13 @@ async function callAdmin(body){
 async function loadUsers(){
  tbody.innerHTML='<tr><td colspan="6">جارٍ التحميل...</td></tr>';
  try{
-  const data=await callAdmin({action:"list"});tbody.replaceChildren();
-  (data.users||[]).forEach(u=>{
+  let data=await callAdmin({action:"list"});
+  if(typeof data==="string"){try{data=JSON.parse(data);}catch{throw new Error("استجابة قائمة الحسابات غير مفهومة.");}}
+  const listedUsers=Array.isArray(data?.users)?data.users:
+    (Array.isArray(data?.data?.users)?data.data.users:null);
+  if(!listedUsers)throw new Error("خدمة الحسابات لم تُرجع قائمة مستخدمين صالحة. أعد المحاولة، وإذا تكرر الخطأ نراجع استجابة الخدمة.");
+  tbody.replaceChildren();
+  listedUsers.forEach(u=>{
    const tr=document.createElement("tr");
    const cell=(v)=>{const x=document.createElement("td");x.textContent=v;tr.appendChild(x);return x;};
    cell(u.email||"—");cell(roleName(u.role));cell(u.is_deleted?"مؤرشف":u.is_active?"نشط":"غير نشط");
@@ -85,7 +90,8 @@ async function loadUsers(){
    if(!u.is_deleted){const ab=document.createElement("button");ab.type="button";ab.textContent="أرشفة";ab.className="btn-danger";ab.addEventListener("click",()=>changeStatus(u,"archive",ab));wrap.appendChild(ab);}
    const actions=cell("");actions.appendChild(wrap);
   });
-  if(!tbody.children.length)tbody.innerHTML='<tr><td colspan="6">لا توجد حسابات.</td></tr>';
+  if(!listedUsers.length)tbody.innerHTML='<tr><td colspan="6">لا توجد حسابات في الاستجابة الحالية.</td></tr>';
+  else say("تم تحميل "+listedUsers.length+" حسابات من النظام.");
  }catch(e){tbody.innerHTML='<tr><td colspan="6">'+escapeHtml(e.message)+'</td></tr>';}
 }
 async function changeStatus(user,action,button){
