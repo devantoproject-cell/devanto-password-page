@@ -89,6 +89,7 @@ async function loadUsers(){
    wrap.appendChild(sb);
    if(!u.is_deleted){const ab=document.createElement("button");ab.type="button";ab.textContent="أرشفة";ab.className="btn-danger";ab.addEventListener("click",()=>changeStatus(u,"archive",ab));wrap.appendChild(ab);}
    const actions=cell("");actions.appendChild(wrap);
+   tbody.appendChild(tr);
   });
   if(!listedUsers.length)tbody.innerHTML='<tr><td colspan="6">لا توجد حسابات في الاستجابة الحالية.</td></tr>';
   else say("تم تحميل "+listedUsers.length+" حسابات من النظام.");
