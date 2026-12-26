@@ -33,8 +33,6 @@ async function load(){ $("refresh").disabled=true;try{
  if(openingCorrectionsResult.error)throw openingCorrectionsResult.error;
  if(auditResult.error)throw auditResult.error;
  table("customerAudit",auditResult.data||[],[x=>date(x.created_at)+" "+new Intl.DateTimeFormat("ar-EG",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(x.created_at)),x=>esc(auditAction(x)),x=>auditData(x.old_data),x=>auditData(x.new_data),x=>esc(x.reason||"—"),x=>esc(x.performer_label||x.performed_by||"غير محدد")],6);
- if(auditResult.error)throw auditResult.error;
- table("customerAudit",auditResult.data||[],[x=>date(x.created_at)+" "+new Intl.DateTimeFormat("ar-EG",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(x.created_at)),x=>esc(auditAction(x)),x=>auditData(x.old_data),x=>auditData(x.new_data),x=>esc(x.reason||"—"),x=>esc(x.performer_label||x.performed_by||"غير محدد")],6);
  const openingMovements=[
   ...(openingLogResult.data||[]).map(x=>({created_at:x.created_at,old_amount:null,new_amount:x.amount,reason:x.notes||"تسجيل الرصيد الافتتاحي",created_by:x.created_by})),
   ...(openingCorrectionsResult.data||[]).map(x=>({created_at:x.created_at,old_amount:x.old_amount,new_amount:x.new_amount,reason:x.reason,created_by:x.created_by}))
