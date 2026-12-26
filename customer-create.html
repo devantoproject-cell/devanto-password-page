@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | إضافة عميل</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;color:#d2e2d9;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.back{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none}.light,.back{background:#e6eee9;color:#17352c}.danger{background:#8f2e2e;color:#fff}.wrap{max-width:1150px;margin:24px auto;padding:0 14px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{font-size:23px;margin:0}.muted{font-size:12px;color:#718078;margin-top:7px}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:12px;margin:16px 0;font-size:13px;line-height:1.8}.error{background:#fff0ef;color:#9a3029}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.filters input,.filters select{background:#fff;border:1px solid #dce5df;border-radius:10px;padding:12px;font:inherit;color:#17352c;min-width:160px;flex:1}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.pill{background:#fff;border:1px solid #e0e8e3;border-radius:12px;padding:11px 15px;font-size:13px}.pill b{font-size:18px;color:#176b4e;margin-right:5px}.tablebox{background:#fff;border:1px solid #e0e8e3;border-radius:14px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:right;padding:12px 11px;border-bottom:1px solid #edf1ee;font-size:13px;white-space:nowrap}th{background:#f7faf8;color:#5d7066;position:sticky;top:0}tr:last-child td{border-bottom:0}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f3eb;color:#216342;font-size:11px}.suspended{background:#fff0e2;color:#8a4b12}.archived{background:#eee;color:#666}.hold{color:#9a3029;font-weight:bold}.customer-link{color:#176b4e;font-weight:bold;text-decoration:none}.empty{text-align:center;padding:28px;color:#718078}.row-actions{display:flex;gap:5px;flex-wrap:wrap;min-width:330px}.row-actions button,.row-actions select{font-size:11px;padding:7px 8px;width:auto;max-width:150px}.row-actions .light{background:#e6eee9;color:#17352c}.footer{text-align:center;color:#849189;font-size:12px;padding:24px}.create-panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px;margin:16px 0}.create-panel h2{font-size:18px;margin:0 0 8px}.create-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}.create-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5d7066}.create-grid input,.create-grid textarea{width:100%;border:1px solid #dce5df;border-radius:9px;padding:10px;font:inherit;color:#17352c;background:#fff}.create-grid textarea{min-height:42px}.create-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.primary{background:#176b4e;color:#fff}.create-help{font-size:12px;color:#718078;line-height:1.7;margin-top:8px}
+/* شاشة إضافة مستقلة */ .filters,.summary,.tablebox{display:none!important}.head h1{font-size:22px} </style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="sub" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a class="back" href="./customers-admin.html">العودة لسجل العملاء</a><button class="light" id="refresh">تحديث</button><button class="danger" id="logout">خروج</button></div></header>
+<main class="wrap">
+<div class="head"><div><h1>إضافة عميل جديد</h1><div class="muted">أدخل بيانات العميل والرصيد الافتتاحي.</div></div><div class="muted" id="loadedAt"></div></div>
+<div id="message" class="notice">جارٍ التحقق من صلاحيات مسؤول النظام وتحميل العملاء...</div>
+<section class="create-panel">
+  <h2>إضافة عميل جديد</h2>
+  <div class="muted">أدخل بيانات العميل، وسجّل المديونية السابقة كرصيد افتتاحي عند بدء استخدام DEVANTO.</div>
+  <form id="createCustomerForm">
+    <div class="create-grid">
+      <label>اسم العميل *<input id="newName" required maxlength="180"></label>
+      <label>رقم الهاتف *<input id="newPhone" required inputmode="tel" maxlength="30"></label>
+      <label>اسم المسؤول لدى العميل *<input id="newResponsible" required maxlength="180"></label>
+      <label>المحافظة<input id="newGovernorate" maxlength="100"></label>
+      <label>المركز<input id="newCenter" maxlength="100"></label>
+      <label>العنوان بالتفصيل *<input id="newAddress" required maxlength="500"></label>
+      <label>خط العرض GPS *<input id="newLatitude" required type="number" step="any" min="-90" max="90"></label>
+      <label>خط الطول GPS *<input id="newLongitude" required type="number" step="any" min="-180" max="180"></label>
+      <label>المديونية السابقة / الرصيد الافتتاحي (جنيه)<input id="newOpeningBalance" required type="number" min="0" step="0.01" value="0"></label>
+      <label>تاريخ الرصيد الافتتاحي *<input id="newOpeningDate" required type="date"></label>
+      <label style="grid-column:1/-1">ملاحظات الرصيد الافتتاحي<textarea id="newOpeningNotes" maxlength="1000" placeholder="مثال: مديونية قائمة قبل تشغيل البرنامج"></textarea></label>
+    </div>
+    <div class="create-actions">
+      <button class="primary" id="createCustomerSubmit" type="submit">حفظ العميل والرصيد الافتتاحي</button>
+      <button class="light" id="getLocation" type="button">تحديد الموقع الحالي GPS</button>
+    </div>
+    <div class="create-help">الاسم والهاتف والعنوان واسم المسؤول وموقع GPS بيانات إلزامية. يتم حفظ العميل والرصيد وسجل توثيقه في معاملة واحدة؛ إذا فشل أي جزء لا يُنشأ العميل جزئيًا.</div>
+  </form>
+</section>
+<div class="filters"><input id="search" type="search" placeholder="ابحث بالاسم أو كود العميل أو الهاتف"><select id="status"><option value="">كل الحالات</option><option value="active">نشط</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></div>
+<div class="summary"><div class="pill">العملاء المعروضون <b id="shown">—</b></div><div class="pill">إجمالي ما تم تحميله <b id="total">—</b></div></div>
+<div class="tablebox"><table><thead><tr><th>كود العميل</th><th>اسم العميل</th><th>الهاتف</th><th>المحافظة</th><th>المركز</th><th>الرصيد الافتتاحي</th><th>الحالة</th><th>موقف الائتمان</th><th>المندوب الحالي</th><th>إجراءات الإدارة</th></tr></thead><tbody id="rows"><tr><td colspan="10" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+<div class="footer">DEVANTO — بيانات العملاء للعرض فقط · صلاحيات Supabase RLS هي المتحكمة في الوصول</div>
+</main>
+<script>
+const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id);let customers=[],assignments=[],reps=[],openingBalanceCustomerIds=new Set();
+function message(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
+function money(v){return Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";}
+function render(){
+ const term=$("search").value.trim().toLocaleLowerCase(),status=$("status").value;
+ const list=customers.filter(c=>(!status||c.status===status)&&(!term||[c.name,c.customer_code,c.phone,c.governorate,c.center].some(v=>String(v||"").toLocaleLowerCase().includes(term))));
+ $("shown").textContent=list.length.toLocaleString("ar-EG");$("total").textContent=customers.length.toLocaleString("ar-EG");
+ $("rows").innerHTML=list.length?list.map(c=>{
+  const st=c.status||"active",statusText={active:"نشط",suspended:"موقوف",archived:"مؤرشف"}[st]||st;
+  const current=assignments.find(a=>a.customer_id===c.id);
+  const rep=current?reps.find(r=>r.id===current.rep_user_id):null;
+  const opts='<option value="">بدون تغيير</option>'+reps.map(r=>'<option value="'+esc(r.id)+'" '+(current&&current.rep_user_id===r.id?'selected':'')+'>'+esc(r.email||r.full_name||r.id)+'</option>').join("");
+  return '<tr><td>'+esc(c.customer_code||"—")+'</td><td><a class="customer-link" href="./customer.html?id='+encodeURIComponent(c.id)+'">'+esc(c.name||"—")+'</a></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.governorate||"—")+'</td><td>'+esc(c.center||"—")+'</td><td>'+money(c.opening_balance)+'</td><td><span class="status '+esc(st)+'">'+statusText+'</span></td><td>'+(c.credit_hold?'<span class="hold">إيقاف ائتماني</span>':"طبيعي")+'</td><td>'+esc(rep?.email||"غير مسند")+'</td><td><div class="row-actions"><select class="rep-select" data-customer="'+esc(c.id)+'">'+opts+'</select><button data-action="assign" data-id="'+esc(c.id)+'">إسناد</button><select class="status-select" data-customer="'+esc(c.id)+'"><option value="active" '+(st==="active"?"selected":"")+'>نشط</option><option value="suspended" '+(st==="suspended"?"selected":"")+'>موقوف</option><option value="archived" '+(st==="archived"?"selected":"")+'>أرشيف</option></select><button data-action="status" data-id="'+esc(c.id)+'">حفظ الحالة</button><button class="'+(c.credit_hold?"danger":"light")+'" data-action="hold" data-id="'+esc(c.id)+'" data-hold="'+(!c.credit_hold)+'">'+(c.credit_hold?"رفع الإيقاف الائتماني":"إيقاف ائتماني")+'</button><button class="light" data-action="balance" data-id="'+esc(c.id)+'">'+(openingBalanceCustomerIds.has(c.id)?"تصحيح الرصيد":"تسجيل الرصيد الافتتاحي")+'</button><button class="light" data-action="plan" data-id="'+esc(c.id)+'">خطة التحصيل</button></div></td></tr>';
+ }).join(""):'<tr><td colspan="11" class="empty">لا توجد نتائج مطابقة.</td></tr>';
+}
+function esc(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function load(){
+ $("refresh").disabled=true;
+ try{
+  const {data:{user},error:ue}=await client.auth.getUser();
+  if(ue||!user){message("انتهت الجلسة. سجّل الدخول مرة أخرى.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),900);return;}
+  const {data:p,error:pe}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+  if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){message("الوصول لمسؤول النظام النشط فقط. سيتم إعادتك للدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1200);return;}
+  $("identity").textContent="مسؤول النظام · "+(user.email||"");
+  const [customerResult,assignmentResult,usersResult,logsResult]=await Promise.all([
+   client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,opening_balance_date,credit_hold,status,created_at").order("name",{ascending:true}).limit(500),
+   client.from("customer_assignments").select("customer_id,rep_user_id,assigned_at").is("ended_at",null),
+   client.functions.invoke("user-account-admin",{body:{action:"list"}}),
+   client.from("customer_opening_balance_log").select("customer_id")
+  ]);
+  if(customerResult.error)throw customerResult.error;
+  if(assignmentResult.error)throw assignmentResult.error;
+  if(usersResult.error)throw usersResult.error;
+  if(logsResult.error)throw logsResult.error;
+  if(usersResult.data?.error)throw new Error(usersResult.data.error);
+  customers=customerResult.data||[];assignments=assignmentResult.data||[];
+  openingBalanceCustomerIds=new Set((logsResult.data||[]).map(x=>x.customer_id));
+  reps=(usersResult.data?.users||[]).filter(u=>u.role==="rep"&&u.is_active&&!u.is_deleted);
+  render();
+  $("loadedAt").textContent="آخر تحديث: "+new Intl.DateTimeFormat("ar-EG",{timeStyle:"short",dateStyle:"short"}).format(new Date());
+  message("تم تحميل العملاء والمندوبين النشطين. كل تغيير يُنفذ عبر دالة محمية ويسجل في سجل النشاط.");
+ }catch(e){message("تعذر تحميل العملاء: "+(e.message||"خطأ غير معروف"),true);$("rows").innerHTML='<tr><td colspan="9" class="empty">تعذر تحميل البيانات.</td></tr>';}
+ finally{$("refresh").disabled=false;}
+}
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("status").addEventListener("change",render);
+$("newOpeningDate").value=new Date().toISOString().slice(0,10);
+$("getLocation").addEventListener("click",()=>{
+ if(!navigator.geolocation)return message("المتصفح لا يدعم تحديد الموقع.",true);
+ $("getLocation").disabled=true;
+ navigator.geolocation.getCurrentPosition(pos=>{
+  $("newLatitude").value=pos.coords.latitude;
+  $("newLongitude").value=pos.coords.longitude;
+  $("getLocation").disabled=false;
+  message("تم تحديد إحداثيات الموقع. راجعها قبل حفظ العميل.");
+ },err=>{
+  $("getLocation").disabled=false;
+  message("تعذر تحديد الموقع: "+(err.message||"تحقق من إذن الموقع أو أدخل الإحداثيات يدويًا."),true);
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+$("createCustomerForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();
+ const submit=$("createCustomerSubmit");
+ const args={
+  p_name:$("newName").value.trim(),
+  p_phone:$("newPhone").value.trim(),
+  p_governorate:$("newGovernorate").value.trim()||null,
+  p_center:$("newCenter").value.trim()||null,
+  p_address:$("newAddress").value.trim(),
+  p_latitude:Number($("newLatitude").value),
+  p_longitude:Number($("newLongitude").value),
+  p_responsible_name:$("newResponsible").value.trim(),
+  p_opening_balance:Number($("newOpeningBalance").value),
+  p_opening_balance_date:$("newOpeningDate").value,
+  p_opening_balance_notes:$("newOpeningNotes").value.trim()||null
+ };
+ if(!args.p_name||!args.p_phone||!args.p_address||!args.p_responsible_name||!args.p_opening_balance_date||
+    !Number.isFinite(args.p_latitude)||!Number.isFinite(args.p_longitude)||
+    !Number.isFinite(args.p_opening_balance)||args.p_opening_balance<0){
+  return message("راجع الحقول الإلزامية والمبالغ والإحداثيات.",true);
+ }
+ if(!confirm("تأكيد إنشاء العميل وتسجيل رصيد افتتاحي قدره "+money(args.p_opening_balance)+"؟"))return;
+ submit.disabled=true;
+ try{
+  const {data,error}=await client.rpc("admin_create_customer_with_opening_balance",args);
+  if(error)throw error;
+  $("createCustomerForm").reset();
+  $("newOpeningBalance").value="0";
+  $("newOpeningDate").value=new Date().toISOString().slice(0,10);
+  message("تم إنشاء العميل وتوثيق رصيده الافتتاحي بنجاح.");
+  await load();
+  setTimeout(()=>location.href="./customers-list.html",900);
+ }catch(e){message("تعذر إنشاء العميل: "+(e.message||"خطأ غير معروف"),true);}
+ finally{submit.disabled=false;}
+});
+$("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html")});load();
+
+document.addEventListener("click",async ev=>{
+ const b=ev.target.closest("button[data-action]");if(!b)return;
+ const id=b.dataset.id,action=b.dataset.action;let args,name,reason=null,confirmText="";
+ try{
+  if(action==="assign"){
+   const select=document.querySelector('.rep-select[data-customer="'+id+'"]'),repId=select?.value;
+   if(!repId)return message("اختر مندوبًا نشطًا أولًا.",true);
+   reason=prompt("سبب الإسناد أو نقل العميل (مطلوب عند النقل):");if(reason===null)return;
+   name="assign_customer_to_rep";args={p_customer_id:id,p_rep_user_id:repId,p_reason:reason.trim()||null};confirmText="تأكيد إسناد العميل للمندوب المحدد؟";
+  }else if(action==="status"){
+   const select=document.querySelector('.status-select[data-customer="'+id+'"]'),status=select.value;
+   if(status!=="active"){reason=prompt("سبب إيقاف أو أرشفة العميل (إلزامي):");if(reason===null)return;if(reason.trim().length<3)return message("السبب يجب ألا يقل عن 3 أحرف.",true);}
+   name="admin_set_customer_status";args={p_customer_id:id,p_status:status,p_reason:reason};confirmText="حفظ حالة العميل؟";
+  }else if(action==="hold"){
+   const hold=b.dataset.hold==="true";reason=hold?prompt("سبب الإيقاف الائتماني (إلزامي):"):prompt("سبب رفع الإيقاف الائتماني:");if(reason===null)return;if(hold&&reason.trim().length<3)return message("السبب يجب ألا يقل عن 3 أحرف.",true);
+   name="admin_set_customer_credit_hold";args={p_customer_id:id,p_hold:hold,p_reason:reason.trim()||null};confirmText=hold?"تفعيل الإيقاف الائتماني للعميل؟":"رفع الإيقاف الائتماني عن العميل؟";
+  }else if(action==="balance"){
+   const customer=customers.find(c=>c.id===id);
+   const firstEntry=!openingBalanceCustomerIds.has(id);
+   const amount=prompt(firstEntry?"تسجيل الرصيد الافتتاحي لأول مرة (جنيه):":"الرصيد الافتتاحي الجديد (جنيه):",String(customer?.opening_balance??0));if(amount===null)return;
+   const value=Number(amount);if(!Number.isFinite(value)||value<0)return message("أدخل مبلغًا صحيحًا غير سالب.",true);
+   if(firstEntry){
+    const date=prompt("تاريخ استحقاق/بداية الرصيد (YYYY-MM-DD):",customer?.opening_balance_date||new Date().toISOString().slice(0,10));if(date===null)return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return message("صيغة التاريخ يجب أن تكون YYYY-MM-DD.",true);
+    reason=prompt("ملاحظات توثيق الرصيد (اختياري):","رصيد سابق قبل تشغيل DEVANTO");if(reason===null)return;
+    name="admin_set_existing_customer_opening_balance";args={p_customer_id:id,p_amount:value,p_opening_date:date,p_notes:reason.trim()||null};
+    confirmText="تسجيل الرصيد الافتتاحي لأول مرة بقيمة "+money(value)+" بتاريخ "+date+"؟";
+   }else{
+    reason=prompt("سبب تصحيح الرصيد الافتتاحي (إلزامي):");if(reason===null)return;if(reason.trim().length<3)return message("السبب يجب ألا يقل عن 3 أحرف.",true);
+    name="correct_customer_opening_balance";args={p_customer_id:id,p_new_amount:value,p_reason:reason.trim()};confirmText="تصحيح الرصيد الافتتاحي من "+money(customer?.opening_balance)+" إلى "+money(value)+"؟";
+   }
+  }else if(action==="plan"){
+   const planDate=prompt("تاريخ خطة التحصيل (YYYY-MM-DD):",new Date().toISOString().slice(0,10));if(planDate===null)return;
+   const priority=prompt("الأولوية: critical أو high أو normal أو auto", "normal");if(priority===null)return;
+   if(!["critical","high","normal","auto"].includes(priority))return message("الأولوية غير صحيحة.",true);
+   const sort=prompt("ترتيب العميل (اختياري، رقم موجب):","");if(sort===null)return;
+   const order=sort.trim()?Number(sort):null;if(order!==null&&(!Number.isInteger(order)||order<=0))return message("الترتيب يجب أن يكون عددًا موجبًا.",true);
+   const notes=prompt("ملاحظات الخطة (اختياري):","");if(notes===null)return;
+   name="admin_set_customer_collection_plan_override";args={p_customer_id:id,p_plan_date:planDate,p_priority:priority,p_sort_order:order,p_notes:notes.trim()||null};confirmText="حفظ أولوية العميل في خطة التحصيل؟";
+  }
+  if(!name||!confirm(confirmText))return;b.disabled=true;
+  const {error}=await client.rpc(name,args);if(error)throw error;
+  message("تم تنفيذ العملية وتسجيلها في سجل النشاط.");await load();
+ }catch(e){message(e.message||"تعذر تنفيذ العملية.",true);b.disabled=false;}
+});
+
+</script></body></html>
