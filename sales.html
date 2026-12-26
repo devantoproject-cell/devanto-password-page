@@ -16,14 +16,12 @@
 <button class="active" data-tab="invoices">فواتير البيع</button>
 <button data-tab="collections">التحصيلات</button>
 <button data-tab="discounts">طلبات الخصم</button>
-<button data-tab="deferrals">تأجيل الديون</button>
-<button data-tab="promises">وعود السداد</button>
 </nav>
 <section id="invoices" class="section active panel"><h2>فواتير البيع</h2><div class="muted">عرض الفواتير وتفاصيل حالتها. إلغاء الفاتورة عملية مالية تعيد الكميات للسيارة وتُنشئ رد المبالغ المرتبطة؛ لذلك تتطلب سببًا وتأكيدًا.</div><div class="tablewrap" id="invoiceRows"></div></section>
 <section id="collections" class="section panel"><h2>التحصيلات</h2><div class="muted">التحصيل النقدي وInstaPay والمحفظة يسجل مؤكدًا فور الإدخال حسب قواعد النظام. المراجعة هنا للسجلات القديمة التي ما زالت معلقة فقط.</div><div class="tablewrap" id="collectionRows"></div></section>
 <section id="discounts" class="section panel"><h2>طلبات الخصم</h2><div class="tablewrap" id="discountRows"></div></section>
-<section id="deferrals" class="section panel"><h2>طلبات تأجيل الديون</h2><div class="tablewrap" id="deferralRows"></div></section>
-<section id="promises" class="section panel"><h2>وعود السداد</h2><div class="tablewrap" id="promiseRows"></div></section>
+<section id="deferrals" class="section panel" style="display:none!important"><h2>طلبات تأجيل الديون (سجل قديم)</h2><div class="tablewrap" id="deferralRows"></div></section>
+<section id="promises" class="section panel" style="display:none!important"><h2>وعود السداد (سجل قديم)</h2><div class="tablewrap" id="promiseRows"></div></section>
 </main>
 <script>
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
