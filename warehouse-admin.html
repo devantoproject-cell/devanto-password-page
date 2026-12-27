@@ -36,7 +36,7 @@ async function load(){
    fetchAllRows(db.from("product_variants").select("id,color,size,product_models(model_name,model_code)").eq("is_active",true).order("id")),
    fetchAllRows(db.from("factory_stock").select("variant_id,quantity,reserved_quantity,product_variants(color,size,product_models(model_name,model_code))").order("variant_id")),
    fetchAllRows(db.from("vehicle_stock").select("vehicle_id,variant_id,quantity,reserved_return_quantity,product_variants(color,size,product_models(model_name,model_code))").order("vehicle_id").order("variant_id")),
-   fetchAllRows(db.from("loading_requests").select("id,request_number,status,created_at,vehicle_id,notes,rejection_reason,cancellation_reason").order("created_at",{ascending:false})),
+   fetchAllRows(db.from("loading_requests").select("id,request_number,status,created_at,vehicle_id,notes,rejection_reason,cancellation_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("inventory_counts").select("id,warehouse_type,vehicle_id,status,created_at,submitted_at,review_reason").order("created_at",{ascending:false})),
    fetchAllRows(db.from("factory_return_requests").select("id,request_number,status,reason,rejection_reason,created_at,vehicle_id,factory_return_request_items(id,variant_id,quantity)").order("created_at",{ascending:false}))
   ]);
@@ -46,8 +46,8 @@ async function load(){
   cache={factory:results[2].data||[],vehicleStock:results[3].data||[],loading:results[4].data||[],counts:results[5].data||[],factoryReturns:results[6].data||[]};
   const countIds=cache.counts.map(x=>x.id),loadingIds=cache.loading.map(x=>x.id);
   const [countItemsResult,loadingItemsResult]=await Promise.all([
-   countIds.length?fetchAllRows(db.from("inventory_count_items").select("count_id,variant_id,system_quantity,counted_quantity,notes,product_variants(color,size,product_models(model_name,model_code))").in("count_id",countIds)):Promise.resolve({data:[],error:null}),
-   loadingIds.length?fetchAllRows(db.from("loading_request_items").select("id,request_id,variant_id,requested_quantity,prepared_quantity,received_quantity,product_variants(color,size,product_models(model_name,model_code))").in("request_id",loadingIds)):Promise.resolve({data:[],error:null})
+   countIds.length?fetchAllRows(db.from("inventory_count_items").select("count_id,variant_id,system_quantity,counted_quantity,notes,product_variants(color,size,product_models(model_name,model_code))").in("count_id",countIds).order("count_id").order("variant_id")):Promise.resolve({data:[],error:null}),
+   loadingIds.length?fetchAllRows(db.from("loading_request_items").select("id,request_id,variant_id,requested_quantity,prepared_quantity,received_quantity,product_variants(color,size,product_models(model_name,model_code))").in("request_id",loadingIds).order("request_id").order("id")):Promise.resolve({data:[],error:null})
   ]);
   if(countItemsResult.error)throw countItemsResult.error;
   if(loadingItemsResult.error)throw loadingItemsResult.error;
