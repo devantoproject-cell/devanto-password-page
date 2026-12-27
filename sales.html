@@ -49,7 +49,7 @@ async function load(){
    fetchAllRows(db.from("collections").select("id,customer_id,invoice_id,amount,method,status,created_at,confirmed_at,review_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_by,requested_at,status,decision_reason").order("requested_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("customer_debt_deferral_requests").select("id,customer_id,amount,new_due_date,reason,status,requested_at,decision_reason").order("requested_at",{ascending:false}).order("id",{ascending:false})),
-   fetchAllRows(db.from("customer_payment_promises").select("id,customer_id,amount,promised_date,status,notes,created_at,status_reason").order("created_at",{ascending:false}))
+   fetchAllRows(db.from("customer_payment_promises").select("id,customer_id,amount,promised_date,status,notes,created_at,status_reason").order("created_at",{ascending:false}).order("id",{ascending:false}))
   ]);
   for(const [label,result] of [["العملاء",customers],["الأصناف",variants],["الفواتير",invoices],["التحصيلات",collections],["الخصومات",discounts],["تأجيل الديون",deferrals],["الوعود",promises]])if(result.error)throw new Error("تعذر تحميل "+label+": "+result.error.message);
   cache={customers:customers.data||[],variants:variants.data||[],invoices:invoices.data||[],collections:collections.data||[],discounts:discounts.data||[],deferrals:deferrals.data||[],promises:promises.data||[]};
