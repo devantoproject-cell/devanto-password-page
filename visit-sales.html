@@ -52,7 +52,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
-let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null;
+let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtBeforeInvoice=0;
 const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
 function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
 function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
@@ -81,7 +81,7 @@ async function locate(){
 async function chooseCustomer(id){
  customer=nearby.find(x=>x.id===id);if(!customer)return;
  const {data,error}=await db.from("customer_debt_aging").select("outstanding_amount").eq("customer_id",id);if(error)throw error;
- debt=(data||[]).reduce((n,x)=>n+Number(x.outstanding_amount||0),0);
+ debt=(data||[]).reduce((n,x)=>n+Number(x.outstanding_amount||0),0);oldDebtBeforeInvoice=debt;
  $("chosenCustomer").textContent=customer.name;$("debtTotal").textContent=money(debt);
  $("customerPanel").classList.remove("hidden");show("customerPanel");step(1);
 }
@@ -115,7 +115,7 @@ async function searchProducts(){
  const found=stock.filter(x=>[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
  $("productResults").innerHTML=found.map(x=>'<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'</div></div><button class="btn blue" data-add="'+esc(x.variant_id)+'">إضافة</button></div>').join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
 }
-async function addProduct(id){
+async function refreshCartPrices(){const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");for(const x of cart){x.unit_price=role==="admin"&&x.adminPriceEdited?x.unit_price:Number(creditMode?x.credit_price:x.cash_price);}renderCart();}\nasync function addProduct(id){
  const s=stock.find(x=>x.variant_id===id);if(!s)return;
  const {data,error}=await db.from("customer_model_prices").select("cash_price,credit_price").eq("customer_id",customer.id).eq("model_id",s.model.id).eq("is_active",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(error)throw error;if(!data)throw new Error("لا يوجد سعر نشط لهذا الصنف لدى العميل.");
@@ -143,7 +143,7 @@ function preview(){
  if(Math.round(paid*100)!==Math.round(net*100))throw new Error("مجموع وسائل الدفع يجب أن يساوي صافي الفاتورة بالضبط.");
  if(!payments.length)throw new Error("أدخل وسيلة دفع واحدة على الأقل.");
  if(cart.some(x=>x.quantity<1||x.quantity>x.available||x.unit_price<=0))throw new Error("راجع الكميات والأسعار.");
- invoiceSnapshot={subtotal,discount,net,payments,items:cart.map(x=>({...x}))};
+ invoiceSnapshot={subtotal,discount,net,payments,items:cart.map(x=>({...x}))};if(!invoiceRequestKey)invoiceRequestKey=crypto.randomUUID();
  $("reviewContent").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>الأصناف: '+cart.length+'<br>إجمالي الأصناف: '+money(subtotal)+'<br>الخصم: '+money(discount)+'<br>الصافي: <b>'+money(net)+'</b><br>إجمالي المدفوع: '+money(paid)+'</div><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+cart.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.quantity+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.quantity*x.unit_price)+'</td></tr>').join("")+'</tbody></table></div><p class="muted">'+payments.map(x=>({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة",bank_transfer:"تحويل بنكي",credit:"آجل"})[x.method]+": "+money(x.amount)+(x.wallet_name?" · "+esc(x.wallet_name):"")).join("<br>")+'</p>';
  show("reviewPanel");step(3);
 }
@@ -152,11 +152,11 @@ async function confirmInvoice(){
  try{
   const sections=selectedSections();if(!sections.length)throw new Error("اختر قسمًا واحدًا على الأقل.");
   const items=invoiceSnapshot.items.map(x=>({variant_id:x.variant_id,quantity:x.quantity,unit_price:x.unit_price}));
-  invoiceId=await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:crypto.randomUUID(),p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
+  invoiceId=await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:invoiceRequestKey,p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
   visitId=(await db.from("invoices").select("visit_id,invoice_number").eq("id",invoiceId).single()).data?.visit_id;
   invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
   $("finalSummary").innerHTML='<div class="notice">تم إصدار الفاتورة: <b>'+esc(invoiceNumber||invoiceId)+'</b><br>العميل: '+esc(customer.name)+'<br>صافي الفاتورة: <b>'+money(invoiceSnapshot.net)+'</b><br>مدفوع: '+money(invoiceSnapshot.payments.filter(x=>x.method!=="credit").reduce((n,x)=>n+x.amount,0))+'<br>آجل: '+money(invoiceSnapshot.payments.filter(x=>x.method==="credit").reduce((n,x)=>n+x.amount,0))+'</div>';
-  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
+  $("oldDebtActions").classList.remove("hidden");$("oldDebtStatus").textContent="المديونية السابقة قبل الفاتورة: "+money(oldDebtBeforeInvoice)+". يمكنك تحصيلها الآن أو تخطي هذه الخطوة.";  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
  }catch(e){say(e.message||"تعذر اعتماد الفاتورة.","error");}
  finally{b.disabled=false;}
 }
@@ -180,13 +180,13 @@ document.addEventListener("click",async e=>{
 document.addEventListener("input",e=>{
  if(e.target.matches(".pay-amount,.pay-method,.wallet")){updateCollectionSum();updateInvoiceTotals();}
  if(e.target.matches("[data-qty]")){const i=Number(e.target.dataset.qty);cart[i].quantity=Math.max(1,Math.min(cart[i].available,Number(e.target.value||1)));renderCart();}
- if(e.target.matches("[data-price]")){const i=Number(e.target.dataset.price);if(role==="admin"){cart[i].unit_price=Math.max(.01,Number(e.target.value||.01));updateInvoiceTotals();}}
+ if(e.target.matches("[data-price]")){const i=Number(e.target.dataset.price);if(role==="admin"){cart[i].unit_price=Math.max(.01,Number(e.target.value||.01));cart[i].adminPriceEdited=true;updateInvoiceTotals();}}
 });
 $("locate").onclick=locate;
 $("noSale").onclick=()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");collectionPayments=[{}];$("collectionPayments").innerHTML=paymentRow("collection",0);show("collectionPanel");step(2);};
 $("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();}catch(e){say(e.message,"error");}};
 $("addCollectionPayment").onclick=()=>{$("collectionPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("collectionPayments").querySelectorAll(".payrow").length));};
-$("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("beforeend",paymentRow("invoice",$("invoicePayments").querySelectorAll(".payrow").length));};
+$("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("beforeend",paymentRow("invoice",$("invoicePayments").querySelectorAll(".payrow").length));};\n$("addOldDebtPayment").onclick=()=>{$("oldDebtPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("oldDebtPayments").querySelectorAll(".payrow").length));};\n$("confirmOldDebt").onclick=async()=>{try{const p=readPayments("oldDebtPayments");if(!p.length)throw new Error("أدخل مبلغ التحصيل أولًا.");const total=p.reduce((n,x)=>n+x.amount,0);if(total>oldDebtBeforeInvoice)throw new Error("مبلغ التحصيل أكبر من المديونية السابقة.");await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:p,p_request_key:crypto.randomUUID()});$("oldDebtActions").classList.add("hidden");say("تم تسجيل تحصيل المديونية السابقة.");}catch(e){say(e.message,"error");}};\n$("skipOldDebt").onclick=()=>{$("oldDebtActions").classList.add("hidden");say("تم تخطي تحصيل المديونية السابقة.");};
 $("finishNoSale").onclick=async()=>{const b=$("finishNoSale");b.disabled=true;try{await finishNoSale();}catch(e){say(e.message||"تعذر تسجيل الزيارة.","error");}finally{b.disabled=false;}};
 $("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
 $("vehiclePicker").onchange=()=>{vehicleId=$("vehiclePicker").value;stock=[];cart=[];renderCart();loadStock().catch(e=>say(e.message,"error"));};
