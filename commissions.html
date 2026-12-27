@@ -33,7 +33,7 @@ async function load(){
   if(re||!r||r.role!=="admin"||r.is_active!==true||r.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
   const [rules,accruals,payouts,reversals]=await Promise.all([
-   fetchAllRows(db.from("commission_rate_rules").select("rate_percent,effective_from,effective_to,reason").order("effective_from",{ascending:false}).order("rep_user_id",{ascending:true})),
+   fetchAllRows(db.from("commission_rate_rules").select("rate_percent,effective_from,effective_to,reason").order("effective_from",{ascending:false}).order("rate_percent",{ascending:true})),
    fetchAllRows(db.from("commission_accruals").select("id,rep_user_id,collection_amount,rate_percent,commission_amount,confirmed_at,period_month,payout_id").order("confirmed_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("commission_payouts").select("id,rep_user_id,period_month,total_collected,commission_amount,status,requested_at,approved_at,paid_at,decision_reason,payment_method").order("requested_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("commission_reversals").select("id,rep_user_id,refund_amount,commission_amount,recovered_amount,reason,created_at,return_id").order("created_at",{ascending:false}).order("id",{ascending:false}))
@@ -52,7 +52,7 @@ async function load(){
 async function loadTargets(){
  const [usersResult,targetResult]=await Promise.all([
   db.functions.invoke("user-account-admin",{body:{action:"list"}}),
-  fetchAllRows(db.from("rep_collection_targets").select("rep_user_id,daily_target,weekly_target,monthly_target,effective_from,effective_to,reason").order("effective_from",{ascending:false}))
+  fetchAllRows(db.from("rep_collection_targets").select("rep_user_id,daily_target,weekly_target,monthly_target,effective_from,effective_to,reason").order("effective_from",{ascending:false}).order("rep_user_id",{ascending:true}))
  ]);
  if(usersResult.error)throw usersResult.error;if(usersResult.data?.error)throw new Error(usersResult.data.error);
  if(targetResult.error)throw targetResult.error;
