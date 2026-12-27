@@ -70,7 +70,7 @@ async function load(){
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
   const [customerResult,assignmentResult,usersResult,logsResult]=await Promise.all([
    fetchAllRows(client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,opening_balance_date,credit_hold,status,created_at").order("name",{ascending:true})),
-   fetchAllRows(client.from("customer_assignments").select("customer_id,rep_user_id,assigned_at").is("ended_at",null)),
+   fetchAllRows(client.from("customer_assignments").select("customer_id,rep_user_id,assigned_at").is("ended_at",null).order("assigned_at",{ascending:true})),
    client.functions.invoke("user-account-admin",{body:{action:"list"}}),
    fetchAllRows(client.from("customer_opening_balance_log").select("customer_id"))
   ]);
