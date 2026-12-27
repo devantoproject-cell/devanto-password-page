@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | دورة الزيارة والبيع</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#18382e;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.who{font-size:12px;color:#d1e2d8;margin-top:5px}.wrap{max-width:1000px;margin:20px auto;padding:0 13px}.panel{background:#fff;border:1px solid #e1e9e4;border-radius:15px;padding:17px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 13px}.muted{font-size:12px;color:#74827b;line-height:1.7}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:11px;margin:12px 0;line-height:1.8;font-size:13px}.error{background:#fff0ef;color:#9a3029}.warn{background:#fff4df;color:#79521a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:bold}.field input,.field select,.field textarea{width:100%;border:1px solid #dce5df;border-radius:10px;padding:11px;font:inherit;background:#fff;color:#18382e}.field textarea{min-height:70px}.btn{border:0;border-radius:10px;padding:11px 15px;background:#176b4e;color:white;font-weight:bold;cursor:pointer}.blue{background:#2364a0}.orange{background:#b76b18}.red{background:#9a3029}.soft{background:#e6eee9;color:#18382e}.btn:disabled{opacity:.55;cursor:not-allowed}.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.step{background:#e8eeea;color:#6b7b72;border-radius:20px;padding:8px 12px;font-size:12px}.step.active{background:#dceafa;color:#174f80;font-weight:bold}.step.done{background:#e0f1e7;color:#176b4e}.hidden{display:none!important}.list{display:grid;gap:8px}.customer{border:1px solid #e0e8e3;border-radius:11px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff}.customer small{display:block;color:#74827b;margin-top:4px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:right;padding:10px;border-bottom:1px solid #edf1ee;font-size:12px}th{background:#f7faf8}.check{display:inline-flex;gap:7px;align-items:center;background:#f4f7f5;border:1px solid #e1e9e4;padding:10px;border-radius:10px;margin:4px;font-size:13px}.metric{font-size:23px;font-weight:bold;color:#176b4e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}.product{border:1px solid #e0e8e3;border-radius:11px;padding:11px;display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}.payrow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;margin:8px 0}.payrow input,.payrow select{min-width:0;border:1px solid #dce5df;border-radius:9px;padding:9px;font:inherit}.total{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #edf1ee}.foot{text-align:center;color:#89958e;font-size:11px;padding:18px}@media(max-width:600px){.panel{padding:13px}.payrow{grid-template-columns:1fr 1fr}.payrow .wallet{grid-column:1/-1}.customer{align-items:flex-start}button{min-height:42px}}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الحساب...</div></div><div class="row"><a class="btn soft" id="back" href="./workspace.html">رجوع</a><button class="btn red" id="logout">خروج</button></div></header>
+<main class="wrap">
+<div id="message" class="notice">جارٍ تحميل دورة الزيارة...</div>
+<div class="steps" id="steps"></div>
+<section class="panel" id="nearbyPanel">
+<h2>1 — العملاء القريبون</h2><p class="muted">استخدم موقع الجهاز للبحث في نطاق 2 كم. لا يتم حفظ موقع الجهاز في سجل الزيارة.</p>
+<div class="row"><button class="btn blue" id="locate">تحديد موقعي وعرض العملاء القريبين</button><span class="muted" id="gpsStatus">لم يتم طلب الموقع بعد.</span></div>
+<div class="list" id="nearbyList"></div>
+</section>
+<section class="panel hidden" id="customerPanel">
+<h2>2 — العميل والقسم</h2><div id="chosenCustomer" class="notice"></div>
+<div id="sections"><label class="check"><input type="checkbox" value="men"> رجالي</label><label class="check"><input type="checkbox" value="children"> أطفال</label><label class="check"><input type="checkbox" value="special_sizes"> مقاسات خاصة</label></div>
+<div class="notice">إجمالي مديونية العميل: <b class="metric" id="debtTotal">—</b></div>
+<div class="row"><button class="btn orange" id="noSale">العميل لديه بضاعة — لا يوجد بيع</button><button class="btn" id="startSale">فتح أمر بيع</button></div>
+</section>
+<section class="panel hidden" id="collectionPanel">
+<h2>3 — التحصيل أثناء الزيارة</h2><div class="muted">يمكن تسجيل أكثر من وسيلة تحصيل. اترك المبلغ صفرًا إذا لم يوجد تحصيل.</div>
+<div id="collectionPayments"></div><div class="row"><button class="btn soft" id="addCollectionPayment">إضافة وسيلة تحصيل</button><b id="collectionSum">0.00 ج.م</b></div>
+<div class="field" style="margin-top:12px"><label>ملاحظات المندوب (اختياري)</label><textarea id="visitNotes" maxlength="2000"></textarea></div>
+<button class="btn" id="finishNoSale">مراجعة وتأكيد وإنهاء الزيارة</button>
+</section>
+<section class="panel hidden" id="salePanel">
+<h2>4 — أمر البيع</h2><div class="grid" id="vehiclePickerWrap"><div class="field"><label>سيارة المندوب</label><select id="vehiclePicker"></select></div></div>
+<div class="field"><label>بحث بالاسم أو الكود أو الباركود</label><input id="productSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"></div>
+<div id="productResults"></div><h3 style="font-size:15px">أصناف الفاتورة</h3><div class="tablewrap" id="cart"></div>
+<div class="grid" style="margin-top:12px"><div class="field"><label>خصم إجمالي الفاتورة (جنيه) — للأدمن فقط</label><input id="discount" type="number" min="0" step="0.01" value="0"></div></div>
+<div id="totals"></div>
+<h3 style="font-size:15px;margin-top:18px">وسائل الدفع</h3><div id="invoicePayments"></div><div class="row"><button class="btn soft" id="addInvoicePayment">إضافة وسيلة دفع</button><b id="invoicePaid">0.00 ج.م</b></div>
+<button class="btn" id="previewInvoice" style="margin-top:14px">معاينة الفاتورة</button>
+</section>
+<section class="panel hidden" id="reviewPanel">
+<h2>5 — مراجعة وتأكيد</h2><div id="reviewContent"></div>
+<div class="row"><button class="btn soft" id="backEdit">رجوع للتعديل</button><button class="btn" id="confirmInvoice">اعتماد الفاتورة وإنهاء البيع</button></div>
+</section>
+<section class="panel hidden" id="finishPanel">
+<h2>6 — ملخص الزيارة</h2><div id="finalSummary"></div>
+<div class="row"><button class="btn blue" id="shareInvoice">مشاركة صورة الفاتورة</button><button class="btn" id="finishVisit">إنهاء الزيارة</button></div>
+<p class="muted">المشاركة تفتح نافذة مشاركة الجهاز عند دعمها. لا يتم إرسال واتساب تلقائيًا؛ يلزم اختيار واتساب وتأكيد الإرسال يدويًا.</p>
+</section>
+</main><div class="foot">DEVANTO — دورة الزيارة والبيع</div>
+<script>
+const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
+let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null;
+const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
+function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
+function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function step(n){$("steps").innerHTML=stepNames.map((x,i)=>'<span class="step '+(i<n?"done":i===n?"active":"")+'">'+(i+1)+" · "+x+"</span>").join("");}
+async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+async function loadIdentity(){
+ const {data:{user:u},error}=await db.auth.getUser();if(error||!u)throw new Error("سجّل الدخول أولًا.");
+ const {data:rows,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",u.id).eq("is_active",true).eq("is_deleted",false);
+ if(re)throw re;role=(rows||[]).find(x=>["admin","rep"].includes(x.role))?.role;if(!role)throw new Error("الحساب غير مصرح له بدورة الزيارة.");
+ user=u;$("identity").textContent=(role==="admin"?"مسؤول النظام":"مندوب المبيعات")+" · "+(u.email||"");
+ if(role==="rep"){vehicleId=await rpc("current_user_vehicle_id",{});if(!vehicleId)throw new Error("لا توجد سيارة نشطة مسندة إلى هذا المندوب.");}
+ else{const {data,error:e}=await db.from("sales_vehicles").select("id,vehicle_code,display_name").eq("is_active",true).order("display_name");if(e)throw e;vehicles=data||[];$("vehiclePicker").innerHTML=vehicles.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.display_name||v.vehicle_code)+'</option>').join("");vehicleId=vehicles.length===1?vehicles[0].id:null;}
+ if(role!=="admin")$("vehiclePickerWrap").classList.add("hidden");
+}
+async function locate(){
+ $("locate").disabled=true;$("gpsStatus").textContent="جارٍ تحديد الموقع...";
+ try{
+  if(!navigator.geolocation)throw new Error("المتصفح لا يدعم تحديد الموقع.");
+  const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
+  const {data,error}=await db.rpc("get_nearby_customers",{p_latitude:pos.coords.latitude,p_longitude:pos.coords.longitude});if(error)throw error;
+  nearby=data||[];$("gpsStatus").textContent="تم العثور على "+nearby.length+" عميل داخل نطاق 2 كم.";
+  $("nearbyList").innerHTML=nearby.length?nearby.map(c=>'<div class="customer"><div><b>'+esc(c.name)+'</b><small>'+Math.round(Number(c.distance_meters||0))+' متر</small></div><button class="btn blue" data-customer="'+esc(c.id)+'">اختيار</button></div>').join(""):'<div class="notice warn">لا يوجد عملاء قريبون مسجلون بإحداثيات ضمن النطاق.</div>';
+ }catch(e){say(e.message||"تعذر تحديد الموقع أو تحميل العملاء.","error");$("gpsStatus").textContent="تعذر تحديد الموقع.";}
+ finally{$("locate").disabled=false;}
+}
+async function chooseCustomer(id){
+ customer=nearby.find(x=>x.id===id);if(!customer)return;
+ const {data,error}=await db.from("customer_debt_aging").select("outstanding_amount").eq("customer_id",id);if(error)throw error;
+ debt=(data||[]).reduce((n,x)=>n+Number(x.outstanding_amount||0),0);
+ $("chosenCustomer").textContent=customer.name;$("debtTotal").textContent=money(debt);
+ $("customerPanel").classList.remove("hidden");show("customerPanel");step(1);
+}
+function selectedSections(){return [...document.querySelectorAll('#sections input:checked')].map(x=>x.value);}
+function paymentRow(kind,index){
+ const methods=kind==="invoice"?["cash","instapay","mobile_wallet","bank_transfer","credit"]:["cash","instapay","mobile_wallet"];
+ const labels={cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي",credit:"آجل"};
+ return '<div class="payrow" data-kind="'+kind+'" data-index="'+index+'"><select class="pay-method">'+methods.map(m=>'<option value="'+m+'">'+labels[m]+'</option>').join("")+'</select><input class="pay-amount" type="number" min="0" step="0.01" placeholder="المبلغ"><input class="wallet" placeholder="اسم المحفظة (اختياري)"><button class="btn red remove-pay" type="button">×</button></div>';
+}
+function readPayments(container){return [...$(container).querySelectorAll(".payrow")].map(r=>({method:r.querySelector(".pay-method").value,amount:Number(r.querySelector(".pay-amount").value||0),wallet_name:r.querySelector(".wallet").value.trim()||null})).filter(x=>x.amount>0);}
+function updateCollectionSum(){const p=readPayments("collectionPayments");$("collectionSum").textContent=money(p.reduce((n,x)=>n+x.amount,0));}
+function updateInvoiceTotals(){
+ const subtotal=cart.reduce((n,x)=>n+x.quantity*x.unit_price,0),discount=Math.max(0,Number($("discount").value||0)),net=subtotal-discount;
+ $("totals").innerHTML='<div class="total"><span>إجمالي الأصناف</span><b>'+money(subtotal)+'</b></div><div class="total"><span>الخصم</span><b>'+money(discount)+'</b></div><div class="total"><span>صافي الفاتورة</span><b class="metric">'+money(net)+'</b></div>';
+ $("invoicePaid").textContent=money(readPayments("invoicePayments").reduce((n,x)=>n+x.amount,0));
+}
+function renderCart(){
+ $("cart").innerHTML=cart.length?'<table><thead><tr><th>الصنف</th><th>المتاح</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead><tbody>'+cart.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+x.available+'</td><td><input data-qty="'+i+'" type="number" min="1" max="'+x.available+'" value="'+x.quantity+'" style="width:65px;padding:6px"></td><td><input data-price="'+i+'" type="number" min="0.01" step="0.01" value="'+x.unit_price+'" '+(role!=="admin"?"disabled":"")+' style="width:90px;padding:6px"></td><td>'+money(x.quantity*x.unit_price)+'</td><td><button class="btn red" data-remove="'+i+'">حذف</button></td></tr>').join("")+'</tbody></table>':'<div class="notice">لم تتم إضافة أصناف بعد.</div>';
+ updateInvoiceTotals();
+}
+async function loadStock(){
+ if(role==="admin"&&!vehicleId)vehicleId=$("vehiclePicker").value||null;
+ if(!vehicleId)throw new Error("اختر السيارة أولًا.");
+ const {data,error}=await db.from("vehicle_stock").select("variant_id,quantity,product_variants!inner(id,barcode,color,size,model_id,product_models!inner(model_name,model_code,section,is_active))").eq("vehicle_id",vehicleId).gt("quantity",0);
+ if(error)throw error;
+ stock=(data||[]).filter(x=>x.product_variants?.product_models?.is_active).map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:x.product_variants,model:x.product_variants.product_models}));
+}
+async function searchProducts(){
+ const q=$("productSearch").value.trim().toLowerCase();if(!q){$("productResults").innerHTML="";return;}
+ if(!stock.length)await loadStock();
+ const found=stock.filter(x=>[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
+ $("productResults").innerHTML=found.map(x=>'<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'</div></div><button class="btn blue" data-add="'+esc(x.variant_id)+'">إضافة</button></div>').join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
+}
+async function addProduct(id){
+ const s=stock.find(x=>x.variant_id===id);if(!s)return;
+ const {data,error}=await db.from("customer_model_prices").select("cash_price,credit_price").eq("customer_id",customer.id).eq("model_id",s.model.id).eq("is_active",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ if(error)throw error;if(!data)throw new Error("لا يوجد سعر نشط لهذا الصنف لدى العميل.");
+ const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");
+ const price=Number(creditMode?data.credit_price:data.cash_price);
+ if(price<=0)throw new Error("سعر الصنف غير صالح.");
+ const existing=cart.find(x=>x.variant_id===id);if(existing){if(existing.quantity>=s.quantity)throw new Error("لا يمكن تجاوز مخزون السيارة.");existing.quantity++;}
+ else cart.push({variant_id:id,model_id:s.model.id,name:[s.model.model_name,s.variant.color,s.variant.size].join(" · "),available:s.quantity,quantity:1,cash_price:Number(data.cash_price),credit_price:Number(data.credit_price),unit_price:price});
+ renderCart();
+}
+async function finishNoSale(){
+ const sections=selectedSections();if(!sections.length)throw new Error("اختر قسمًا واحدًا على الأقل.");
+ const payments=readPayments("collectionPayments");
+ if([...$("collectionPayments").querySelectorAll(".payrow")].some(r=>Number(r.querySelector(".pay-amount").value||0)<0))throw new Error("قيمة التحصيل غير صحيحة.");
+ const requestKey=crypto.randomUUID();
+ visitId=await rpc("record_customer_visit",{p_customer_id:customer.id,p_latitude:null,p_longitude:null,p_sections:sections,p_visit_result:"no_purchase",p_collection_amount:0,p_collection_method:null,p_notes:$("visitNotes").value.trim()||null,p_request_key:requestKey});
+ if(payments.length)await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:payments,p_request_key:crypto.randomUUID()});
+ $("finalSummary").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>نتيجة الزيارة: عدم بيع<br>التحصيل: '+money(payments.reduce((n,x)=>n+x.amount,0))+'</div>';
+ show("finishPanel");step(4);say("تم تسجيل الزيارة والتحصيل إن وجد.");
+}
+function preview(){
+ if(!cart.length)throw new Error("أضف صنفًا واحدًا على الأقل.");
+ const subtotal=cart.reduce((n,x)=>n+x.quantity*x.unit_price,0),discount=Number($("discount").value||0),net=subtotal-discount,payments=readPayments("invoicePayments"),paid=payments.reduce((n,x)=>n+x.amount,0);
+ if(discount<0||discount>=subtotal)throw new Error("قيمة الخصم يجب أن تكون أقل من إجمالي الأصناف.");
+ if(Math.round(paid*100)!==Math.round(net*100))throw new Error("مجموع وسائل الدفع يجب أن يساوي صافي الفاتورة بالضبط.");
+ if(!payments.length)throw new Error("أدخل وسيلة دفع واحدة على الأقل.");
+ if(cart.some(x=>x.quantity<1||x.quantity>x.available||x.unit_price<=0))throw new Error("راجع الكميات والأسعار.");
+ invoiceSnapshot={subtotal,discount,net,payments,items:cart.map(x=>({...x}))};
+ $("reviewContent").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>الأصناف: '+cart.length+'<br>إجمالي الأصناف: '+money(subtotal)+'<br>الخصم: '+money(discount)+'<br>الصافي: <b>'+money(net)+'</b><br>إجمالي المدفوع: '+money(paid)+'</div><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+cart.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.quantity+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.quantity*x.unit_price)+'</td></tr>').join("")+'</tbody></table></div><p class="muted">'+payments.map(x=>({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة",bank_transfer:"تحويل بنكي",credit:"آجل"})[x.method]+": "+money(x.amount)+(x.wallet_name?" · "+esc(x.wallet_name):"")).join("<br>")+'</p>';
+ show("reviewPanel");step(3);
+}
+async function confirmInvoice(){
+ const b=$("confirmInvoice");b.disabled=true;
+ try{
+  const sections=selectedSections();if(!sections.length)throw new Error("اختر قسمًا واحدًا على الأقل.");
+  const items=invoiceSnapshot.items.map(x=>({variant_id:x.variant_id,quantity:x.quantity,unit_price:x.unit_price}));
+  invoiceId=await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:crypto.randomUUID(),p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
+  visitId=(await db.from("invoices").select("visit_id,invoice_number").eq("id",invoiceId).single()).data?.visit_id;
+  invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
+  $("finalSummary").innerHTML='<div class="notice">تم إصدار الفاتورة: <b>'+esc(invoiceNumber||invoiceId)+'</b><br>العميل: '+esc(customer.name)+'<br>صافي الفاتورة: <b>'+money(invoiceSnapshot.net)+'</b><br>مدفوع: '+money(invoiceSnapshot.payments.filter(x=>x.method!=="credit").reduce((n,x)=>n+x.amount,0))+'<br>آجل: '+money(invoiceSnapshot.payments.filter(x=>x.method==="credit").reduce((n,x)=>n+x.amount,0))+'</div>';
+  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
+ }catch(e){say(e.message||"تعذر اعتماد الفاتورة.","error");}
+ finally{b.disabled=false;}
+}
+async function shareInvoice(){
+ if(!invoiceSnapshot)return say("لا توجد فاتورة لمشاركتها.","warn");
+ const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1100;const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,900,1100);ctx.fillStyle="#102b25";ctx.font="bold 42px Tahoma";ctx.textAlign="right";ctx.fillText("DEVANTO",830,75);ctx.font="bold 30px Tahoma";ctx.fillText("فاتورة بيع",830,130);ctx.font="22px Tahoma";ctx.fillText("العميل: "+customer.name,830,190);ctx.fillText("رقم الفاتورة: "+(invoiceNumber||""),830,235);
+ let y=310;ctx.font="bold 20px Tahoma";ctx.fillText("الصنف",830,y);ctx.fillText("الكمية",500,y);ctx.fillText("السعر",350,y);ctx.fillText("الإجمالي",170,y);y+=38;ctx.font="18px Tahoma";
+ invoiceSnapshot.items.forEach(x=>{ctx.fillText(x.name.slice(0,28),830,y);ctx.fillText(String(x.quantity),500,y);ctx.fillText(money(x.unit_price),350,y);ctx.fillText(money(x.quantity*x.unit_price),170,y);y+=42;});
+ y+=30;ctx.font="bold 22px Tahoma";ctx.fillText("الإجمالي: "+money(invoiceSnapshot.subtotal),830,y);y+=42;ctx.fillText("الخصم: "+money(invoiceSnapshot.discount),830,y);y+=48;ctx.fillText("الصافي: "+money(invoiceSnapshot.net),830,y);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));const file=new File([blob],"DEVANTO-invoice.png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:"فاتورة DEVANTO",text:"فاتورة "+(invoiceNumber||"")});
+ else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEVANTO-invoice.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);say("تم تجهيز صورة الفاتورة. أرفقها يدويًا في محادثة العميل.","warn");}
+}
+document.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-customer]");if(c){try{await chooseCustomer(c.dataset.customer);}catch(err){say(err.message,"error");}}
+ const a=e.target.closest("[data-add]");if(a){try{await addProduct(a.dataset.add);}catch(err){say(err.message,"error");}}
+ const r=e.target.closest("[data-remove]");if(r){cart.splice(Number(r.dataset.remove),1);renderCart();}
+ const rem=e.target.closest(".remove-pay");if(rem){rem.closest(".payrow").remove();updateCollectionSum();updateInvoiceTotals();}
+});
+document.addEventListener("input",e=>{
+ if(e.target.matches(".pay-amount,.pay-method,.wallet")){updateCollectionSum();updateInvoiceTotals();}
+ if(e.target.matches("[data-qty]")){const i=Number(e.target.dataset.qty);cart[i].quantity=Math.max(1,Math.min(cart[i].available,Number(e.target.value||1)));renderCart();}
+ if(e.target.matches("[data-price]")){const i=Number(e.target.dataset.price);if(role==="admin"){cart[i].unit_price=Math.max(.01,Number(e.target.value||.01));updateInvoiceTotals();}}
+});
+$("locate").onclick=locate;
+$("noSale").onclick=()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");collectionPayments=[{}];$("collectionPayments").innerHTML=paymentRow("collection",0);show("collectionPanel");step(2);};
+$("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();}catch(e){say(e.message,"error");}};
+$("addCollectionPayment").onclick=()=>{$("collectionPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("collectionPayments").querySelectorAll(".payrow").length));};
+$("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("beforeend",paymentRow("invoice",$("invoicePayments").querySelectorAll(".payrow").length));};
+$("finishNoSale").onclick=async()=>{const b=$("finishNoSale");b.disabled=true;try{await finishNoSale();}catch(e){say(e.message||"تعذر تسجيل الزيارة.","error");}finally{b.disabled=false;}};
+$("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
+$("vehiclePicker").onchange=()=>{vehicleId=$("vehiclePicker").value;stock=[];cart=[];renderCart();loadStock().catch(e=>say(e.message,"error"));};
+$("discount").oninput=updateInvoiceTotals;
+$("previewInvoice").onclick=()=>{try{preview();}catch(e){say(e.message,"error");}};
+$("backEdit").onclick=()=>{show("salePanel");step(2);};
+$("confirmInvoice").onclick=confirmInvoice;
+$("shareInvoice").onclick=()=>shareInvoice().catch(e=>say(e.message||"تعذرت المشاركة.","error"));
+$("finishVisit").onclick=()=>{say("تم إنهاء دورة الزيارة. يمكنك بدء زيارة جديدة بتحديث الصفحة.");$("finishVisit").disabled=true;};
+$("logout").onclick=async()=>{await db.auth.signOut();location.replace("./app.html");};
+(async()=>{try{await loadIdentity();step(0);say("اختر تحديد الموقع لعرض العملاء القريبين.");}catch(e){say(e.message||"تعذر بدء الدورة.","error");$("locate").disabled=true;}})();
+</script></body></html>
