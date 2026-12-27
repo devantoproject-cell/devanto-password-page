@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | إدارة الموديلات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;color:#d2e2d9;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.back{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none;background:#e6eee9;color:#17352c}button:disabled{opacity:.55;cursor:wait}.primary{background:#176b4e;color:#fff}.danger{background:#8f2e2e;color:#fff}.wrap{max-width:1100px;margin:28px auto;padding:0 15px}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head h1{margin:0;font-size:24px}.muted{font-size:13px;color:#718078;line-height:1.8;margin-top:6px}.notice{padding:13px 15px;border-radius:12px;background:#e8f1ec;color:#28533f;font-size:13px;line-height:1.8;margin:16px 0}.error{background:#fff0ef;color:#9a3029}.panel,.model{background:#fff;border:1px solid #e0e8e3;border-radius:15px;padding:18px;margin:16px 0}.panel h2{font-size:17px;margin:0 0 14px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:#65766e;font-weight:bold}.field input,.field select,.field textarea,.search{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;background:#fff;color:#17352c;font:inherit;font-size:14px}.field textarea{min-height:76px;resize:vertical}.wide{grid-column:1/-1}.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.toolbar .search{max-width:380px}.model-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}.model-title{font-size:17px;font-weight:bold}.pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#e8f1ec;color:#176b4e;font-size:11px;margin-inline-start:5px}.pill.off{background:#f6e9e7;color:#963a32}.meta{font-size:12px;color:#718078;margin-top:6px}.subpanel{border-top:1px solid #edf1ee;margin-top:15px;padding-top:14px}.subpanel h3{font-size:14px;margin:0 0 10px}.variant{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f0f3f1;font-size:13px;flex-wrap:wrap}.variant:last-child{border-bottom:0}.variant small{color:#718078}.inlineform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;margin-top:10px}.inlineform input{min-width:0;width:100%;padding:10px;border:1px solid #cbd8d0;border-radius:8px;font:inherit}.price{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:8px 0}.empty{padding:20px;text-align:center;color:#718078;background:#fff;border:1px dashed #cbd8d0;border-radius:12px}.footer{text-align:center;color:#849189;font-size:12px;padding:26px 10px}@media(max-width:560px){.wrap{margin:18px auto}.panel,.model{padding:14px}.head h1{font-size:21px}}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="sub" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a class="back" href="./admin.html">العودة للوحة المسؤول</a><button id="refresh">تحديث</button><button class="danger" id="logout">خروج</button></div></header>
+<main class="wrap">
+<div class="head"><div><h1>إدارة الموديلات</h1><div class="muted">إضافة الموديلات وتنويعات الألوان والمقاسات وتحديد السعر الأساسي الموحد.</div></div></div>
+<div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب...</div>
+<section class="panel">
+<h2>إضافة موديل جديد</h2>
+<form id="modelForm">
+<div class="formgrid">
+<div class="field"><label for="modelCode">كود الموديل</label><input id="modelCode" maxlength="60" required autocomplete="off" placeholder="مثال: DV-1001"></div>
+<div class="field"><label for="modelName">اسم الموديل</label><input id="modelName" maxlength="160" required placeholder="اسم الموديل"></div>
+<div class="field"><label for="modelSection">القسم</label><select id="modelSection" required><option value="men">رجالي</option><option value="children">أطفال</option><option value="special_sizes">مقاسات خاصة</option></select></div>
+<div class="field wide"><label for="modelDescription">وصف الموديل (اختياري)</label><textarea id="modelDescription" maxlength="1000" placeholder="وصف مختصر للموديل"></textarea></div>
+</div>
+<div class="actions-row"><button class="primary" type="submit">حفظ الموديل</button></div>
+</form>
+</section>
+<div class="toolbar"><input class="search" id="search" type="search" placeholder="ابحث بكود أو اسم الموديل"><span class="muted" id="count"></span></div>
+<section id="models"><div class="empty">جارٍ تحميل الموديلات...</div></section>
+<div class="footer">DEVANTO — إدارة الموديلات متاحة لمسؤول النظام النشط فقط. لا يتم حذف الموديلات؛ يتم إيقافها للحفاظ على سجل المخزون والفواتير.</div>
+</main>
+<script>
+const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id);
+let modelRows=[];
+const sectionNames={men:"رجالي",children:"أطفال",special_sizes:"مقاسات خاصة"};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
+async function verifyAdmin(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){await db.auth.signOut();location.replace("./app.html");return false;}
+ const {data:p,error:pe}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
+ if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){msg("هذه الصفحة مخصصة لمسؤول النظام النشط فقط.",true);await db.auth.signOut();setTimeout(()=>location.replace("./app.html"),1200);return false;}
+ $("identity").textContent="مسؤول النظام · "+(user.email||"");
+ return true;
+}
+function render(){
+ const term=$("search").value.trim().toLocaleLowerCase();
+ const rows=modelRows.filter(m=>(m.model_code+" "+m.model_name).toLocaleLowerCase().includes(term));
+ $("count").textContent="عدد الموديلات: "+rows.length;
+ if(!rows.length){$("models").innerHTML='<div class="empty">لا توجد موديلات مطابقة للبحث.</div>';return;}
+ $("models").innerHTML=rows.map(m=>{
+  const variants=m.product_variants||[],price=(m.product_model_prices||[])[0];
+  return '<article class="model" data-model="'+esc(m.id)+'"><div class="model-head"><div><div class="model-title">'+esc(m.model_name)+' <span class="pill">'+esc(sectionNames[m.section]||m.section)+'</span>'+(m.is_active?'<span class="pill">نشط</span>':'<span class="pill off">موقوف</span>')+'</div><div class="meta">الكود: '+esc(m.model_code)+' · عدد التنويعات: '+variants.length+'</div>'+(m.description?'<div class="meta">'+esc(m.description)+'</div>':'')+'</div><div class="actions-row"><button type="button" data-action="edit-model">تعديل البيانات</button><button type="button" data-action="toggle-model" class="'+(m.is_active?'danger':'primary')+'">'+(m.is_active?'إيقاف الموديل':'تفعيل الموديل')+'</button></div></div>'+
+  '<div class="subpanel"><h3>التنويعات (اللون والمقاس)</h3>'+(variants.length?variants.map(v=>'<div class="variant"><div><b>'+esc(v.color)+'</b> · '+esc(v.size)+' <small> · باركود: '+esc(v.barcode)+'</small> '+(v.is_active?'':'<span class="pill off">موقوف</span>')+'</div><button type="button" data-action="toggle-variant" data-variant="'+esc(v.id)+'">'+(v.is_active?'إيقاف':'تفعيل')+'</button></div>').join(""):'<div class="muted">لم تتم إضافة تنويعات لهذا الموديل بعد.</div>')+
+  '<form class="inlineform" data-form="variant"><input name="color" maxlength="60" required placeholder="اللون"><input name="size" maxlength="40" required placeholder="المقاس"><input name="barcode" maxlength="100" placeholder="باركود (اختياري)"><button class="primary" type="submit">إضافة تنويع</button></form></div>'+
+  '<div class="subpanel"><h3>السعر الأساسي الموحد</h3>'+(price?'<div class="price"><span>نقدي: <b>'+Number(price.cash_price).toLocaleString("en-US")+' ج.م</b></span><span>آجل: <b>'+Number(price.credit_price).toLocaleString("en-US")+' ج.م</b></span></div>':'<div class="muted">لم يتم تحديد السعر الأساسي بعد. لا يمكن تحميل أو بيع الصنف قبل تحديد السعر.</div>')+
+  '<form class="inlineform" data-form="price"><input name="cash" type="number" min="0.01" step="0.01" required placeholder="السعر النقدي" value="'+(price?esc(price.cash_price):'')+'"><input name="credit" type="number" min="0.01" step="0.01" required placeholder="السعر الآجل" value="'+(price?esc(price.credit_price):'')+'"><input name="reason" maxlength="300" required placeholder="سبب تحديد/تعديل السعر"><button class="primary" type="submit">حفظ السعر</button></form></div></article>';
+ }).join("");
+}
+async function loadModels(){
+ $("models").innerHTML='<div class="empty">جارٍ تحميل الموديلات...</div>';
+ const {data,error}=await db.from("product_models").select("id,model_code,model_name,section,description,is_active,created_at,product_variants(id,color,size,barcode,is_active),product_model_prices(id,cash_price,credit_price,is_active)").order("created_at",{ascending:false});
+ if(error){$("models").innerHTML='<div class="empty">تعذر تحميل الموديلات: '+esc(error.message)+'</div>';msg("فشل تحميل بيانات الموديلات. تحقق من صلاحيات Supabase.",true);return;}
+ modelRows=data||[];render();
+}
+$("modelForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();const btn=ev.submitter;btn.disabled=true;
+ const row={model_code:$("modelCode").value.trim(),model_name:$("modelName").value.trim(),section:$("modelSection").value,description:$("modelDescription").value.trim()||null};
+ try{
+  const {data,error}=await db.from("product_models").insert(row).select("id").single();
+  if(error)throw error;
+  $("modelForm").reset();$("modelSection").value="men";await loadModels();msg("تم إنشاء الموديل بنجاح. أضف الآن تنويعات اللون والمقاس ثم السعر الأساسي.");
+ }catch(e){msg(e.message||"تعذر حفظ الموديل.",true);}finally{btn.disabled=false;}
+});
+$("models").addEventListener("submit",async ev=>{
+ const form=ev.target.closest('form[data-form="variant"],form[data-form="price"]');if(!form)return;ev.preventDefault();
+ const card=form.closest("[data-model]"),id=card.dataset.model,btn=form.querySelector("button[type=submit]");btn.disabled=true;
+ try{
+  const fd=new FormData(form);
+  if(form.dataset.form==="variant"){
+   const row={model_id:id,color:String(fd.get("color")).trim(),size:String(fd.get("size")).trim()};
+   const barcode=String(fd.get("barcode")||"").trim();if(barcode)row.barcode=barcode;
+   const {error}=await db.from("product_variants").insert(row);if(error)throw error;
+   msg("تمت إضافة التنويع بنجاح.");form.reset();
+  }else{
+   const cash=Number(fd.get("cash")),credit=Number(fd.get("credit")),reason=String(fd.get("reason")||"").trim();
+   if(!Number.isFinite(cash)||!Number.isFinite(credit)||cash<=0||credit<=0||!reason)throw new Error("أدخل سعرين صحيحين أكبر من صفر وسببًا واضحًا.");
+   const {error}=await db.rpc("admin_update_product_model_prices",{p_model_id:id,p_cash_price:cash,p_credit_price:credit,p_reason:reason});if(error)throw error;
+   msg("تم حفظ السعر الأساسي الموحد وتسجيل التغيير في سجل الأسعار.");form.reset();
+  }
+  await loadModels();
+ }catch(e){msg(e.message||"تعذر تنفيذ العملية.",true);}finally{btn.disabled=false;}
+});
+$("models").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("button[data-action]");if(!btn)return;const card=btn.closest("[data-model]"),model=modelRows.find(x=>x.id===card.dataset.model);if(!model)return;
+ btn.disabled=true;
+ try{
+  if(btn.dataset.action==="edit-model"){
+   const code=prompt("كود الموديل:",model.model_code);if(code===null)return;
+   const name=prompt("اسم الموديل:",model.model_name);if(name===null)return;
+   const section=prompt("القسم: men أو children أو special_sizes",model.section);if(section===null)return;
+   if(!["men","children","special_sizes"].includes(section.trim()))throw new Error("القسم غير صحيح.");
+   const description=prompt("وصف الموديل (اتركه فارغًا بلا وصف):",model.description||"");if(description===null)return;
+   const {error}=await db.from("product_models").update({model_code:code.trim(),model_name:name.trim(),section:section.trim(),description:description.trim()||null}).eq("id",model.id);if(error)throw error;
+   msg("تم تحديث بيانات الموديل.");
+  }else if(btn.dataset.action==="toggle-model"){
+   const next=!model.is_active;if(!confirm(next?"تفعيل هذا الموديل؟":"إيقاف هذا الموديل؟ لن يتم حذف سجلاته."))return;
+   const {error}=await db.from("product_models").update({is_active:next}).eq("id",model.id);if(error)throw error;
+   msg(next?"تم تفعيل الموديل.":"تم إيقاف الموديل مع الاحتفاظ بسجلاته.");
+  }else if(btn.dataset.action==="toggle-variant"){
+   const v=model.product_variants.find(x=>x.id===btn.dataset.variant);if(!v)return;
+   const next=!v.is_active;if(!confirm(next?"تفعيل هذا التنويع؟":"إيقاف هذا التنويع؟"))return;
+   const {error}=await db.from("product_variants").update({is_active:next}).eq("id",v.id);if(error)throw error;
+   msg(next?"تم تفعيل التنويع.":"تم إيقاف التنويع.");
+  }
+  await loadModels();
+ }catch(e){msg(e.message||"تعذر تنفيذ العملية.",true);}finally{btn.disabled=false;}
+});
+$("search").addEventListener("input",render);
+$("refresh").addEventListener("click",loadModels);
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.replace("./app.html");});
+(async()=>{if(await verifyAdmin())await loadModels();})();
+</script></body></html>
