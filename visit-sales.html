@@ -52,7 +52,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
-let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtCollectionKey=null,oldDebtBeforeInvoice=0,barcodeStream=null,barcodeFrame=0;
+let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtCollectionKey=null,oldDebtBeforeInvoice=0,barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
 const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
 function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
 function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
@@ -171,19 +171,25 @@ async function confirmInvoice(){
   invoiceId=await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:invoiceRequestKey,p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
   visitId=(await db.from("invoices").select("visit_id,invoice_number").eq("id",invoiceId).single()).data?.visit_id;
   invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
+  try{invoiceImageFile=await createInvoiceImage();}catch(imageError){invoiceImageFile=null;}
   $("finalSummary").innerHTML='<div class="notice">تم إصدار الفاتورة: <b>'+esc(invoiceNumber||invoiceId)+'</b><br>العميل: '+esc(customer.name)+'<br>صافي الفاتورة: <b>'+money(invoiceSnapshot.net)+'</b><br>مدفوع: '+money(invoiceSnapshot.payments.filter(x=>x.method!=="credit").reduce((n,x)=>n+x.amount,0))+'<br>آجل: '+money(invoiceSnapshot.payments.filter(x=>x.method==="credit").reduce((n,x)=>n+x.amount,0))+'</div>';
   $("oldDebtActions").classList.remove("hidden");$("oldDebtStatus").textContent="المديونية السابقة قبل الفاتورة: "+money(oldDebtBeforeInvoice)+". يمكنك تحصيلها الآن أو تخطي هذه الخطوة.";  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
  }catch(e){say(e.message||"تعذر اعتماد الفاتورة.","error");}
  finally{b.disabled=false;}
 }
-async function shareInvoice(){
- if(!invoiceSnapshot)return say("لا توجد فاتورة لمشاركتها.","warn");
+async function createInvoiceImage(){
+ if(!invoiceSnapshot)throw new Error("لا توجد بيانات فاتورة لإنشاء الصورة.");
  const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1100;const ctx=canvas.getContext("2d");
  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,900,1100);ctx.fillStyle="#102b25";ctx.font="bold 42px Tahoma";ctx.textAlign="right";ctx.fillText("DEVANTO",830,75);ctx.font="bold 30px Tahoma";ctx.fillText("فاتورة بيع",830,130);ctx.font="22px Tahoma";ctx.fillText("العميل: "+customer.name,830,190);ctx.fillText("رقم الفاتورة: "+(invoiceNumber||""),830,235);
  let y=310;ctx.font="bold 20px Tahoma";ctx.fillText("الصنف",830,y);ctx.fillText("الكمية",500,y);ctx.fillText("السعر",350,y);ctx.fillText("الإجمالي",170,y);y+=38;ctx.font="18px Tahoma";
  invoiceSnapshot.items.forEach(x=>{ctx.fillText(x.name.slice(0,28),830,y);ctx.fillText(String(x.quantity),500,y);ctx.fillText(money(x.unit_price),350,y);ctx.fillText(money(x.quantity*x.unit_price),170,y);y+=42;});
  y+=30;ctx.font="bold 22px Tahoma";ctx.fillText("الإجمالي: "+money(invoiceSnapshot.subtotal),830,y);y+=42;ctx.fillText("الخصم: "+money(invoiceSnapshot.discount),830,y);y+=48;ctx.fillText("الصافي: "+money(invoiceSnapshot.net),830,y);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));const file=new File([blob],"DEVANTO-invoice.png",{type:"image/png"});
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw new Error("تعذر إنشاء صورة الفاتورة.");
+ return {blob,file:new File([blob],"DEVANTO-invoice.png",{type:"image/png"})};
+}
+async function shareInvoice(){
+ if(!invoiceSnapshot)return say("لا توجد فاتورة لمشاركتها.","warn");
+ const {blob,file}=invoiceImageFile||await createInvoiceImage();
  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:"فاتورة DEVANTO",text:"فاتورة "+(invoiceNumber||"")});
  else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEVANTO-invoice.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);say("تم تجهيز صورة الفاتورة. أرفقها يدويًا في محادثة العميل.","warn");}
 }
