@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#102b25"><title>DEVANTO | دورة الزيارة والبيع</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#18382e;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.who{font-size:12px;color:#d1e2d8;margin-top:5px}.wrap{max-width:1000px;margin:20px auto;padding:0 13px}.panel{background:#fff;border:1px solid #e1e9e4;border-radius:15px;padding:17px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 13px}.muted{font-size:12px;color:#74827b;line-height:1.7}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:11px;margin:12px 0;line-height:1.8;font-size:13px}.error{background:#fff0ef;color:#9a3029}.warn{background:#fff4df;color:#79521a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:bold}.field input,.field select,.field textarea{width:100%;border:1px solid #dce5df;border-radius:10px;padding:11px;font:inherit;background:#fff;color:#18382e}.field textarea{min-height:70px}.btn{border:0;border-radius:10px;padding:11px 15px;background:#176b4e;color:white;font-weight:bold;cursor:pointer}.blue{background:#2364a0}.orange{background:#b76b18}.red{background:#9a3029}.soft{background:#e6eee9;color:#18382e}.btn:disabled{opacity:.55;cursor:not-allowed}.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.step{background:#e8eeea;color:#6b7b72;border-radius:20px;padding:8px 12px;font-size:12px}.step.active{background:#dceafa;color:#174f80;font-weight:bold}.step.done{background:#e0f1e7;color:#176b4e}.hidden{display:none!important}.list{display:grid;gap:8px}.customer{border:1px solid #e0e8e3;border-radius:11px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff}.customer small{display:block;color:#74827b;margin-top:4px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:right;padding:10px;border-bottom:1px solid #edf1ee;font-size:12px}th{background:#f7faf8}.check{display:inline-flex;gap:7px;align-items:center;background:#f4f7f5;border:1px solid #e1e9e4;padding:10px;border-radius:10px;margin:4px;font-size:13px}.metric{font-size:23px;font-weight:bold;color:#176b4e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}.product{border:1px solid #e0e8e3;border-radius:11px;padding:11px;display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}.payrow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;margin:8px 0}.payrow input,.payrow select{min-width:0;border:1px solid #dce5df;border-radius:9px;padding:9px;font:inherit}.total{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #edf1ee}.foot{text-align:center;color:#89958e;font-size:11px;padding:18px}@media(max-width:600px){.panel{padding:13px}.payrow{grid-template-columns:1fr 1fr}.payrow .wallet{grid-column:1/-1}.customer{align-items:flex-start}button{min-height:42px}}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#18382e;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-size:21px;font-weight:bold}.who{font-size:12px;color:#d1e2d8;margin-top:5px}.wrap{max-width:1000px;margin:20px auto;padding:0 13px}.panel{background:#fff;border:1px solid #e1e9e4;border-radius:15px;padding:17px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 13px}.muted{font-size:12px;color:#74827b;line-height:1.7}.notice{padding:12px 14px;background:#e8f1ec;color:#28533f;border-radius:11px;margin:12px 0;line-height:1.8;font-size:13px}.error{background:#fff0ef;color:#9a3029}.warn{background:#fff4df;color:#79521a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:bold}.field input,.field select,.field textarea{width:100%;border:1px solid #dce5df;border-radius:10px;padding:11px;font:inherit;background:#fff;color:#18382e}.field textarea{min-height:70px}.btn{border:0;border-radius:10px;padding:11px 15px;background:#176b4e;color:white;font-weight:bold;cursor:pointer}.blue{background:#2364a0}.orange{background:#b76b18}.red{background:#9a3029}.soft{background:#e6eee9;color:#18382e}.btn:disabled{opacity:.55;cursor:not-allowed}.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.step{background:#e8eeea;color:#6b7b72;border-radius:20px;padding:8px 12px;font-size:12px}.step.active{background:#dceafa;color:#174f80;font-weight:bold}.step.done{background:#e0f1e7;color:#176b4e}.hidden{display:none!important}.list{display:grid;gap:8px}.customer{border:1px solid #e0e8e3;border-radius:11px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff}.customer small{display:block;color:#74827b;margin-top:4px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:right;padding:10px;border-bottom:1px solid #edf1ee;font-size:12px}th{background:#f7faf8}.check{display:inline-flex;gap:7px;align-items:center;background:#f4f7f5;border:1px solid #e1e9e4;padding:10px;border-radius:10px;margin:4px;font-size:13px}.metric{font-size:23px;font-weight:bold;color:#176b4e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}.product{border:1px solid #e0e8e3;border-radius:11px;padding:11px;display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}.payrow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;margin:8px 0}.payrow input,.payrow select{min-width:0;border:1px solid #dce5df;border-radius:9px;padding:9px;font:inherit}.total{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #edf1ee}.foot{text-align:center;color:#89958e;font-size:11px;padding:18px}.today-visits{border-top:1px solid #e8eee9;margin-top:18px;padding-top:16px}.today-visits h3{font-size:16px;margin:0 0 6px}.visit-card{width:100%;border:1px solid #dfe8e2;border-radius:11px;background:#fff;padding:12px;text-align:right;color:#18382e;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}.visit-card small{display:block;color:#74827b;margin-top:5px;line-height:1.6}.visit-card .visit-total{white-space:nowrap;font-weight:bold;color:#176b4e}.visit-detail{margin-top:12px;border:1px solid #dce8e0;border-radius:12px;padding:13px;background:#f9fbfa}.visit-detail h3{margin:12px 0 8px;font-size:15px}.visit-detail table{min-width:0}.visit-detail .detail-line{padding:8px 0;border-bottom:1px solid #e8eee9;font-size:13px;line-height:1.7}@media(max-width:600px){.panel{padding:13px}.payrow{grid-template-columns:1fr 1fr}.payrow .wallet{grid-column:1/-1}.customer{align-items:flex-start}button{min-height:42px}}
 </style></head>
 <body>
 <header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الحساب...</div></div><div class="row"><a class="btn soft" id="back" href="./workspace.html">رجوع</a><button class="btn red" id="logout">خروج</button></div></header>
@@ -16,6 +16,7 @@
 <h2>1 — العملاء القريبون</h2><p class="muted">استخدم موقع الجهاز للبحث في نطاق 2 كم. لا يتم حفظ موقع الجهاز في سجل الزيارة.</p>
 <div class="row"><button class="btn blue" id="locate">تحديد موقعي وعرض العملاء القريبين</button><span class="muted" id="gpsStatus">لم يتم طلب الموقع بعد.</span></div>
 <div class="list" id="nearbyList"></div>
+<div class="today-visits"><h3>زياراتي اليوم</h3><p class="muted">زياراتك المنتهية من الساعة 2:00 صباحًا حتى الآن، مرتبة من الأحدث إلى الأقدم.</p><div class="list" id="todayVisitsList"><div class="notice">جارٍ تحميل زيارات اليوم...</div></div><div id="visitDetailPanel" class="visit-detail hidden"><div class="row"><b class="grow">تفاصيل الزيارة</b><button class="btn soft" id="closeVisitDetails" type="button">إغلاق</button></div><div id="visitDetailsContent"></div></div></div>
 </section>
 <section class="panel hidden" id="customerPanel">
 <h2>2 — العميل والقسم</h2><div id="chosenCustomer" class="notice"></div>
@@ -52,7 +53,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
-let user=null,role=null,customer=null,customerPhone=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,reviewMode="sale",barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
+let user=null,role=null,customer=null,customerPhone=null,nearby=[],todayVisits=[],dailyRefreshTimer=null,vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,reviewMode="sale",barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
 const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
 function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
 function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
@@ -67,6 +68,85 @@ async function loadIdentity(){
  else{const {data,error:e}=await db.from("sales_vehicles").select("id,vehicle_code,display_name").eq("is_active",true).order("display_name");if(e)throw e;vehicles=data||[];$("vehiclePicker").innerHTML=vehicles.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.display_name||v.vehicle_code)+'</option>').join("");vehicleId=vehicles.length===1?vehicles[0].id:null;}
  if(role!=="admin"){$("vehiclePickerWrap").classList.add("hidden");$("discount").disabled=true;}
 }
+
+function cairoDateParts(date=new Date()){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+ const out={};for(const p of parts)if(p.type!=="literal")out[p.type]=p.value;return out;
+}
+function cairoWallTimeISO(year,month,day,hour,minute=0){
+ const target=Date.UTC(year,month-1,day,hour,minute);let guess=target;
+ for(let i=0;i<4;i++){const p=cairoDateParts(new Date(guess));const actual=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute));guess+=target-actual;}
+ return new Date(guess).toISOString();
+}
+function todayVisitsStartISO(){
+ const p=cairoDateParts();const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)));
+ if(Number(p.hour)<2)d.setUTCDate(d.getUTCDate()-1);
+ return cairoWallTimeISO(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),2,0);
+}
+function scheduleTodayVisitsRefresh(){
+ if(dailyRefreshTimer)clearTimeout(dailyRefreshTimer);
+ const p=cairoDateParts();const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)));
+ if(Number(p.hour)>=2)d.setUTCDate(d.getUTCDate()+1);
+ const next=Date.parse(cairoWallTimeISO(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),2,0));
+ dailyRefreshTimer=setTimeout(async()=>{try{await loadTodayVisits();}catch(e){}scheduleTodayVisitsRefresh();},Math.max(1000,next-Date.now()+1000));
+}
+function visitTimeLabel(value){return new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date(value));}
+function visitResultLabel(v){if(v.visit_result==="order")return "بيع";return Number(v.collection_amount||0)>0?"تحصيل فقط":"بدون بيع";}
+function renderTodayVisits(){
+ const list=$("todayVisitsList");
+ if(!todayVisits.length){list.innerHTML='<div class="notice">لا توجد زيارات منتهية اليوم حتى الآن.</div>';return;}
+ list.innerHTML=todayVisits.map(v=>'<button type="button" class="visit-card" data-visit-detail="'+esc(v.id)+'"><span><b>'+esc(v.customer_name||"عميل")+'</b><small>'+esc(visitTimeLabel(v.visit_time))+' · '+esc(visitResultLabel(v))+'</small></span><span class="visit-total">'+(Number(v.collection_amount||0)>0?esc(money(v.collection_amount)):"—")+'</span></button>').join("");
+}
+async function loadTodayVisits(){
+ if(!user)return;
+ const {data,error}=await db.from("visits").select("id,customer_id,visit_time,visit_result,collection_amount,notes").eq("created_by",user.id).gte("visit_time",todayVisitsStartISO()).order("visit_time",{ascending:false});
+ if(error)throw error;
+ const rows=data||[];const customerIds=[...new Set(rows.map(v=>v.customer_id).filter(Boolean))];
+ let customerRows=[];
+ if(customerIds.length){const result=await db.from("customers").select("id,name,customer_code").in("id",customerIds);if(result.error)throw result.error;customerRows=result.data||[];}
+ const names=new Map(customerRows.map(c=>[c.id,c.name]));
+ todayVisits=rows.map(v=>({...v,customer_name:names.get(v.customer_id)||"عميل"}));
+ renderTodayVisits();
+}
+async function openVisitDetails(id){
+ const {data:visit,error}=await db.from("visits").select("id,customer_id,visit_time,visit_result,collection_amount,notes").eq("id",id).eq("created_by",user.id).single();
+ if(error)throw error;
+ const [customerResult,sectionResult,collectionResult]=await Promise.all([
+  db.from("customers").select("name,customer_code").eq("id",visit.customer_id).single(),
+  db.from("visit_sections").select("section").eq("visit_id",id),
+  db.from("collections").select("amount,method,wallet_name,status").eq("visit_id",id).eq("status","confirmed").order("created_at")
+ ]);
+ if(customerResult.error)throw customerResult.error;if(sectionResult.error)throw sectionResult.error;if(collectionResult.error)throw collectionResult.error;
+ const customerName=customerResult.data?.name||"عميل";
+ const sectionNames={men:"رجالي",children:"أطفال",special_sizes:"مقاسات خاصة"};
+ let html='<div class="detail-line"><b>العميل:</b> '+esc(customerName)+'<br><b>وقت الزيارة:</b> '+esc(visitTimeLabel(visit.visit_time))+'<br><b>النتيجة:</b> '+esc(visitResultLabel(visit))+'<br><b>إجمالي التحصيل:</b> '+esc(money(visit.collection_amount))+'<br><b>الأقسام:</b> '+esc((sectionResult.data||[]).map(x=>sectionNames[x.section]||x.section).join("، ")||"—")+'</div>';
+ const invoiceResult=await db.from("invoices").select("id,invoice_number,total,subtotal,discount_amount,status").eq("visit_id",id).maybeSingle();
+ if(invoiceResult.error)throw invoiceResult.error;
+ if(invoiceResult.data){
+  const inv=invoiceResult.data;
+  const [itemsResult,paymentsResult]=await Promise.all([
+   db.from("invoice_items").select("variant_id,quantity,unit_price,line_total").eq("invoice_id",inv.id),
+   db.from("invoice_payment_allocations").select("method,amount,wallet_name").eq("invoice_id",inv.id).order("created_at")
+  ]);
+  if(itemsResult.error)throw itemsResult.error;if(paymentsResult.error)throw paymentsResult.error;
+  const items=itemsResult.data||[];const variantIds=[...new Set(items.map(x=>x.variant_id))];
+  let variants=[],models=[];
+  if(variantIds.length){const vr=await db.from("product_variants").select("id,color,size,model_id").in("id",variantIds);if(vr.error)throw vr.error;variants=vr.data||[];}
+  const modelIds=[...new Set(variants.map(x=>x.model_id).filter(Boolean))];
+  if(modelIds.length){const mr=await db.from("product_models").select("id,model_name,model_code").in("id",modelIds);if(mr.error)throw mr.error;models=mr.data||[];}
+  const variantMap=new Map(variants.map(x=>[x.id,x]));const modelMap=new Map(models.map(x=>[x.id,x]));
+  const methodNames={cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي",credit:"آجل"};
+  html+='<h3>تفاصيل البيع — فاتورة '+esc(inv.invoice_number||"")+'</h3><div class="detail-line">إجمالي الأصناف: '+esc(money(inv.subtotal))+' · الخصم: '+esc(money(inv.discount_amount))+' · الصافي: <b>'+esc(money(inv.total))+'</b></div>';
+  html+='<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+items.map(x=>{const v=variantMap.get(x.variant_id)||{};const m=modelMap.get(v.model_id)||{};return '<tr><td>'+esc([m.model_name||m.model_code||"صنف",v.color,v.size].filter(Boolean).join(" · "))+'</td><td>'+esc(x.quantity)+'</td><td>'+esc(money(x.unit_price))+'</td><td>'+esc(money(x.line_total))+'</td></tr>';}).join("")+'</tbody></table></div>';
+  html+='<h3>وسائل الدفع</h3>'+(paymentsResult.data||[]).map(x=>'<div class="detail-line">'+esc(methodNames[x.method]||x.method)+(x.wallet_name?" · "+esc(x.wallet_name):"")+': <b>'+esc(money(x.amount))+'</b></div>').join("")||'<div class="muted">لا توجد تفاصيل دفع.</div>';
+ }else{
+  const methodNames={cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي"};
+  html+='<h3>تفاصيل التحصيل</h3>'+(collectionResult.data||[]).map(x=>'<div class="detail-line">'+esc(methodNames[x.method]||x.method)+(x.wallet_name?" · "+esc(x.wallet_name):"")+': <b>'+esc(money(x.amount))+'</b></div>').join("")||'<div class="muted">لم يتم تسجيل تحصيل في الزيارة.</div>';
+ }
+ html+='<h3>ملاحظات الزيارة</h3><div class="detail-line">'+esc(visit.notes||"لا توجد ملاحظات")+'</div>';
+ $("visitDetailsContent").innerHTML=html;$("visitDetailPanel").classList.remove("hidden");$("visitDetailPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
 async function locate(){
  $("locate").disabled=true;$("gpsStatus").textContent="جارٍ تحديد الموقع...";
  try{
@@ -181,6 +261,7 @@ async function confirmNoSale(){
  if(!noSaleRequestKey)noSaleRequestKey=crypto.randomUUID();
  if(!visitId)visitId=await rpc("record_customer_visit",{p_customer_id:customer.id,p_latitude:null,p_longitude:null,p_sections:sections,p_visit_result:"no_purchase",p_collection_amount:0,p_collection_method:null,p_notes:$("visitNotes").value.trim()||null,p_request_key:noSaleRequestKey});
  if(payments.length){if(!noSaleCollectionKey)noSaleCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:payments,p_request_key:noSaleCollectionKey,p_max_amount:debt});}
+ try{await loadTodayVisits();}catch(listError){}
  $("finalSummary").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>نتيجة الزيارة: عدم بيع<br>التحصيل: '+money(total)+'</div>';
  $("confirmInvoice").textContent="اعتماد الفاتورة وإنهاء البيع";
  show("finishPanel");step(4);say("تم تسجيل الزيارة والتحصيل إن وجد.");
@@ -205,6 +286,7 @@ async function confirmInvoice(){
   invoiceId=await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:invoiceRequestKey,p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
   visitId=(await db.from("invoices").select("visit_id,invoice_number").eq("id",invoiceId).single()).data?.visit_id;
   invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
+  try{await loadTodayVisits();}catch(listError){}
   try{invoiceImageFile=await createInvoiceImage();}catch(imageError){invoiceImageFile=null;}
   $("finalSummary").innerHTML='<div class="notice">تم إصدار الفاتورة: <b>'+esc(invoiceNumber||invoiceId)+'</b><br>العميل: '+esc(customer.name)+'<br>صافي الفاتورة: <b>'+money(invoiceSnapshot.net)+'</b><br>مدفوع: '+money(invoiceSnapshot.payments.filter(x=>x.method!=="credit").reduce((n,x)=>n+x.amount,0))+'<br>آجل: '+money(invoiceSnapshot.payments.filter(x=>x.method==="credit").reduce((n,x)=>n+x.amount,0))+'</div>';
   $("shareInvoice").classList.remove("hidden");$("openWhatsApp").classList.remove("hidden");  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
@@ -228,6 +310,7 @@ async function shareInvoice(){
  else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEVANTO-invoice.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);say("تم تجهيز صورة الفاتورة. أرفقها يدويًا في محادثة العميل.","warn");}
 }
 document.addEventListener("click",async e=>{
+ const vd=e.target.closest("[data-visit-detail]");if(vd){try{await openVisitDetails(vd.dataset.visitDetail);}catch(err){say(err.message||"تعذر تحميل تفاصيل الزيارة.","error");}}
  const c=e.target.closest("[data-customer]");if(c){try{await chooseCustomer(c.dataset.customer);}catch(err){say(err.message,"error");}}
  const a=e.target.closest("[data-add]");if(a){try{await addProduct(a.dataset.add);}catch(err){say(err.message,"error");}}
  const pm=e.target.closest("[data-price-manage]");if(pm){try{await manageBasePrice(pm.dataset.priceManage);}catch(err){say(err.message,"error");}}
@@ -240,6 +323,8 @@ document.addEventListener("input",e=>{
  if(e.target.matches("[data-price]")){const i=Number(e.target.dataset.price);if(role==="admin"){cart[i].unit_price=Math.max(.01,Number(e.target.value||.01));cart[i].adminPriceEdited=true;updateInvoiceTotals();}}
 });
 $("locate").onclick=locate;
+$("closeVisitDetails").onclick=()=>{$("visitDetailPanel").classList.add("hidden");$("visitDetailsContent").innerHTML="";};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTodayVisits().catch(e=>{ $("todayVisitsList").innerHTML='<div class="notice error">تعذر تحميل زيارات اليوم.</div>';});});
 $("noSale").onclick=()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");collectionPayments=[{}];$("collectionPayments").innerHTML=paymentRow("collection",0);show("collectionPanel");step(2);};
 $("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();}catch(e){say(e.message,"error");}};
 $("addCollectionPayment").onclick=()=>{$("collectionPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("collectionPayments").querySelectorAll(".payrow").length));};
@@ -256,5 +341,5 @@ $("shareInvoice").onclick=()=>shareInvoice().catch(e=>say(e.message||"تعذرت
 $("openWhatsApp").onclick=()=>{try{let digits=String(customerPhone||"").replace(/\D/g,"");if(digits.startsWith("00"))digits=digits.slice(2);if(digits.startsWith("0"))digits="20"+digits.slice(1);else if(!digits.startsWith("20"))digits="20"+digits;if(digits.length<11)throw new Error("رقم واتساب العميل غير مسجل أو غير صالح.");const textMessage="فاتورة DEVANTO رقم "+(invoiceNumber||"")+" بقيمة "+money(invoiceSnapshot?.net||0)+". برجاء مراجعة الصورة المرفقة.";window.open("https://wa.me/"+digits+"?text="+encodeURIComponent(textMessage),"_blank","noopener");say("تم فتح محادثة واتساب للرقم المسجل. أرفق صورة الفاتورة وأرسلها يدويًا.","warn");}catch(e){say(e.message,"error");}};
 $("finishVisit").onclick=()=>{resetVisitForNext();};
 $("logout").onclick=async()=>{await db.auth.signOut();location.replace("./app.html");};
-(async()=>{try{await loadIdentity();step(0);say("اختر تحديد الموقع لعرض العملاء القريبين.");}catch(e){say(e.message||"تعذر بدء الدورة.","error");$("locate").disabled=true;}})();
+(async()=>{try{await loadIdentity();step(0);try{await loadTodayVisits();}catch(listError){$("todayVisitsList").innerHTML='<div class="notice error">تعذر تحميل زيارات اليوم: '+esc(listError.message||"خطأ في الاتصال")+"</div>";}scheduleTodayVisitsRefresh();say("اختر تحديد الموقع لعرض العملاء القريبين.");}catch(e){say(e.message||"تعذر بدء الدورة.","error");$("locate").disabled=true;}})();
 </script></body></html>
