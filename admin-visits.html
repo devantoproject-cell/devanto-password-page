@@ -72,6 +72,7 @@ async function loadHistory(reset=true){
    if(from)cq=cq.gte("created_at",from+"T00:00:00");
    if(to)cq=cq.lt("created_at",new Date(new Date(to+"T00:00:00").getTime()+86400000).toISOString());
    if(cid)cq=cq.eq("customer_id",cid);
+   cq=cq.order("created_at",{ascending:false}).order("id",{ascending:false});
    const collectionRows=await fetchAllRows(cq);
    $("periodCollections").textContent=money(collectionRows.reduce((sum,row)=>sum+Number(row.amount||0),0));
    $("periodVisits").textContent=visitTotal.toLocaleString("ar-EG");
@@ -109,7 +110,7 @@ async function load(){
   const {data:role,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
   if(re||!role||role.role!=="admin"||role.is_active!==true||role.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
   currentUser=user;$("identity").textContent="مسؤول النظام · "+(user.email||"");
-  customers=await fetchAllRows(db.from("customers").select("id,name,customer_code,phone,latitude,longitude,status").eq("status","active").order("name",{ascending:true}));
+  customers=await fetchAllRows(db.from("customers").select("id,name,customer_code,phone,latitude,longitude,status").eq("status","active").order("name",{ascending:true}).order("id",{ascending:true}));
   $("filterCustomer").innerHTML='<option value="">كل العملاء</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
   $("customer").innerHTML='<option value="">اختر العميل</option>'+customers.map(c=>'<option value="'+esc(c.id)+'" '+((c.latitude==null||c.longitude==null)?'disabled':'')+'>'+esc(c.name)+' · '+esc(c.customer_code||c.phone||"بدون كود")+(c.latitude==null||c.longitude==null?" — الموقع غير مسجل":"")+'</option>').join("");
   const missing=customers.filter(c=>c.latitude==null||c.longitude==null).length;
