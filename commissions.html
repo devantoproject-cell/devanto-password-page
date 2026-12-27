@@ -24,6 +24,7 @@ const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maxi
 const dt=s=>s?new Date(s).toLocaleString("ar-EG"):"—";
 function table(h,rows){return '<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+h.length+'">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return {data:rows,error:null};}
 function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 async function load(){
  try{
@@ -32,10 +33,10 @@ async function load(){
   if(re||!r||r.role!=="admin"||r.is_active!==true||r.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
   const [rules,accruals,payouts,reversals]=await Promise.all([
-   db.from("commission_rate_rules").select("rate_percent,effective_from,effective_to,reason").order("effective_from",{ascending:false}).limit(50),
-   db.from("commission_accruals").select("id,rep_user_id,collection_amount,rate_percent,commission_amount,confirmed_at,period_month,payout_id").order("confirmed_at",{ascending:false}).limit(100),
-   db.from("commission_payouts").select("id,rep_user_id,period_month,total_collected,commission_amount,status,requested_at,approved_at,paid_at,decision_reason,payment_method").order("requested_at",{ascending:false}).limit(100),
-   db.from("commission_reversals").select("id,rep_user_id,refund_amount,commission_amount,recovered_amount,reason,created_at,return_id").order("created_at",{ascending:false}).limit(100)
+   fetchAllRows(db.from("commission_rate_rules").select("rate_percent,effective_from,effective_to,reason").order("effective_from",{ascending:false})),
+   fetchAllRows(db.from("commission_accruals").select("id,rep_user_id,collection_amount,rate_percent,commission_amount,confirmed_at,period_month,payout_id").order("confirmed_at",{ascending:false})),
+   fetchAllRows(db.from("commission_payouts").select("id,rep_user_id,period_month,total_collected,commission_amount,status,requested_at,approved_at,paid_at,decision_reason,payment_method").order("requested_at",{ascending:false})),
+   fetchAllRows(db.from("commission_reversals").select("id,rep_user_id,refund_amount,commission_amount,recovered_amount,reason,created_at,return_id").order("created_at",{ascending:false}))
   ]);
   for(const [n,x] of [["قواعد العمولة",rules],["الاستحقاقات",accruals],["طلبات الصرف",payouts],["عكس العمولة",reversals]])if(x.error)throw new Error("تعذر تحميل "+n+": "+x.error.message);
   const a=accruals.data||[],p=payouts.data||[],rvs=reversals.data||[];
@@ -51,7 +52,7 @@ async function load(){
 async function loadTargets(){
  const [usersResult,targetResult]=await Promise.all([
   db.functions.invoke("user-account-admin",{body:{action:"list"}}),
-  db.from("rep_collection_targets").select("rep_user_id,daily_target,weekly_target,monthly_target,effective_from,effective_to,reason").order("effective_from",{ascending:false}).limit(100)
+  fetchAllRows(db.from("rep_collection_targets").select("rep_user_id,daily_target,weekly_target,monthly_target,effective_from,effective_to,reason").order("effective_from",{ascending:false}))
  ]);
  if(usersResult.error)throw usersResult.error;if(usersResult.data?.error)throw new Error(usersResult.data.error);
  if(targetResult.error)throw targetResult.error;
