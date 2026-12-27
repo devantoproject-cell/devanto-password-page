@@ -46,9 +46,9 @@ async function load(){
    fetchAllRows(db.from("customers").select("id,name,customer_code").order("name",{ascending:true}).order("id",{ascending:true})),
    fetchAllRows(db.from("product_variants").select("id,color,size,product_models(model_name,model_code)").order("id",{ascending:true})),
    fetchAllRows(db.from("invoices").select("id,invoice_number,customer_id,total,payment_method,status,created_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
-   fetchAllRows(db.from("collections").select("id,customer_id,invoice_id,amount,method,status,created_at,confirmed_at,review_reason").order("created_at",{ascending:false})),
+   fetchAllRows(db.from("collections").select("id,customer_id,invoice_id,amount,method,status,created_at,confirmed_at,review_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_by,requested_at,status,decision_reason").order("requested_at",{ascending:false}).order("id",{ascending:false})),
-   fetchAllRows(db.from("customer_debt_deferral_requests").select("id,customer_id,amount,new_due_date,reason,status,requested_at,decision_reason").order("requested_at",{ascending:false})),
+   fetchAllRows(db.from("customer_debt_deferral_requests").select("id,customer_id,amount,new_due_date,reason,status,requested_at,decision_reason").order("requested_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("customer_payment_promises").select("id,customer_id,amount,promised_date,status,notes,created_at,status_reason").order("created_at",{ascending:false}))
   ]);
   for(const [label,result] of [["العملاء",customers],["الأصناف",variants],["الفواتير",invoices],["التحصيلات",collections],["الخصومات",discounts],["تأجيل الديون",deferrals],["الوعود",promises]])if(result.error)throw new Error("تعذر تحميل "+label+": "+result.error.message);
