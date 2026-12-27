@@ -88,7 +88,7 @@ async function chooseCustomer(id){
 }
 function selectedSections(){return [...document.querySelectorAll('#sections input:checked')].map(x=>x.value);}
 function paymentRow(kind,index){
- const methods=kind==="invoice"?["cash","instapay","mobile_wallet","bank_transfer","credit"]:["cash","instapay","mobile_wallet"];
+ const methods=kind==="invoice"?["cash","instapay","mobile_wallet","credit"]:["cash","instapay","mobile_wallet"];
  const labels={cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي",credit:"آجل"};
  return '<div class="payrow" data-kind="'+kind+'" data-index="'+index+'"><select class="pay-method">'+methods.map(m=>'<option value="'+m+'">'+labels[m]+'</option>').join("")+'</select><input class="pay-amount" type="number" min="0" step="0.01" placeholder="المبلغ"><input class="wallet" placeholder="اسم المحفظة (اختياري)" disabled><button class="btn red remove-pay" type="button">×</button></div>';
 }
