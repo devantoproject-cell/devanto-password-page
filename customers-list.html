@@ -45,6 +45,7 @@
 const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id);let customers=[],assignments=[],reps=[],openingBalanceCustomerIds=new Set();
 function message(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
+async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return {data:rows,error:null};}
 function money(v){return Number(v||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";}
 function render(){
  const term=$("search").value.trim().toLocaleLowerCase(),status=$("status").value;
@@ -68,10 +69,10 @@ async function load(){
   if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){message("الوصول لمسؤول النظام النشط فقط. سيتم إعادتك للدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1200);return;}
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
   const [customerResult,assignmentResult,usersResult,logsResult]=await Promise.all([
-   client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,opening_balance_date,credit_hold,status,created_at").order("name",{ascending:true}).limit(500),
-   client.from("customer_assignments").select("customer_id,rep_user_id,assigned_at").is("ended_at",null),
+   fetchAllRows(client.from("customers").select("id,customer_code,name,phone,governorate,center,address,opening_balance,opening_balance_date,credit_hold,status,created_at").order("name",{ascending:true})),
+   fetchAllRows(client.from("customer_assignments").select("customer_id,rep_user_id,assigned_at").is("ended_at",null)),
    client.functions.invoke("user-account-admin",{body:{action:"list"}}),
-   client.from("customer_opening_balance_log").select("customer_id")
+   fetchAllRows(client.from("customer_opening_balance_log").select("customer_id"))
   ]);
   if(customerResult.error)throw customerResult.error;
   if(assignmentResult.error)throw assignmentResult.error;
@@ -84,7 +85,7 @@ async function load(){
   render();
   $("loadedAt").textContent="آخر تحديث: "+new Intl.DateTimeFormat("ar-EG",{timeStyle:"short",dateStyle:"short"}).format(new Date());
   message("تم تحميل العملاء والمندوبين النشطين. كل تغيير يُنفذ عبر دالة محمية ويسجل في سجل النشاط.");
- }catch(e){message("تعذر تحميل العملاء: "+(e.message||"خطأ غير معروف"),true);$("rows").innerHTML='<tr><td colspan="9" class="empty">تعذر تحميل البيانات.</td></tr>';}
+ }catch(e){message("تعذر تحميل العملاء: "+(e.message||"خطأ غير معروف"),true);$("rows").innerHTML='<tr><td colspan="10" class="empty">تعذر تحميل البيانات.</td></tr>';}
  finally{$("refresh").disabled=false;}
 }
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("status").addEventListener("change",render);
