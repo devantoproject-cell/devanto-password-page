@@ -16,6 +16,7 @@ const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(t,error=false){$("message").textContent=t;$("message").className=error?"notice error":"notice";}
+async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return rows;}
 let busy=false;
 async function load(){
  $("refresh").disabled=true;
@@ -31,9 +32,8 @@ async function load(){
 }
 async function renderReturns(){
  const host=$("returns");host.innerHTML='<div class="notice">جارٍ تحميل المرتجعات المعلقة...</div>';
- const {data,error}=await client.from("returns").select("id,customer_id,amount,reason,status,created_at,return_items(id,variant_id,quantity,unit_price,sellable_quantity,repair_quantity,damaged_quantity,rejected_quantity,inspected_at,product_variants(color,size,barcode,product_models(model_name,model_code)))").eq("status","pending").order("created_at",{ascending:false});
- if(error)throw new Error("تعذر تحميل المرتجعات: "+error.message);
- if(!data?.length){host.innerHTML='<div class="notice">لا توجد مرتجعات معلقة حاليًا.</div>';return;}
+ const data=await fetchAllRows(client.from("returns").select("id,customer_id,amount,reason,status,created_at,return_items(id,variant_id,quantity,unit_price,sellable_quantity,repair_quantity,damaged_quantity,rejected_quantity,inspected_at,product_variants(color,size,barcode,product_models(model_name,model_code)))").eq("status","pending").order("created_at",{ascending:false}));
+ if(!data.length){host.innerHTML='<div class="notice">لا توجد مرتجعات معلقة حاليًا.</div>';return;}
  const customerIds=[...new Set(data.map(r=>r.customer_id))];
  const {data:customers,error:customerError}=await client.from("customers").select("id,name").in("id",customerIds);
  if(customerError)throw new Error("تعذر تحميل أسماء العملاء: "+customerError.message);
