@@ -65,6 +65,7 @@ async function loadModels(){
  modelRows=data||[];
  for(const m of modelRows){for(const im of (m.product_model_images||[])){const {data:signed}=await db.storage.from("product-catalog-images").createSignedUrl(im.storage_path,3600);im.signed_url=signed?.signedUrl||"";}}
  render();
+ msg("تم التحقق من حساب مسؤول النظام وتحميل قائمة الموديلات بنجاح.");
 }
 $("modelForm").addEventListener("submit",async ev=>{
  ev.preventDefault();const btn=ev.submitter;btn.disabled=true;
