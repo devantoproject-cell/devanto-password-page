@@ -8,6 +8,7 @@ const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co"
 const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
 const dt=s=>s?new Date(s).toLocaleString("ar-EG"):"—";
+async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return rows;}
 let logs=[];
 function say(t,e=false){$("message").textContent=t;$("message").className=e?"notice error":"notice";}
 function render(){const term=$("search").value.trim().toLowerCase(),type=$("recordType").value;const rows=logs.filter(x=>(!type||x.record_type===type)&&(!term||[x.action,x.record_type,x.record_id,JSON.stringify(x.details||{})].join(" ").toLowerCase().includes(term)));$("activity").innerHTML='<table><thead><tr><th>التاريخ</th><th>العملية</th><th>نوع السجل</th><th>معرّف السجل</th><th>التفاصيل</th></tr></thead><tbody>'+(rows.length?rows.map(x=>'<tr><td>'+dt(x.created_at)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.record_type)+'</td><td>'+esc(x.record_id)+'</td><td class="details">'+esc(JSON.stringify(x.details||{},null,2))+'</td></tr>').join(""):'<tr><td colspan="5">لا توجد سجلات مطابقة.</td></tr>')+'</tbody></table>';}
@@ -15,12 +16,12 @@ async function load(){ $("refresh").disabled=true;try{
  const {data:{user},error}=await db.auth.getUser();if(error||!user)throw new Error("انتهت الجلسة؛ سجّل الدخول مرة أخرى.");
  const {data:r,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();if(re||!r||r.role!=="admin"||r.is_active!==true||r.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
  $("identity").textContent="مسؤول النظام · "+(user.email||"");
- const [a,c]=await Promise.all([db.from("activity_log").select("id,action,record_type,record_id,details,created_at").order("created_at",{ascending:false}).limit(300),db.from("customer_opening_balance_corrections").select("id,customer_id,old_amount,new_amount,reason,created_by,created_at").order("created_at",{ascending:false}).limit(100)]);
- if(a.error)throw a.error;if(c.error)throw c.error;logs=a.data||[];
+ const [activityRows,correctionRows]=await Promise.all([fetchAllRows(db.from("activity_log").select("id,action,record_type,record_id,details,created_at").order("created_at",{ascending:false})),fetchAllRows(db.from("customer_opening_balance_corrections").select("id,customer_id,old_amount,new_amount,reason,created_by,created_at").order("created_at",{ascending:false}))]);
+ logs=activityRows;
  const types=[...new Set(logs.map(x=>x.record_type).filter(Boolean))].sort();$("recordType").innerHTML='<option value="">كل أنواع السجلات</option>'+types.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");render();
- const customerIds=[...new Set((c.data||[]).map(x=>x.customer_id))];let names={};if(customerIds.length){const {data,error}=await db.from("customers").select("id,name,customer_code").in("id",customerIds);if(error)throw error;for(const x of data||[])names[x.id]=(x.customer_code||"")+" · "+x.name;}
+ const customerIds=[...new Set((correctionRows||[]).map(x=>x.customer_id))];let names={};if(customerIds.length){const {data,error}=await db.from("customers").select("id,name,customer_code").in("id",customerIds);if(error)throw error;for(const x of data||[])names[x.id]=(x.customer_code||"")+" · "+x.name;}
  $("corrections").innerHTML='<table><thead><tr><th>التاريخ</th><th>العميل</th><th>الرصيد السابق</th><th>الرصيد الجديد</th><th>السبب</th><th>منفذ العملية</th></tr></thead><tbody>'+((c.data||[]).length?(c.data||[]).map(x=>'<tr><td>'+dt(x.created_at)+'</td><td>'+esc(names[x.customer_id]||x.customer_id)+'</td><td>'+money(x.old_amount)+'</td><td>'+money(x.new_amount)+'</td><td>'+esc(x.reason)+'</td><td>'+esc(x.created_by)+'</td></tr>').join(""):'<tr><td colspan="6">لا توجد تصحيحات مسجلة.</td></tr>')+'</tbody></table>';
- say("تم تحميل آخر "+logs.length+" حدثًا وسجل تصحيحات الأرصدة. الصفحة للقراءة فقط ولا تنفذ تغييرات.");
+ say("تم تحميل "+logs.length+" حدثًا و"+correctionRows.length+" تصحيحًا للأرصدة. الصفحة للقراءة فقط ولا تنفذ تغييرات.");
  }catch(e){say(e.message||"تعذر تحميل سجل التدقيق.",true);}finally{$("refresh").disabled=false;}}
 $("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("recordType").addEventListener("change",render);load();
 </script></main></body></html>
