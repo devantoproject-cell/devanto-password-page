@@ -33,10 +33,10 @@ async function load(){
   if(re||!r||r.role!=="admin"||r.is_active!==true||r.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
   const [rules,accruals,payouts,reversals]=await Promise.all([
-   fetchAllRows(db.from("commission_rate_rules").select("rate_percent,effective_from,effective_to,reason").order("effective_from",{ascending:false})),
-   fetchAllRows(db.from("commission_accruals").select("id,rep_user_id,collection_amount,rate_percent,commission_amount,confirmed_at,period_month,payout_id").order("confirmed_at",{ascending:false})),
-   fetchAllRows(db.from("commission_payouts").select("id,rep_user_id,period_month,total_collected,commission_amount,status,requested_at,approved_at,paid_at,decision_reason,payment_method").order("requested_at",{ascending:false})),
-   fetchAllRows(db.from("commission_reversals").select("id,rep_user_id,refund_amount,commission_amount,recovered_amount,reason,created_at,return_id").order("created_at",{ascending:false}))
+   fetchAllRows(db.from("commission_rate_rules").select("rate_percent,effective_from,effective_to,reason").order("effective_from",{ascending:false}).order("rep_user_id",{ascending:true})),
+   fetchAllRows(db.from("commission_accruals").select("id,rep_user_id,collection_amount,rate_percent,commission_amount,confirmed_at,period_month,payout_id").order("confirmed_at",{ascending:false}).order("id",{ascending:false})),
+   fetchAllRows(db.from("commission_payouts").select("id,rep_user_id,period_month,total_collected,commission_amount,status,requested_at,approved_at,paid_at,decision_reason,payment_method").order("requested_at",{ascending:false}).order("id",{ascending:false})),
+   fetchAllRows(db.from("commission_reversals").select("id,rep_user_id,refund_amount,commission_amount,recovered_amount,reason,created_at,return_id").order("created_at",{ascending:false}).order("id",{ascending:false}))
   ]);
   for(const [n,x] of [["قواعد العمولة",rules],["الاستحقاقات",accruals],["طلبات الصرف",payouts],["عكس العمولة",reversals]])if(x.error)throw new Error("تعذر تحميل "+n+": "+x.error.message);
   const a=accruals.data||[],p=payouts.data||[],rvs=reversals.data||[];
