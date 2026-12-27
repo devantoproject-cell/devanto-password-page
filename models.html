@@ -53,7 +53,7 @@ function render(){
   return '<article class="model" data-model="'+esc(m.id)+'"><div class="model-head"><div><div class="model-title">'+esc(m.model_name)+' <span class="pill">'+esc(sectionNames[m.section]||m.section)+'</span>'+(m.is_active?'<span class="pill">نشط</span>':'<span class="pill off">موقوف</span>')+'</div><div class="meta">الكود: '+esc(m.model_code)+' · عدد التنويعات: '+variants.length+'</div>'+(m.description?'<div class="meta">'+esc(m.description)+'</div>':'')+'</div><div class="actions-row"><button type="button" data-action="edit-model">تعديل البيانات</button><button type="button" data-action="toggle-model" class="'+(m.is_active?'danger':'primary')+'">'+(m.is_active?'إيقاف الموديل':'تفعيل الموديل')+'</button></div></div>'+
   '<div class="subpanel"><h3>صور الموديل</h3><div class="model-images">'+(m.product_model_images||[]).filter(im=>im.is_active&&im.signed_url).map(im=>'<div class="model-image"><img src="'+esc(im.signed_url)+'" alt="صورة '+esc(m.model_name)+'"><small>'+esc({front:"أمامي",back:"خلفي",detail:"تفاصيل"}[im.image_side]||im.image_side)+'</small></div>').join("")+'</div><form class="image-upload" data-form="image"><div class="field"><label>نوع الصورة</label><select name="side"><option value="front">أمامي</option><option value="back">خلفي</option><option value="detail">تفاصيل</option></select></div><div class="field"><label>اختيار الصورة</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></div><button class="primary" type="submit">رفع الصورة</button></form><div class="meta">JPG أو PNG أو WEBP · الحد الأقصى 10 ميجابايت</div></div>'+
   '<div class="subpanel"><h3>التنويعات (اللون والمقاس)</h3>'+(variants.length?variants.map(v=>'<div class="variant"><div><b>'+esc(v.color)+'</b> · '+esc(v.size)+' <small> · باركود: '+esc(v.barcode)+'</small> '+(v.is_active?'':'<span class="pill off">موقوف</span>')+'</div><button type="button" data-action="toggle-variant" data-variant="'+esc(v.id)+'">'+(v.is_active?'إيقاف':'تفعيل')+'</button></div>').join(""):'<div class="muted">لم تتم إضافة تنويعات لهذا الموديل بعد.</div>')+
-  '<form class="inlineform" data-form="variant"><input name="color" maxlength="60" required placeholder="اللون"><input name="size" maxlength="40" required placeholder="المقاس"><input name="barcode" maxlength="100" placeholder="باركود (اختياري)"><button class="primary" type="submit">إضافة تنويع</button></form></div>'+
+  '<form class="inlineform" data-form="variant"><input name="colors" maxlength="500" required placeholder="الألوان (مثال: أسود، كحلي، رمادي، زيتي)"><input name="sizes" maxlength="300" required placeholder="المقاسات (مثال: M، L، XL)"><input name="barcode" maxlength="100" placeholder="باركود (اختياري لتركيبة واحدة فقط)"><button class="primary" type="submit">إضافة الألوان والمقاسات</button></form><div class="meta">افصل بين الألوان والمقاسات بفاصلة. سيتم إنشاء كل التركيبات تلقائيًا، ويجب أن تكون المقاسات موحدة لكل ألوان هذا الموديل.</div></div>'+
   '<div class="subpanel"><h3>السعر الأساسي الموحد</h3>'+(price?'<div class="price"><span>نقدي: <b>'+Number(price.cash_price).toLocaleString("en-US")+' ج.م</b></span><span>آجل: <b>'+Number(price.credit_price).toLocaleString("en-US")+' ج.م</b></span></div>':'<div class="muted">لم يتم تحديد السعر الأساسي بعد. لا يمكن تحميل أو بيع الصنف قبل تحديد السعر.</div>')+
   '<form class="inlineform" data-form="price"><input name="cash" type="number" min="0.01" step="0.01" required placeholder="السعر النقدي" value="'+(price?esc(price.cash_price):'')+'"><input name="credit" type="number" min="0.01" step="0.01" required placeholder="السعر الآجل" value="'+(price?esc(price.credit_price):'')+'"><input name="reason" maxlength="300" required placeholder="سبب تحديد/تعديل السعر"><button class="primary" type="submit">حفظ السعر</button></form></div></article>';
  }).join("");
@@ -89,14 +89,24 @@ $("models").addEventListener("submit",async ev=>{
    const path=id+"/"+crypto.randomUUID()+"."+ext;
    const {error:uploadError}=await db.storage.from("product-catalog-images").upload(path,file,{contentType:file.type,upsert:false});
    if(uploadError)throw uploadError;
-   const {error:rowError}=await db.from("product_model_images").insert({model_id:id,image_side:side,storage_path:path,display_order:(model.product_model_images||[]).length});
+   const {error:rowError}=await db.from("product_model_images").insert({model_id:id,image_side:side,storage_path:path,display_order:(modelRows.find(m=>m.id===id)?.product_model_images||[]).length});
    if(rowError){await db.storage.from("product-catalog-images").remove([path]);throw rowError;}
    msg("تم رفع صورة الموديل وحفظها بنجاح.");form.reset();
   }else if(form.dataset.form==="variant"){
-   const row={model_id:id,color:String(fd.get("color")).trim(),size:String(fd.get("size")).trim()};
-   const barcode=String(fd.get("barcode")||"").trim();if(barcode)row.barcode=barcode;
-   const {error}=await db.from("product_variants").insert(row);if(error)throw error;
-   msg("تمت إضافة التنويع بنجاح.");form.reset();
+   const splitValues=value=>[...new Set(String(value||"").split(/[،,؛;\\n]+/).map(x=>x.trim()).filter(Boolean))];
+   const colors=splitValues(fd.get("colors")),sizes=splitValues(fd.get("sizes")),barcode=String(fd.get("barcode")||"").trim();
+   if(!colors.length||!sizes.length)throw new Error("أدخل لونًا واحدًا على الأقل ومقاسًا واحدًا على الأقل.");
+   if(barcode&&(colors.length*sizes.length)!==1)throw new Error("الباركود يُدخل لتركيبة واحدة فقط. اتركه فارغًا عند إضافة عدة ألوان أو مقاسات.");
+   const existing=modelRows.find(m=>m.id===id)?.product_variants||[];
+   const existingKeys=new Set(existing.map(v=>v.color.trim().toLocaleLowerCase()+"|"+v.size.trim().toLocaleLowerCase()));
+   const rows=[];
+   for(const color of colors)for(const size of sizes){
+    const key=color.toLocaleLowerCase()+"|"+size.toLocaleLowerCase();
+    if(!existingKeys.has(key)){const row={model_id:id,color,size};if(barcode)row.barcode=barcode;rows.push(row);}
+   }
+   if(!rows.length)throw new Error("كل تركيبات الألوان والمقاسات التي أدخلتها موجودة بالفعل.");
+   const {error}=await db.from("product_variants").insert(rows);if(error)throw error;
+   msg("تمت إضافة "+rows.length+" تركيبة لون ومقاس بنجاح.");form.reset();
   }else{
    const cash=Number(fd.get("cash")),credit=Number(fd.get("credit")),reason=String(fd.get("reason")||"").trim();
    if(!Number.isFinite(cash)||!Number.isFinite(credit)||cash<=0||credit<=0||!reason)throw new Error("أدخل سعرين صحيحين أكبر من صفر وسببًا واضحًا.");
