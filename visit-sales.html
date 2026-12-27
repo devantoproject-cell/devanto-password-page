@@ -52,7 +52,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
-let user=null,role=null,customer=null,customerPhone=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtCollectionKey=null,oldDebtBeforeInvoice=0,barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
+let user=null,role=null,customer=null,customerPhone=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,reviewMode="sale",barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
 const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
 function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
 function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
@@ -143,17 +143,31 @@ async function addProduct(id){
  else cart.push({variant_id:id,model_id:s.model.id,name:[s.model.model_name,s.variant.color,s.variant.size].join(" · "),available:s.quantity,quantity:1,cash_price:Number(data.cash_price),credit_price:Number(data.credit_price),unit_price:price});
  renderCart();
 }
-async function finishNoSale(){
+function finishNoSale(){
  const sections=selectedSections();if(!sections.length)throw new Error("اختر قسمًا واحدًا على الأقل.");
  const payments=readPayments("collectionPayments");
  if([...$("collectionPayments").querySelectorAll(".payrow")].some(r=>Number(r.querySelector(".pay-amount").value||0)<0))throw new Error("قيمة التحصيل غير صحيحة.");
+ const total=payments.reduce((n,x)=>n+x.amount,0);
+ if(total>debt)throw new Error("مبلغ التحصيل أكبر من المديونية المتاحة للعميل.");
+ reviewMode="no_sale";
+ $("reviewContent").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>نتيجة الزيارة: لا يوجد بيع<br>الأقسام: '+sections.map(esc).join("، ")+'<br>إجمالي التحصيل: <b>'+money(total)+'</b><br>المديونية المتاحة: '+money(debt)+'</div><div class="notice">'+(payments.length?payments.map(x=>({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية"})[x.method]+": "+money(x.amount)+(x.wallet_name?" · "+esc(x.wallet_name):"")).join("<br>"):"لا يوجد تحصيل")+'</div><p class="muted">ملاحظات الزيارة: '+esc($("visitNotes").value.trim()||"لا توجد")+'</p>';
+ $("confirmInvoice").textContent="تأكيد الزيارة والتحصيل";
+ show("reviewPanel");step(3);say("راجع بيانات الزيارة والتحصيل، ولن يتم التسجيل قبل التأكيد.");
+}
+async function confirmNoSale(){
+ const sections=selectedSections();if(!sections.length)throw new Error("اختر قسمًا واحدًا على الأقل.");
+ const payments=readPayments("collectionPayments");
+ const total=payments.reduce((n,x)=>n+x.amount,0);
+ if(total>debt)throw new Error("مبلغ التحصيل أكبر من المديونية المتاحة للعميل.");
  if(!noSaleRequestKey)noSaleRequestKey=crypto.randomUUID();
  if(!visitId)visitId=await rpc("record_customer_visit",{p_customer_id:customer.id,p_latitude:null,p_longitude:null,p_sections:sections,p_visit_result:"no_purchase",p_collection_amount:0,p_collection_method:null,p_notes:$("visitNotes").value.trim()||null,p_request_key:noSaleRequestKey});
  if(payments.length){if(!noSaleCollectionKey)noSaleCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:payments,p_request_key:noSaleCollectionKey,p_max_amount:debt});}
- $("finalSummary").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>نتيجة الزيارة: عدم بيع<br>التحصيل: '+money(payments.reduce((n,x)=>n+x.amount,0))+'</div>';
+ $("finalSummary").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>نتيجة الزيارة: عدم بيع<br>التحصيل: '+money(total)+'</div>';
+ $("confirmInvoice").textContent="اعتماد الفاتورة وإنهاء البيع";
  show("finishPanel");step(4);say("تم تسجيل الزيارة والتحصيل إن وجد.");
 }
 function preview(){
+ reviewMode="sale";$("confirmInvoice").textContent="اعتماد الفاتورة وإنهاء البيع";
  if(!cart.length)throw new Error("أضف صنفًا واحدًا على الأقل.");
  const subtotal=cart.reduce((n,x)=>n+x.quantity*x.unit_price,0),discount=Number($("discount").value||0),net=subtotal-discount,payments=readPayments("invoicePayments"),paid=payments.reduce((n,x)=>n+x.amount,0);
  if(discount<0||discount>=subtotal)throw new Error("قيمة الخصم يجب أن تكون أقل من إجمالي الأصناف.");
@@ -174,7 +188,7 @@ async function confirmInvoice(){
   invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
   try{invoiceImageFile=await createInvoiceImage();}catch(imageError){invoiceImageFile=null;}
   $("finalSummary").innerHTML='<div class="notice">تم إصدار الفاتورة: <b>'+esc(invoiceNumber||invoiceId)+'</b><br>العميل: '+esc(customer.name)+'<br>صافي الفاتورة: <b>'+money(invoiceSnapshot.net)+'</b><br>مدفوع: '+money(invoiceSnapshot.payments.filter(x=>x.method!=="credit").reduce((n,x)=>n+x.amount,0))+'<br>آجل: '+money(invoiceSnapshot.payments.filter(x=>x.method==="credit").reduce((n,x)=>n+x.amount,0))+'</div>';
-  $("shareInvoice").classList.remove("hidden");$("openWhatsApp").classList.remove("hidden");$("oldDebtActions").classList.remove("hidden");$("oldDebtStatus").textContent="المديونية السابقة قبل الفاتورة: "+money(oldDebtBeforeInvoice)+". يمكنك تحصيلها الآن أو تخطي هذه الخطوة.";  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
+  $("shareInvoice").classList.remove("hidden");$("openWhatsApp").classList.remove("hidden");  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
  }catch(e){say(e.message||"تعذر اعتماد الفاتورة.","error");}
  finally{b.disabled=false;}
 }
@@ -211,17 +225,14 @@ $("noSale").onclick=()=>{if(!selectedSections().length)return say("اختر قس
 $("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();}catch(e){say(e.message,"error");}};
 $("addCollectionPayment").onclick=()=>{$("collectionPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("collectionPayments").querySelectorAll(".payrow").length));};
 $("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("beforeend",paymentRow("invoice",$("invoicePayments").querySelectorAll(".payrow").length));};
-$("addOldDebtPayment").onclick=()=>{$("oldDebtPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("oldDebtPayments").querySelectorAll(".payrow").length));};
-$("confirmOldDebt").onclick=async()=>{try{const p=readPayments("oldDebtPayments");if(!p.length)throw new Error("أدخل مبلغ التحصيل أولًا.");const total=p.reduce((n,x)=>n+x.amount,0);if(total>oldDebtBeforeInvoice)throw new Error("مبلغ التحصيل أكبر من المديونية السابقة.");if(!oldDebtCollectionKey)oldDebtCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:p,p_request_key:oldDebtCollectionKey,p_max_amount:oldDebtBeforeInvoice});$("oldDebtActions").classList.add("hidden");say("تم تسجيل تحصيل المديونية السابقة.");}catch(e){say(e.message,"error");}};
-$("skipOldDebt").onclick=()=>{$("oldDebtActions").classList.add("hidden");say("تم تخطي تحصيل المديونية السابقة.");};
-$("finishNoSale").onclick=async()=>{const b=$("finishNoSale");b.disabled=true;try{await finishNoSale();}catch(e){say(e.message||"تعذر تسجيل الزيارة.","error");}finally{b.disabled=false;}};
+$("finishNoSale").onclick=()=>{try{finishNoSale();}catch(e){say(e.message||"تعذر تجهيز مراجعة الزيارة.","error");}};
 $("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
 $("scanBarcode").onclick=()=>scanBarcode().catch(e=>say(e.message,"error"));
 $("vehiclePicker").onchange=()=>{vehicleId=$("vehiclePicker").value;stock=[];cart=[];renderCart();loadStock().catch(e=>say(e.message,"error"));};
 $("discount").oninput=updateInvoiceTotals;
 $("previewInvoice").onclick=()=>{try{preview();}catch(e){say(e.message,"error");}};
-$("backEdit").onclick=()=>{show("salePanel");step(2);};
-$("confirmInvoice").onclick=confirmInvoice;
+$("backEdit").onclick=()=>{if(reviewMode==="no_sale"){show("collectionPanel");step(2);}else{show("salePanel");step(2);}};
+$("confirmInvoice").onclick=()=>{if(reviewMode==="no_sale"){const b=$("confirmInvoice");b.disabled=true;confirmNoSale().catch(e=>say(e.message||"تعذر تسجيل الزيارة.","error")).finally(()=>b.disabled=false);}else confirmInvoice();};
 $("shareInvoice").onclick=()=>shareInvoice().catch(e=>say(e.message||"تعذرت المشاركة.","error"));
 $("openWhatsApp").onclick=()=>{try{let digits=String(customerPhone||"").replace(/\D/g,"");if(digits.startsWith("00"))digits=digits.slice(2);if(digits.startsWith("0"))digits="20"+digits.slice(1);else if(!digits.startsWith("20"))digits="20"+digits;if(digits.length<11)throw new Error("رقم واتساب العميل غير مسجل أو غير صالح.");const textMessage="فاتورة DEVANTO رقم "+(invoiceNumber||"")+" بقيمة "+money(invoiceSnapshot?.net||0)+". برجاء مراجعة الصورة المرفقة.";window.open("https://wa.me/"+digits+"?text="+encodeURIComponent(textMessage),"_blank","noopener");say("تم فتح محادثة واتساب للرقم المسجل. أرفق صورة الفاتورة وأرسلها يدويًا.","warn");}catch(e){say(e.message,"error");}};
 $("finishVisit").onclick=()=>{say("تم إنهاء دورة الزيارة. يمكنك بدء زيارة جديدة بتحديث الصفحة.");$("finishVisit").disabled=true;};
