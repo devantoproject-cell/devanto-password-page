@@ -43,6 +43,7 @@ const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co"
 const $=id=>document.getElementById(id);let currentUser=null,customers=[],gps=null,visitOffset=0,visitTotal=0,visitPageSize=200,historyLoading=false;
 const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";
+async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return rows;}
 function msg(t,kind="ok"){$("message").textContent=t;$("message").className="notice"+(kind==="error"?" error":kind==="warn"?" warn":"");}
 function updateCustomerMap(){const c=customers.find(x=>x.id===$("customer").value);$("customerMap").innerHTML=c&&c.latitude!=null&&c.longitude!=null?'<a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(c.latitude+","+c.longitude)+'">عرض موقع العميل على الخريطة</a>':"";}
 function updateCustomerHint(){
@@ -71,9 +72,8 @@ async function loadHistory(reset=true){
    if(from)cq=cq.gte("created_at",from+"T00:00:00");
    if(to)cq=cq.lt("created_at",new Date(new Date(to+"T00:00:00").getTime()+86400000).toISOString());
    if(cid)cq=cq.eq("customer_id",cid);
-   const {data:collectionRows,error:ce}=await cq.limit(5000);
-   if(ce)throw ce;
-   $("periodCollections").textContent=money((collectionRows||[]).reduce((sum,row)=>sum+Number(row.amount||0),0));
+   const collectionRows=await fetchAllRows(cq);
+   $("periodCollections").textContent=money(collectionRows.reduce((sum,row)=>sum+Number(row.amount||0),0));
    $("periodVisits").textContent=visitTotal.toLocaleString("ar-EG");
   }
   if(!visits?.length){
@@ -109,8 +109,7 @@ async function load(){
   const {data:role,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
   if(re||!role||role.role!=="admin"||role.is_active!==true||role.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
   currentUser=user;$("identity").textContent="مسؤول النظام · "+(user.email||"");
-  const {data,error}=await db.from("customers").select("id,name,customer_code,phone,latitude,longitude,status").eq("status","active").order("name",{ascending:true}).limit(1000);
-  if(error)throw error;customers=data||[];
+  customers=await fetchAllRows(db.from("customers").select("id,name,customer_code,phone,latitude,longitude,status").eq("status","active").order("name",{ascending:true}));
   $("filterCustomer").innerHTML='<option value="">كل العملاء</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
   $("customer").innerHTML='<option value="">اختر العميل</option>'+customers.map(c=>'<option value="'+esc(c.id)+'" '+((c.latitude==null||c.longitude==null)?'disabled':'')+'>'+esc(c.name)+' · '+esc(c.customer_code||c.phone||"بدون كود")+(c.latitude==null||c.longitude==null?" — الموقع غير مسجل":"")+'</option>').join("");
   const missing=customers.filter(c=>c.latitude==null||c.longitude==null).length;
