@@ -20,7 +20,7 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();const btn=$("sa
  const variants=[];for(const color of uniqueColors)for(const size of selectedSizes)variants.push({model_id:model.id,color,size});
  const {error:ve}=await db.from("product_variants").insert(variants);if(ve)throw new Error("تم إنشاء الموديل لكن تعذرت إضافة التنويعات: "+ve.message);
  const {error:pe}=await db.rpc("admin_update_product_model_prices",{p_model_id:model.id,p_cash_price:cash,p_credit_price:credit,p_reason:$("reason").value.trim()});if(pe)throw new Error("تم حفظ الموديل والتنويعات لكن تعذر حفظ السعر: "+pe.message);
- savedModelId=model.id;for(const side of ["front","back","detail"])$("[data-upload='"+side+"']").disabled=false;$("save").disabled=true;$("finish").hidden=false;say("تم حفظ بيانات الموديل والألوان والمقاسات والأسعار. ارفع الصور من أزرار الرفع أسفل كل صورة، ثم اضغط إنهاء.");
+ savedModelId=model.id;for(const side of ["front","back","detail"])document.querySelector("[data-upload='"+side+"']").disabled=false;$("save").disabled=true;$("finish").hidden=false;say("تم حفظ بيانات الموديل والألوان والمقاسات والأسعار. ارفع الصور من أزرار الرفع أسفل كل صورة، ثم اضغط إنهاء.");
  }catch(err){say(err.message||"تعذر حفظ الموديل.",true);}finally{btn.disabled=false;}
 });
 (async()=>{if(await guard())say("تم التحقق من حساب مسؤول النظام.");})();</script></body></html>
