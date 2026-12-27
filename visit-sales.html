@@ -188,7 +188,12 @@ async function loadStock(){
  if(!vehicleId)throw new Error("اختر السيارة أولًا.");
  const {data,error}=await db.from("vehicle_stock").select("variant_id,quantity,product_variants!inner(id,barcode,color,size,model_id,product_models!inner(model_name,model_code,section,is_active))").eq("vehicle_id",vehicleId).gt("quantity",0);
  if(error)throw error;
- stock=(data||[]).filter(x=>x.product_variants?.product_models?.is_active).map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:x.product_variants,model:x.product_variants.product_models}));
+ const rows=(data||[]).filter(x=>x.product_variants?.product_models?.is_active);
+ const modelIds=[...new Set(rows.map(x=>x.product_variants.model_id).filter(Boolean))];
+ let prices=[];
+ if(modelIds.length){const result=await db.from("product_model_prices").select("model_id,cash_price,credit_price,is_active").in("model_id",modelIds).eq("is_active",true);if(result.error)throw result.error;prices=result.data||[];}
+ const priceMap=new Map(prices.map(p=>[p.model_id,{cash_price:Number(p.cash_price),credit_price:Number(p.credit_price)}]));
+ stock=rows.map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:x.product_variants,model:x.product_variants.product_models,basePrice:priceMap.get(x.product_variants.model_id)||null}));
 }
 function resetVisitForNext(){
  stopBarcode();
@@ -215,26 +220,12 @@ async function searchProducts(){
  const q=$("productSearch").value.trim().toLowerCase();if(!q){$("productResults").innerHTML="";return;}
  if(!stock.length)await loadStock();
  const chosen=selectedSections();const found=stock.filter(x=>(!chosen.length||chosen.includes(x.model.section))&&[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
- $("productResults").innerHTML=found.map(x=>'<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'</div></div><div class="row"><button class="btn blue" data-add="'+esc(x.variant_id)+'">إضافة</button>'+(role==="admin"?'<button class="btn orange" data-price-manage="'+esc(x.variant_id)+'">تعديل السعر الأساسي</button>':"")+'</div></div>').join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
-}
-async function manageBasePrice(id){
- if(role!=="admin")throw new Error("تعديل السعر الأساسي متاح للأدمن فقط.");
- const s=stock.find(x=>x.variant_id===id);if(!s)throw new Error("الصنف غير موجود في مخزون السيارة.");
- const {data,error}=await db.from("customer_model_prices").select("cash_price,credit_price").eq("customer_id",customer.id).eq("model_id",s.model.id).maybeSingle();
- if(error)throw error;
- const cash=prompt("السعر الأساسي النقدي بالجنيه:",data?.cash_price??"");if(cash===null)return;
- const credit=prompt("السعر الأساسي الآجل بالجنيه:",data?.credit_price??"");if(credit===null)return;
- const reason=prompt("سبب تعديل السعر الأساسي:");if(reason===null)return;
- if(!Number.isFinite(Number(cash))||Number(cash)<=0||!Number.isFinite(Number(credit))||Number(credit)<=0)throw new Error("أدخل سعرين صحيحين أكبر من صفر.");
- await rpc("admin_update_customer_model_prices",{p_customer_id:customer.id,p_model_id:s.model.id,p_cash_price:Number(cash),p_credit_price:Number(credit),p_reason:reason.trim()});
- for(const item of cart.filter(x=>x.model_id===s.model.id)){item.cash_price=Number(cash);item.credit_price=Number(credit);if(!item.adminPriceEdited)item.unit_price=readPayments("invoicePayments").some(p=>p.method==="credit")?Number(credit):Number(cash);}
- renderCart();say("تم تحديث السعر الأساسي للعميل والصنف وتسجيل سبب التعديل.");
+ $("productResults").innerHTML=found.map(x=>{const p=x.basePrice;const priceText=p?"نقدي: "+money(p.cash_price)+" · آجل: "+money(p.credit_price):"السعر الأساسي غير محدد — لا يمكن تحميل/بيع الصنف";return '<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'<br>'+esc(priceText)+'</div></div><div class="row"><button class="btn blue" data-add="'+esc(x.variant_id)+'" '+(!p?"disabled":"")+'>إضافة</button></div></div>';}).join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
 }
 async function refreshCartPrices(){const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");for(const x of cart){x.unit_price=role==="admin"&&x.adminPriceEdited?x.unit_price:Number(creditMode?x.credit_price:x.cash_price);}renderCart();}
 async function addProduct(id){
  const s=stock.find(x=>x.variant_id===id);if(!s)return;
- const {data,error}=await db.from("customer_model_prices").select("cash_price,credit_price").eq("customer_id",customer.id).eq("model_id",s.model.id).eq("is_active",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
- if(error)throw error;if(!data)throw new Error(role==="admin"?"لا يوجد سعر أساسي لهذا الصنف عند العميل. استخدم زر تعديل السعر الأساسي أولًا.":"لا يوجد سعر معتمد لهذا الصنف عند العميل؛ اطلب من الأدمن تسجيل السعر الأساسي.");
+ const data=s.basePrice;if(!data)throw new Error("لا يوجد سعر أساسي موحد لهذا الصنف. يجب على الأدمن تسعيره قبل تحميله أو بيعه.");
  const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");
  const price=Number(creditMode?data.credit_price:data.cash_price);
  if(price<=0)throw new Error("سعر الصنف غير صالح.");
@@ -313,7 +304,6 @@ document.addEventListener("click",async e=>{
  const vd=e.target.closest("[data-visit-detail]");if(vd){try{await openVisitDetails(vd.dataset.visitDetail);}catch(err){say(err.message||"تعذر تحميل تفاصيل الزيارة.","error");}}
  const c=e.target.closest("[data-customer]");if(c){try{await chooseCustomer(c.dataset.customer);}catch(err){say(err.message,"error");}}
  const a=e.target.closest("[data-add]");if(a){try{await addProduct(a.dataset.add);}catch(err){say(err.message,"error");}}
- const pm=e.target.closest("[data-price-manage]");if(pm){try{await manageBasePrice(pm.dataset.priceManage);}catch(err){say(err.message,"error");}}
  const r=e.target.closest("[data-remove]");if(r){cart.splice(Number(r.dataset.remove),1);renderCart();}
  const rem=e.target.closest(".remove-pay");if(rem){rem.closest(".payrow").remove();updateCollectionSum();updateInvoiceTotals();}
 });
