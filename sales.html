@@ -33,6 +33,7 @@ const date=s=>s?new Date(s).toLocaleString("ar-EG"):"—";
 const statusName=s=>({issued:"صادرة",cancelled:"ملغاة",confirmed:"مؤكد",pending:"معلق",rejected:"مرفوض",approved:"مقبول",open:"مفتوح",kept:"تم الوفاء",broken:"مخالف",cancelled_promise:"ملغي"}[s]||s||"—");
 function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+headers.length+'">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return {data:rows,error:null};}
 async function load(){
  $("refresh").disabled=true;
  try{
@@ -42,13 +43,13 @@ async function load(){
   currentUser=user;$("identity").textContent="مسؤول النظام · "+(user.email||"");
   const names=["customers","product_variants","invoices","collections","sales_discount_requests","customer_debt_deferral_requests","customer_payment_promises"];
   const [customers,variants,invoices,collections,discounts,deferrals,promises]=await Promise.all([
-   db.from("customers").select("id,name,customer_code").limit(1000),
-   db.from("product_variants").select("id,color,size,product_models(model_name,model_code)").limit(1000),
-   db.from("invoices").select("id,invoice_number,customer_id,total,payment_method,status,created_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false}).limit(100),
-   db.from("collections").select("id,customer_id,invoice_id,amount,method,status,created_at,confirmed_at,review_reason").order("created_at",{ascending:false}).limit(100),
-   db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_by,requested_at,status,decision_reason").order("requested_at",{ascending:false}).limit(100),
-   db.from("customer_debt_deferral_requests").select("id,customer_id,amount,new_due_date,reason,status,requested_at,decision_reason").order("requested_at",{ascending:false}).limit(100),
-   db.from("customer_payment_promises").select("id,customer_id,amount,promised_date,status,notes,created_at,status_reason").order("created_at",{ascending:false}).limit(100)
+   fetchAllRows(db.from("customers").select("id,name,customer_code")),
+   fetchAllRows(db.from("product_variants").select("id,color,size,product_models(model_name,model_code)")),
+   fetchAllRows(db.from("invoices").select("id,invoice_number,customer_id,total,payment_method,status,created_at,cancelled_at,cancellation_reason").order("created_at",{ascending:false})),
+   fetchAllRows(db.from("collections").select("id,customer_id,invoice_id,amount,method,status,created_at,confirmed_at,review_reason").order("created_at",{ascending:false})),
+   fetchAllRows(db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_by,requested_at,status,decision_reason").order("requested_at",{ascending:false})),
+   fetchAllRows(db.from("customer_debt_deferral_requests").select("id,customer_id,amount,new_due_date,reason,status,requested_at,decision_reason").order("requested_at",{ascending:false})),
+   fetchAllRows(db.from("customer_payment_promises").select("id,customer_id,amount,promised_date,status,notes,created_at,status_reason").order("created_at",{ascending:false}))
   ]);
   for(const [label,result] of [["العملاء",customers],["الأصناف",variants],["الفواتير",invoices],["التحصيلات",collections],["الخصومات",discounts],["تأجيل الديون",deferrals],["الوعود",promises]])if(result.error)throw new Error("تعذر تحميل "+label+": "+result.error.message);
   cache={customers:customers.data||[],variants:variants.data||[],invoices:invoices.data||[],collections:collections.data||[],discounts:discounts.data||[],deferrals:deferrals.data||[],promises:promises.data||[]};
