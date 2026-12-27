@@ -32,7 +32,7 @@ async function load(){
 }
 async function renderReturns(){
  const host=$("returns");host.innerHTML='<div class="notice">جارٍ تحميل المرتجعات المعلقة...</div>';
- const data=await fetchAllRows(client.from("returns").select("id,customer_id,amount,reason,status,created_at,return_items(id,variant_id,quantity,unit_price,sellable_quantity,repair_quantity,damaged_quantity,rejected_quantity,inspected_at,product_variants(color,size,barcode,product_models(model_name,model_code)))").eq("status","pending").order("created_at",{ascending:false}));
+ const data=await fetchAllRows(client.from("returns").select("id,customer_id,amount,reason,status,created_at,return_items(id,variant_id,quantity,unit_price,sellable_quantity,repair_quantity,damaged_quantity,rejected_quantity,inspected_at,product_variants(color,size,barcode,product_models(model_name,model_code)))").eq("status","pending").order("created_at",{ascending:false}).order("id",{ascending:false}));
  if(!data.length){host.innerHTML='<div class="notice">لا توجد مرتجعات معلقة حاليًا.</div>';return;}
  const customerIds=[...new Set(data.map(r=>r.customer_id))];
  const {data:customers,error:customerError}=await client.from("customers").select("id,name").in("id",customerIds);
