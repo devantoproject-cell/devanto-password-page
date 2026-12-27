@@ -31,7 +31,7 @@
 </section>
 <section class="panel hidden" id="salePanel">
 <h2>4 — أمر البيع</h2><div class="grid" id="vehiclePickerWrap"><div class="field"><label>سيارة المندوب</label><select id="vehiclePicker"></select></div></div>
-<div class="field"><label>بحث بالاسم أو الكود أو الباركود</label><input id="productSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"></div>
+<div class="field"><label>بحث بالاسم أو الكود أو الباركود</label><div class="row"><input id="productSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"><button class="btn blue" id="scanBarcode" type="button">مسح بالكاميرا</button></div><video id="barcodeVideo" class="hidden" playsinline style="width:100%;max-height:260px;border-radius:12px;background:#111"></video><div class="muted">يمكن استخدام كاميرا الهاتف أو قارئ باركود متصل يكتب الكود في خانة البحث.</div></div>
 <div id="productResults"></div><h3 style="font-size:15px">أصناف الفاتورة</h3><div class="tablewrap" id="cart"></div>
 <div class="grid" style="margin-top:12px"><div class="field"><label>خصم إجمالي الفاتورة (جنيه) — للأدمن فقط</label><input id="discount" type="number" min="0" step="0.01" value="0"></div></div>
 <div id="totals"></div>
@@ -52,7 +52,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
-let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtCollectionKey=null,oldDebtBeforeInvoice=0;
+let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtCollectionKey=null,oldDebtBeforeInvoice=0,barcodeStream=null,barcodeFrame=0;
 const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
 function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
 function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
@@ -109,7 +109,7 @@ async function loadStock(){
  if(error)throw error;
  stock=(data||[]).filter(x=>x.product_variants?.product_models?.is_active).map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:x.product_variants,model:x.product_variants.product_models}));
 }
-async function searchProducts(){
+function stopBarcode(){if(barcodeFrame)cancelAnimationFrame(barcodeFrame);barcodeFrame=0;if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null;}$("barcodeVideo").pause();$("barcodeVideo").srcObject=null;$("barcodeVideo").classList.add("hidden");$("scanBarcode").textContent="مسح بالكاميرا";}\nasync function scanBarcode(){if(barcodeStream){stopBarcode();return;}if(!("BarcodeDetector" in window))throw new Error("المتصفح لا يدعم مسح الباركود بالكاميرا؛ استخدم قارئ باركود أو اكتب الكود.");if(!navigator.mediaDevices?.getUserMedia)throw new Error("الكاميرا غير متاحة في هذا المتصفح.");const detector=new BarcodeDetector({formats:["ean_13","ean_8","code_128","upc_a","upc_e","qr_code"]});barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});$("barcodeVideo").srcObject=barcodeStream;$("barcodeVideo").classList.remove("hidden");$("scanBarcode").textContent="إيقاف الكاميرا";await $("barcodeVideo").play();const detect=async()=>{if(!barcodeStream)return;try{const codes=await detector.detect($("barcodeVideo"));if(codes.length){$("productSearch").value=codes[0].rawValue;stopBarcode();await searchProducts();return;}}catch{}barcodeFrame=requestAnimationFrame(detect);};detect();}\nasync function searchProducts(){
  const q=$("productSearch").value.trim().toLowerCase();if(!q){$("productResults").innerHTML="";return;}
  if(!stock.length)await loadStock();
  const chosen=selectedSections();const found=stock.filter(x=>(!chosen.length||chosen.includes(x.model.section))&&[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
@@ -192,7 +192,7 @@ $("addOldDebtPayment").onclick=()=>{$("oldDebtPayments").insertAdjacentHTML("bef
 $("confirmOldDebt").onclick=async()=>{try{const p=readPayments("oldDebtPayments");if(!p.length)throw new Error("أدخل مبلغ التحصيل أولًا.");const total=p.reduce((n,x)=>n+x.amount,0);if(total>oldDebtBeforeInvoice)throw new Error("مبلغ التحصيل أكبر من المديونية السابقة.");if(!oldDebtCollectionKey)oldDebtCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:p,p_request_key:oldDebtCollectionKey,p_max_amount:oldDebtBeforeInvoice});$("oldDebtActions").classList.add("hidden");say("تم تسجيل تحصيل المديونية السابقة.");}catch(e){say(e.message,"error");}};
 $("skipOldDebt").onclick=()=>{$("oldDebtActions").classList.add("hidden");say("تم تخطي تحصيل المديونية السابقة.");};
 $("finishNoSale").onclick=async()=>{const b=$("finishNoSale");b.disabled=true;try{await finishNoSale();}catch(e){say(e.message||"تعذر تسجيل الزيارة.","error");}finally{b.disabled=false;}};
-$("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
+$("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));\n$("scanBarcode").onclick=()=>scanBarcode().catch(e=>say(e.message,"error"));
 $("vehiclePicker").onchange=()=>{vehicleId=$("vehiclePicker").value;stock=[];cart=[];renderCart();loadStock().catch(e=>say(e.message,"error"));};
 $("discount").oninput=updateInvoiceTotals;
 $("previewInvoice").onclick=()=>{try{preview();}catch(e){say(e.message,"error");}};
