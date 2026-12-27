@@ -22,6 +22,7 @@ let user=null,vehicles=[],variants=[],loadItems=[],returnItems=[],cache={};
 const variantName=id=>{const v=variants.find(x=>x.id===id)||{},m=v.product_models||{};return [m.model_name||m.model_code,v.color,v.size].filter(Boolean).join(" · ")||"صنف";};
 const itemName=item=>{const v=item.product_variants||variants.find(x=>x.id===item.variant_id)||{},m=v.product_models||{};return [m.model_name||m.model_code,v.color,v.size].filter(Boolean).join(" · ")||variantName(item.variant_id);};
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return {data:rows,error:null};}
 function table(head,rows){return '<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+head.length+'">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
 async function load(){
  $("message").textContent="جارٍ تحميل البيانات...";
@@ -31,13 +32,13 @@ async function load(){
   if(re||!r||r.role!=="admin"||r.is_active!==true||r.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
   user=u;$("identity").textContent="مسؤول النظام · "+(u.email||"");
   const results=await Promise.all([
-   db.from("sales_vehicles").select("id,vehicle_code,display_name,is_active,assigned_rep_user_id").order("vehicle_code"),
-   db.from("product_variants").select("id,color,size,product_models(model_name,model_code)").eq("is_active",true).limit(1000),
-   db.from("factory_stock").select("variant_id,quantity,reserved_quantity,product_variants(color,size,product_models(model_name,model_code))").limit(1000),
-   db.from("vehicle_stock").select("vehicle_id,variant_id,quantity,reserved_return_quantity,product_variants(color,size,product_models(model_name,model_code))").limit(2000),
-   db.from("loading_requests").select("id,request_number,status,created_at,vehicle_id,notes,rejection_reason,cancellation_reason").order("created_at",{ascending:false}).limit(100),
-   db.from("inventory_counts").select("id,warehouse_type,vehicle_id,status,created_at,submitted_at,review_reason").order("created_at",{ascending:false}).limit(100),
-   db.from("factory_return_requests").select("id,request_number,status,reason,rejection_reason,created_at,vehicle_id,factory_return_request_items(id,variant_id,quantity)").order("created_at",{ascending:false}).limit(100)
+   fetchAllRows(db.from("sales_vehicles").select("id,vehicle_code,display_name,is_active,assigned_rep_user_id").order("vehicle_code")),
+   fetchAllRows(db.from("product_variants").select("id,color,size,product_models(model_name,model_code)").eq("is_active",true)),
+   fetchAllRows(db.from("factory_stock").select("variant_id,quantity,reserved_quantity,product_variants(color,size,product_models(model_name,model_code))")),
+   fetchAllRows(db.from("vehicle_stock").select("vehicle_id,variant_id,quantity,reserved_return_quantity,product_variants(color,size,product_models(model_name,model_code))")),
+   fetchAllRows(db.from("loading_requests").select("id,request_number,status,created_at,vehicle_id,notes,rejection_reason,cancellation_reason").order("created_at",{ascending:false})),
+   fetchAllRows(db.from("inventory_counts").select("id,warehouse_type,vehicle_id,status,created_at,submitted_at,review_reason").order("created_at",{ascending:false})),
+   fetchAllRows(db.from("factory_return_requests").select("id,request_number,status,reason,rejection_reason,created_at,vehicle_id,factory_return_request_items(id,variant_id,quantity)").order("created_at",{ascending:false}))
   ]);
   const labels=["السيارات","الأصناف","مخزون المصنع","مخزون السيارات","طلبات التحميل","الجرد","مرتجعات المصنع"];
   results.forEach((x,i)=>{if(x.error)throw new Error("تعذر تحميل "+labels[i]+": "+x.error.message);});
@@ -45,8 +46,8 @@ async function load(){
   cache={factory:results[2].data||[],vehicleStock:results[3].data||[],loading:results[4].data||[],counts:results[5].data||[],factoryReturns:results[6].data||[]};
   const countIds=cache.counts.map(x=>x.id),loadingIds=cache.loading.map(x=>x.id);
   const [countItemsResult,loadingItemsResult]=await Promise.all([
-   countIds.length?db.from("inventory_count_items").select("count_id,variant_id,system_quantity,counted_quantity,notes,product_variants(color,size,product_models(model_name,model_code))").in("count_id",countIds):Promise.resolve({data:[],error:null}),
-   loadingIds.length?db.from("loading_request_items").select("id,request_id,variant_id,requested_quantity,prepared_quantity,received_quantity,product_variants(color,size,product_models(model_name,model_code))").in("request_id",loadingIds):Promise.resolve({data:[],error:null})
+   countIds.length?fetchAllRows(db.from("inventory_count_items").select("count_id,variant_id,system_quantity,counted_quantity,notes,product_variants(color,size,product_models(model_name,model_code))").in("count_id",countIds)):Promise.resolve({data:[],error:null}),
+   loadingIds.length?fetchAllRows(db.from("loading_request_items").select("id,request_id,variant_id,requested_quantity,prepared_quantity,received_quantity,product_variants(color,size,product_models(model_name,model_code))").in("request_id",loadingIds)):Promise.resolve({data:[],error:null})
   ]);
   if(countItemsResult.error)throw countItemsResult.error;
   if(loadingItemsResult.error)throw loadingItemsResult.error;
