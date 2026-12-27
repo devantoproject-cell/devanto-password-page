@@ -133,7 +133,7 @@ async function finishNoSale(){
  if([...$("collectionPayments").querySelectorAll(".payrow")].some(r=>Number(r.querySelector(".pay-amount").value||0)<0))throw new Error("قيمة التحصيل غير صحيحة.");
  if(!noSaleRequestKey)noSaleRequestKey=crypto.randomUUID();
  if(!visitId)visitId=await rpc("record_customer_visit",{p_customer_id:customer.id,p_latitude:null,p_longitude:null,p_sections:sections,p_visit_result:"no_purchase",p_collection_amount:0,p_collection_method:null,p_notes:$("visitNotes").value.trim()||null,p_request_key:noSaleRequestKey});
- if(payments.length){if(!noSaleCollectionKey)noSaleCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:payments,p_request_key:noSaleCollectionKey});}
+ if(payments.length){if(!noSaleCollectionKey)noSaleCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:payments,p_request_key:noSaleCollectionKey,p_max_amount:debt});}
  $("finalSummary").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>نتيجة الزيارة: عدم بيع<br>التحصيل: '+money(payments.reduce((n,x)=>n+x.amount,0))+'</div>';
  show("finishPanel");step(4);say("تم تسجيل الزيارة والتحصيل إن وجد.");
 }
@@ -189,7 +189,7 @@ $("startSale").onclick=async()=>{if(!selectedSections().length)return say("اخ�
 $("addCollectionPayment").onclick=()=>{$("collectionPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("collectionPayments").querySelectorAll(".payrow").length));};
 $("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("beforeend",paymentRow("invoice",$("invoicePayments").querySelectorAll(".payrow").length));};
 $("addOldDebtPayment").onclick=()=>{$("oldDebtPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("oldDebtPayments").querySelectorAll(".payrow").length));};
-$("confirmOldDebt").onclick=async()=>{try{const p=readPayments("oldDebtPayments");if(!p.length)throw new Error("أدخل مبلغ التحصيل أولًا.");const total=p.reduce((n,x)=>n+x.amount,0);if(total>oldDebtBeforeInvoice)throw new Error("مبلغ التحصيل أكبر من المديونية السابقة.");if(!oldDebtCollectionKey)oldDebtCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:p,p_request_key:oldDebtCollectionKey});$("oldDebtActions").classList.add("hidden");say("تم تسجيل تحصيل المديونية السابقة.");}catch(e){say(e.message,"error");}};
+$("confirmOldDebt").onclick=async()=>{try{const p=readPayments("oldDebtPayments");if(!p.length)throw new Error("أدخل مبلغ التحصيل أولًا.");const total=p.reduce((n,x)=>n+x.amount,0);if(total>oldDebtBeforeInvoice)throw new Error("مبلغ التحصيل أكبر من المديونية السابقة.");if(!oldDebtCollectionKey)oldDebtCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:p,p_request_key:oldDebtCollectionKey,p_max_amount:oldDebtBeforeInvoice});$("oldDebtActions").classList.add("hidden");say("تم تسجيل تحصيل المديونية السابقة.");}catch(e){say(e.message,"error");}};
 $("skipOldDebt").onclick=()=>{$("oldDebtActions").classList.add("hidden");say("تم تخطي تحصيل المديونية السابقة.");};
 $("finishNoSale").onclick=async()=>{const b=$("finishNoSale");b.disabled=true;try{await finishNoSale();}catch(e){say(e.message||"تعذر تسجيل الزيارة.","error");}finally{b.disabled=false;}};
 $("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
