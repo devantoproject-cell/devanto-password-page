@@ -65,7 +65,7 @@ async function loadIdentity(){
  user=u;$("identity").textContent=(role==="admin"?"مسؤول النظام":"مندوب المبيعات")+" · "+(u.email||"");
  if(role==="rep"){vehicleId=await rpc("current_user_vehicle_id",{});if(!vehicleId)throw new Error("لا توجد سيارة نشطة مسندة إلى هذا المندوب.");}
  else{const {data,error:e}=await db.from("sales_vehicles").select("id,vehicle_code,display_name").eq("is_active",true).order("display_name");if(e)throw e;vehicles=data||[];$("vehiclePicker").innerHTML=vehicles.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.display_name||v.vehicle_code)+'</option>').join("");vehicleId=vehicles.length===1?vehicles[0].id:null;}
- if(role!=="admin")$("vehiclePickerWrap").classList.add("hidden");
+ if(role!=="admin"){$("vehiclePickerWrap").classList.add("hidden");$("discount").disabled=true;}
 }
 async function locate(){
  $("locate").disabled=true;$("gpsStatus").textContent="جارٍ تحديد الموقع...";
@@ -74,7 +74,7 @@ async function locate(){
   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
   const {data,error}=await db.rpc("get_nearby_customers",{p_latitude:pos.coords.latitude,p_longitude:pos.coords.longitude});if(error)throw error;
   nearby=data||[];$("gpsStatus").textContent="تم العثور على "+nearby.length+" عميل داخل نطاق 2 كم.";
-  $("nearbyList").innerHTML=nearby.length?nearby.map(c=>'<div class="customer"><div><b>'+esc(c.name)+'</b><small>'+Math.round(Number(c.distance_meters||0))+' متر</small></div><button class="btn blue" data-customer="'+esc(c.id)+'">اختيار</button></div>').join(""):'<div class="notice warn">لا يوجد عملاء قريبون مسجلون بإحداثيات ضمن النطاق.</div>';
+  $("nearbyList").innerHTML=nearby.length?nearby.map(c=>'<div class="customer"><div><b>'+esc(c.name)+'</b><small></small></div><button class="btn blue" data-customer="'+esc(c.id)+'">اختيار</button></div>').join(""):'<div class="notice warn">لا يوجد عملاء قريبون مسجلون بإحداثيات ضمن النطاق.</div>';
  }catch(e){say(e.message||"تعذر تحديد الموقع أو تحميل العملاء.","error");$("gpsStatus").textContent="تعذر تحديد الموقع.";}
  finally{$("locate").disabled=false;}
 }
@@ -89,7 +89,7 @@ function selectedSections(){return [...document.querySelectorAll('#sections inpu
 function paymentRow(kind,index){
  const methods=kind==="invoice"?["cash","instapay","mobile_wallet","bank_transfer","credit"]:["cash","instapay","mobile_wallet"];
  const labels={cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي",credit:"آجل"};
- return '<div class="payrow" data-kind="'+kind+'" data-index="'+index+'"><select class="pay-method">'+methods.map(m=>'<option value="'+m+'">'+labels[m]+'</option>').join("")+'</select><input class="pay-amount" type="number" min="0" step="0.01" placeholder="المبلغ"><input class="wallet" placeholder="اسم المحفظة (اختياري)"><button class="btn red remove-pay" type="button">×</button></div>';
+ return '<div class="payrow" data-kind="'+kind+'" data-index="'+index+'"><select class="pay-method">'+methods.map(m=>'<option value="'+m+'">'+labels[m]+'</option>').join("")+'</select><input class="pay-amount" type="number" min="0" step="0.01" placeholder="المبلغ"><input class="wallet" placeholder="اسم المحفظة (اختياري)" disabled><button class="btn red remove-pay" type="button">×</button></div>';
 }
 function readPayments(container){return [...$(container).querySelectorAll(".payrow")].map(r=>({method:r.querySelector(".pay-method").value,amount:Number(r.querySelector(".pay-amount").value||0),wallet_name:r.querySelector(".wallet").value.trim()||null})).filter(x=>x.amount>0);}
 function updateCollectionSum(){const p=readPayments("collectionPayments");$("collectionSum").textContent=money(p.reduce((n,x)=>n+x.amount,0));}
@@ -112,10 +112,10 @@ async function loadStock(){
 async function searchProducts(){
  const q=$("productSearch").value.trim().toLowerCase();if(!q){$("productResults").innerHTML="";return;}
  if(!stock.length)await loadStock();
- const found=stock.filter(x=>[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
+ const chosen=selectedSections();const found=stock.filter(x=>(!chosen.length||chosen.includes(x.model.section))&&[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
  $("productResults").innerHTML=found.map(x=>'<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'</div></div><button class="btn blue" data-add="'+esc(x.variant_id)+'">إضافة</button></div>').join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
 }
-async function refreshCartPrices(){const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");for(const x of cart){x.unit_price=role==="admin"&&x.adminPriceEdited?x.unit_price:Number(creditMode?x.credit_price:x.cash_price);}renderCart();}\nasync function addProduct(id){
+async function refreshCartPrices(){const creditMode=[...document.querySelectorAll("#invoicePayments .pay-method")].some(x=>x.value==="credit");for(const x of cart){x.unit_price=role==="admin"&&x.adminPriceEdited?x.unit_price:Number(creditMode?x.credit_price:x.cash_price);}renderCart();}\nasync function addProduct(id){
  const s=stock.find(x=>x.variant_id===id);if(!s)return;
  const {data,error}=await db.from("customer_model_prices").select("cash_price,credit_price").eq("customer_id",customer.id).eq("model_id",s.model.id).eq("is_active",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(error)throw error;if(!data)throw new Error("لا يوجد سعر نشط لهذا الصنف لدى العميل.");
@@ -178,7 +178,7 @@ document.addEventListener("click",async e=>{
  const rem=e.target.closest(".remove-pay");if(rem){rem.closest(".payrow").remove();updateCollectionSum();updateInvoiceTotals();}
 });
 document.addEventListener("input",e=>{
- if(e.target.matches(".pay-amount,.pay-method,.wallet")){updateCollectionSum();updateInvoiceTotals();}
+ if(e.target.matches(".pay-amount,.pay-method,.wallet")){updateCollectionSum();updateInvoiceTotals();if(e.target.matches(".pay-method")){const row=e.target.closest(".payrow"),wallet=row?.querySelector(".wallet");if(wallet){wallet.disabled=e.target.value!=="mobile_wallet";if(wallet.disabled)wallet.value="";}}if(e.target.closest("#invoicePayments")&&(e.target.matches(".pay-method")||e.target.matches(".pay-amount")))refreshCartPrices().catch(err=>say(err.message,"error"));}
  if(e.target.matches("[data-qty]")){const i=Number(e.target.dataset.qty);cart[i].quantity=Math.max(1,Math.min(cart[i].available,Number(e.target.value||1)));renderCart();}
  if(e.target.matches("[data-price]")){const i=Number(e.target.dataset.price);if(role==="admin"){cart[i].unit_price=Math.max(.01,Number(e.target.value||.01));cart[i].adminPriceEdited=true;updateInvoiceTotals();}}
 });
