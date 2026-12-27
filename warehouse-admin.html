@@ -37,8 +37,8 @@ async function load(){
    fetchAllRows(db.from("factory_stock").select("variant_id,quantity,reserved_quantity,product_variants(color,size,product_models(model_name,model_code))").order("variant_id")),
    fetchAllRows(db.from("vehicle_stock").select("vehicle_id,variant_id,quantity,reserved_return_quantity,product_variants(color,size,product_models(model_name,model_code))").order("vehicle_id").order("variant_id")),
    fetchAllRows(db.from("loading_requests").select("id,request_number,status,created_at,vehicle_id,notes,rejection_reason,cancellation_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
-   fetchAllRows(db.from("inventory_counts").select("id,warehouse_type,vehicle_id,status,created_at,submitted_at,review_reason").order("created_at",{ascending:false})),
-   fetchAllRows(db.from("factory_return_requests").select("id,request_number,status,reason,rejection_reason,created_at,vehicle_id,factory_return_request_items(id,variant_id,quantity)").order("created_at",{ascending:false}))
+   fetchAllRows(db.from("inventory_counts").select("id,warehouse_type,vehicle_id,status,created_at,submitted_at,review_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
+   fetchAllRows(db.from("factory_return_requests").select("id,request_number,status,reason,rejection_reason,created_at,vehicle_id,factory_return_request_items(id,variant_id,quantity)").order("created_at",{ascending:false}).order("id",{ascending:false}))
   ]);
   const labels=["السيارات","الأصناف","مخزون المصنع","مخزون السيارات","طلبات التحميل","الجرد","مرتجعات المصنع"];
   results.forEach((x,i)=>{if(x.error)throw new Error("تعذر تحميل "+labels[i]+": "+x.error.message);});
