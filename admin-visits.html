@@ -59,7 +59,7 @@ async function loadHistory(reset=true){
  if(reset){visitOffset=0;visitTotal=0;$("history").innerHTML='<div class="empty">جارٍ تحميل الزيارات...</div>';$("historyProgress").textContent="جارٍ تحميل السجل...";moreButton.hidden=true;}
  try{
   const from=$("filterFrom").value,to=$("filterTo").value,cid=$("filterCustomer").value,result=$("filterResult").value;
-  let vq=db.from("visits").select("id,customer_id,visit_time,visit_result,collection_amount,created_by",{count:"exact"}).order("visit_time",{ascending:false});
+  let vq=db.from("visits").select("id,customer_id,visit_time,visit_result,collection_amount,created_by",{count:"exact"}).order("visit_time",{ascending:false}).order("id",{ascending:false});
   if(from)vq=vq.gte("visit_time",from+"T00:00:00");
   if(to)vq=vq.lt("visit_time",new Date(new Date(to+"T00:00:00").getTime()+86400000).toISOString());
   if(cid)vq=vq.eq("customer_id",cid);
