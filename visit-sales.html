@@ -115,7 +115,20 @@ async function searchProducts(){
  const q=$("productSearch").value.trim().toLowerCase();if(!q){$("productResults").innerHTML="";return;}
  if(!stock.length)await loadStock();
  const chosen=selectedSections();const found=stock.filter(x=>(!chosen.length||chosen.includes(x.model.section))&&[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
- $("productResults").innerHTML=found.map(x=>'<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'</div></div><button class="btn blue" data-add="'+esc(x.variant_id)+'">إضافة</button></div>').join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
+ $("productResults").innerHTML=found.map(x=>'<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'</div></div><div class="row"><button class="btn blue" data-add="'+esc(x.variant_id)+'">إضافة</button>'+(role==="admin"?'<button class="btn orange" data-price-manage="'+esc(x.variant_id)+'">تعديل السعر الأساسي</button>':"")+'</div></div>').join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
+}
+async function manageBasePrice(id){
+ if(role!=="admin")throw new Error("تعديل السعر الأساسي متاح للأدمن فقط.");
+ const s=stock.find(x=>x.variant_id===id);if(!s)throw new Error("الصنف غير موجود في مخزون السيارة.");
+ const {data,error}=await db.from("customer_model_prices").select("cash_price,credit_price").eq("customer_id",customer.id).eq("model_id",s.model.id).maybeSingle();
+ if(error)throw error;
+ const cash=prompt("السعر الأساسي النقدي بالجنيه:",data?.cash_price??"");if(cash===null)return;
+ const credit=prompt("السعر الأساسي الآجل بالجنيه:",data?.credit_price??"");if(credit===null)return;
+ const reason=prompt("سبب تعديل السعر الأساسي:");if(reason===null)return;
+ if(!Number.isFinite(Number(cash))||Number(cash)<=0||!Number.isFinite(Number(credit))||Number(credit)<=0)throw new Error("أدخل سعرين صحيحين أكبر من صفر.");
+ await rpc("admin_update_customer_model_prices",{p_customer_id:customer.id,p_model_id:s.model.id,p_cash_price:Number(cash),p_credit_price:Number(credit),p_reason:reason.trim()});
+ for(const item of cart.filter(x=>x.model_id===s.model.id)){item.cash_price=Number(cash);item.credit_price=Number(credit);if(!item.adminPriceEdited)item.unit_price=readPayments("invoicePayments").some(p=>p.method==="credit")?Number(credit):Number(cash);}
+ renderCart();say("تم تحديث السعر الأساسي للعميل والصنف وتسجيل سبب التعديل.");
 }
 async function refreshCartPrices(){const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");for(const x of cart){x.unit_price=role==="admin"&&x.adminPriceEdited?x.unit_price:Number(creditMode?x.credit_price:x.cash_price);}renderCart();}
 async function addProduct(id){
@@ -177,6 +190,7 @@ async function shareInvoice(){
 document.addEventListener("click",async e=>{
  const c=e.target.closest("[data-customer]");if(c){try{await chooseCustomer(c.dataset.customer);}catch(err){say(err.message,"error");}}
  const a=e.target.closest("[data-add]");if(a){try{await addProduct(a.dataset.add);}catch(err){say(err.message,"error");}}
+ const pm=e.target.closest("[data-price-manage]");if(pm){try{await manageBasePrice(pm.dataset.priceManage);}catch(err){say(err.message,"error");}}
  const r=e.target.closest("[data-remove]");if(r){cart.splice(Number(r.dataset.remove),1);renderCart();}
  const rem=e.target.closest(".remove-pay");if(rem){rem.closest(".payrow").remove();updateCollectionSum();updateInvoiceTotals();}
 });
