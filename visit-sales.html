@@ -179,11 +179,11 @@ async function confirmInvoice(){
 }
 async function createInvoiceImage(){
  if(!invoiceSnapshot)throw new Error("لا توجد بيانات فاتورة لإنشاء الصورة.");
- const canvas=document.createElement("canvas");canvas.width=900;canvas.height=1100;const ctx=canvas.getContext("2d");
+ const canvas=document.createElement("canvas");canvas.width=900;canvas.height=Math.max(1100,650+invoiceSnapshot.items.length*42+invoiceSnapshot.payments.length*34);const ctx=canvas.getContext("2d");
  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,900,1100);ctx.fillStyle="#102b25";ctx.font="bold 42px Tahoma";ctx.textAlign="right";ctx.fillText("DEVANTO",830,75);ctx.font="bold 30px Tahoma";ctx.fillText("فاتورة بيع",830,130);ctx.font="22px Tahoma";ctx.fillText("العميل: "+customer.name,830,190);ctx.fillText("رقم الفاتورة: "+(invoiceNumber||""),830,235);
  let y=310;ctx.font="bold 20px Tahoma";ctx.fillText("الصنف",830,y);ctx.fillText("الكمية",500,y);ctx.fillText("السعر",350,y);ctx.fillText("الإجمالي",170,y);y+=38;ctx.font="18px Tahoma";
  invoiceSnapshot.items.forEach(x=>{ctx.fillText(x.name.slice(0,28),830,y);ctx.fillText(String(x.quantity),500,y);ctx.fillText(money(x.unit_price),350,y);ctx.fillText(money(x.quantity*x.unit_price),170,y);y+=42;});
- y+=30;ctx.font="bold 22px Tahoma";ctx.fillText("الإجمالي: "+money(invoiceSnapshot.subtotal),830,y);y+=42;ctx.fillText("الخصم: "+money(invoiceSnapshot.discount),830,y);y+=48;ctx.fillText("الصافي: "+money(invoiceSnapshot.net),830,y);
+ y+=30;ctx.font="bold 22px Tahoma";ctx.fillText("الإجمالي: "+money(invoiceSnapshot.subtotal),830,y);y+=42;ctx.fillText("الخصم: "+money(invoiceSnapshot.discount),830,y);y+=48;ctx.fillText("الصافي: "+money(invoiceSnapshot.net),830,y);y+=58;ctx.font="bold 20px Tahoma";ctx.fillText("تفصيل الدفع",830,y);y+=38;ctx.font="18px Tahoma";invoiceSnapshot.payments.forEach(p=>{const label=({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي",credit:"آجل"})[p.method]||p.method;ctx.fillText(label+(p.wallet_name?" · "+p.wallet_name:"")+": "+money(p.amount),830,y);y+=34;});
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw new Error("تعذر إنشاء صورة الفاتورة.");
  return {blob,file:new File([blob],"DEVANTO-invoice.png",{type:"image/png"})};
 }
