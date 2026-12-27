@@ -44,7 +44,7 @@
 </section>
 <section class="panel hidden" id="finishPanel">
 <h2>6 — ملخص الزيارة</h2><div id="finalSummary"></div>
-<div class="row"><button class="btn blue" id="shareInvoice">مشاركة صورة الفاتورة</button><button class="btn soft" id="openWhatsApp">فتح واتساب العميل</button><button class="btn" id="finishVisit">إنهاء الزيارة</button></div>
+<div class="row"><button class="btn blue hidden" id="shareInvoice">مشاركة صورة الفاتورة</button><button class="btn soft hidden" id="openWhatsApp">فتح واتساب العميل</button><button class="btn" id="finishVisit">إنهاء الزيارة</button></div>
 <p class="muted">المشاركة تفتح نافذة مشاركة الجهاز عند دعمها. لا يتم إرسال واتساب تلقائيًا؛ يلزم اختيار واتساب وتأكيد الإرسال يدويًا.</p>
 </section>
 </main><div class="foot">DEVANTO — دورة الزيارة والبيع</div>
@@ -174,7 +174,7 @@ async function confirmInvoice(){
   invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
   try{invoiceImageFile=await createInvoiceImage();}catch(imageError){invoiceImageFile=null;}
   $("finalSummary").innerHTML='<div class="notice">تم إصدار الفاتورة: <b>'+esc(invoiceNumber||invoiceId)+'</b><br>العميل: '+esc(customer.name)+'<br>صافي الفاتورة: <b>'+money(invoiceSnapshot.net)+'</b><br>مدفوع: '+money(invoiceSnapshot.payments.filter(x=>x.method!=="credit").reduce((n,x)=>n+x.amount,0))+'<br>آجل: '+money(invoiceSnapshot.payments.filter(x=>x.method==="credit").reduce((n,x)=>n+x.amount,0))+'</div>';
-  $("oldDebtActions").classList.remove("hidden");$("oldDebtStatus").textContent="المديونية السابقة قبل الفاتورة: "+money(oldDebtBeforeInvoice)+". يمكنك تحصيلها الآن أو تخطي هذه الخطوة.";  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
+  $("shareInvoice").classList.remove("hidden");$("openWhatsApp").classList.remove("hidden");$("oldDebtActions").classList.remove("hidden");$("oldDebtStatus").textContent="المديونية السابقة قبل الفاتورة: "+money(oldDebtBeforeInvoice)+". يمكنك تحصيلها الآن أو تخطي هذه الخطوة.";  show("finishPanel");step(4);say("تم اعتماد الفاتورة وإنشاء الزيارة في معاملة واحدة.");
  }catch(e){say(e.message||"تعذر اعتماد الفاتورة.","error");}
  finally{b.disabled=false;}
 }
