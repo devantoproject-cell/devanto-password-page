@@ -44,7 +44,7 @@
 </section>
 <section class="panel hidden" id="finishPanel">
 <h2>6 — ملخص الزيارة</h2><div id="finalSummary"></div>
-<div class="row"><button class="btn blue" id="shareInvoice">مشاركة صورة الفاتورة</button><button class="btn" id="finishVisit">إنهاء الزيارة</button></div>
+<div class="row"><button class="btn blue" id="shareInvoice">مشاركة صورة الفاتورة</button><button class="btn soft" id="openWhatsApp">فتح واتساب العميل</button><button class="btn" id="finishVisit">إنهاء الزيارة</button></div>
 <p class="muted">المشاركة تفتح نافذة مشاركة الجهاز عند دعمها. لا يتم إرسال واتساب تلقائيًا؛ يلزم اختيار واتساب وتأكيد الإرسال يدويًا.</p>
 </section>
 </main><div class="foot">DEVANTO — دورة الزيارة والبيع</div>
@@ -52,7 +52,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
-let user=null,role=null,customer=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtCollectionKey=null,oldDebtBeforeInvoice=0,barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
+let user=null,role=null,customer=null,customerPhone=null,nearby=[],vehicleId=null,vehicles=[],stock=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,oldDebtCollectionKey=null,oldDebtBeforeInvoice=0,barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
 const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
 function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
 function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
@@ -81,6 +81,7 @@ async function locate(){
 async function chooseCustomer(id){
  customer=nearby.find(x=>x.id===id);if(!customer)return;
  const {data,error}=await db.from("customer_debt_aging").select("outstanding_amount").eq("customer_id",id);if(error)throw error;
+ const {data:phoneData,error:phoneError}=await db.from("customers").select("phone").eq("id",id).single();if(phoneError)throw phoneError;customerPhone=phoneData?.phone||null;
  debt=(data||[]).reduce((n,x)=>n+Number(x.outstanding_amount||0),0);oldDebtBeforeInvoice=debt;
  $("chosenCustomer").textContent=customer.name;$("debtTotal").textContent=money(debt);
  $("customerPanel").classList.remove("hidden");show("customerPanel");step(1);
@@ -222,6 +223,7 @@ $("previewInvoice").onclick=()=>{try{preview();}catch(e){say(e.message,"error");
 $("backEdit").onclick=()=>{show("salePanel");step(2);};
 $("confirmInvoice").onclick=confirmInvoice;
 $("shareInvoice").onclick=()=>shareInvoice().catch(e=>say(e.message||"تعذرت المشاركة.","error"));
+$("openWhatsApp").onclick=()=>{try{let digits=String(customerPhone||"").replace(/\\D/g,"");if(digits.startsWith("00"))digits=digits.slice(2);if(digits.startsWith("0"))digits="20"+digits.slice(1);else if(!digits.startsWith("20"))digits="20"+digits;if(digits.length<11)throw new Error("رقم واتساب العميل غير مسجل أو غير صالح.");const textMessage="فاتورة DEVANTO رقم "+(invoiceNumber||"")+" بقيمة "+money(invoiceSnapshot?.net||0)+". برجاء مراجعة الصورة المرفقة.";window.open("https://wa.me/"+digits+"?text="+encodeURIComponent(textMessage),"_blank","noopener");say("تم فتح محادثة واتساب للرقم المسجل. أرفق صورة الفاتورة وأرسلها يدويًا.","warn");}catch(e){say(e.message,"error");}};
 $("finishVisit").onclick=()=>{say("تم إنهاء دورة الزيارة. يمكنك بدء زيارة جديدة بتحديث الصفحة.");$("finishVisit").disabled=true;};
 $("logout").onclick=async()=>{await db.auth.signOut();location.replace("./app.html");};
 (async()=>{try{await loadIdentity();step(0);say("اختر تحديد الموقع لعرض العملاء القريبين.");}catch(e){say(e.message||"تعذر بدء الدورة.","error");$("locate").disabled=true;}})();
