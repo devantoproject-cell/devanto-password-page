@@ -15,6 +15,7 @@
 <section class="grid" id="metrics"></section>
 <section class="section warehouse-panel" id="warehousePanel" hidden><h2>تنفيذ تجهيز طلبات التحميل</h2><div class="muted">يتم تنفيذ التجهيز من خلال دوال Supabase المحمية فقط.</div><div id="loadingRequests"></div><div class="section" id="loadingHistorySection"><h3>سجل طلبات التحميل</h3><div id="loadingHistory"></div></div></section>
 
+<section class="section" id="repCatalogRequestsSection" hidden><h2>طلبات اهتمام الكتالوج</h2><div class="muted">طلبات العملاء الواردة من روابط الكتالوج. الطلبات تبدأ بحالة «بانتظار المراجعة» ولا تتحول إلى أمر بيع تلقائيًا.</div><div id="repCatalogRequests"></div></section>
 <section class="section" id="repReturnsSection" hidden><h2>مرتجعاتي</h2><div class="muted">سجّل طلب مرتجع من فاتورة صادرة لعميل مسند إليك، ثم تابع قرار الإدارة.</div>
  <article class="request-card"><b>إنشاء طلب مرتجع</b><div class="item-row"><label for="repReturnInvoice">الفاتورة</label><select class="qty" id="repReturnInvoice"><option value="">جارٍ تحميل الفواتير...</option></select></div><div id="repReturnItems" class="muted">اختر فاتورة لعرض الأصناف.</div><div class="item-row"><label for="repReturnReason">سبب المرتجع (اختياري)</label><input class="qty" id="repReturnReason" type="text" maxlength="500" placeholder="اكتب سبب المرتجع"></div><button class="primary" id="repCreateReturn" type="button">إرسال طلب المرتجع للإدارة</button><div class="muted">يتم إرسال الطلب بحالة انتظار، ولا يعتمد المندوب المرتجع بنفسه.</div></article>
  <div id="repReturns"></div></section>
@@ -43,12 +44,12 @@ const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase
 const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة "+label+"؛ تحقق من الاتصال ثم اضغط تحديث البيانات.")),15000))]);
 const roleConfig={
  owner:{name:"صاحب المصنع",title:"لوحة صاحب المصنع",desc:"متابعة شاملة للمبيعات والمخزون والتحصيلات والعمولات.",metrics:[["العملاء","customers"],["فواتير البيع","invoices"],["التحصيلات","collections"],["الزيارات","visits"],["المرتجعات","returns"],["مخزون المصنع","factory_stock"],["السيارات","sales_vehicles"],["طلبات صرف العمولات","commission_payouts"]],modules:[["المبيعات والتحصيل","متابعة الفواتير والتحصيلات المسجلة."],["المخزون والسيارات","متابعة أرصدة المصنع والسيارات وحركة التحميل."],["المرتجعات","متابعة المرتجعات وطلبات إرجاع المصنع."],["العمولات والتقارير","متابعة الاستحقاقات وطلبات الصرف وأداء التشغيل."]]},
- rep:{name:"مندوب المبيعات",title:"لوحة المندوب",desc:"متابعة العملاء المسندين إليك والزيارات والتحصيلات والمرتجعات والعمولات.",metrics:[["عملائي","customers"],["زياراتي","visits"],["تحصيلاتي","collections"],["فواتيري","invoices"],["مرتجعاتي","returns"],["استحقاقات عمولتي","commission_accruals"]],modules:[["العملاء","العملاء المسندون إلى حسابك فقط."],["الزيارات","سجل الزيارات التي سجلتها."],["التحصيل","متابعة تحصيلات العملاء المسندين إليك."],["المرتجعات","عرض طلبات المرتجع ومتابعة حالتها وقرار الإدارة."],["العمولات","عرض الاستحقاقات وطلبات الصرف وتسويات المرتجعات."]]},
+ rep:{name:"مندوب المبيعات",title:"لوحة المندوب",desc:"متابعة العملاء المسندين إليك والزيارات والتحصيلات والمرتجعات والعمولات.",metrics:[["عملائي","customers"],["زياراتي","visits"],["تحصيلاتي","collections"],["فواتيري","invoices"],["مرتجعاتي","returns"],["طلبات اهتمام الكتالوج","interest_requests"],["استحقاقات عمولتي","commission_accruals"]],modules:[["العملاء","العملاء المسندون إلى حسابك فقط."],["الزيارات","سجل الزيارات التي سجلتها."],["التحصيل","متابعة تحصيلات العملاء المسندين إليك."],["طلبات اهتمام الكتالوج","مراجعة طلبات العملاء الواردة من الكتالوج."],["المرتجعات","عرض طلبات المرتجع ومتابعة حالتها وقرار الإدارة."],["العمولات","عرض الاستحقاقات وطلبات الصرف وتسويات المرتجعات."]]},
  warehouse_keeper:{name:"أمين المخزن",title:"لوحة أمين المخزن",desc:"متابعة طلبات التحميل وتجهيز الأصناف وأرصدة المخزون.",metrics:[["طلبات التحميل","loading_requests"],["بنود التحميل","loading_request_items"],["أصناف مخزون المصنع","factory_stock"],["أرصدة السيارات","vehicle_stock"],["المرتجعات","returns"],["طلبات إرجاع المصنع","factory_return_requests"]],modules:[["طلبات التحميل","متابعة الطلبات وتجهيز الكميات."],["مخزون المصنع","متابعة الكميات المتاحة والمحجوزة."],["مخزون السيارات","متابعة الأرصدة وحركات السيارات."],["الجرد الفعلي","إنشاء الجرد ومتابعة المسودات والجرد المرسل للإدارة."],["المرتجعات","متابعة المرتجعات والبنود المرتبطة بها."]]}
 };
 const warehouseMetricTargets={"طلبات التحميل":"warehousePanel","بنود التحميل":"warehousePanel","أصناف مخزون المصنع":"factoryStockSection","أرصدة السيارات":"vehicleStockSection","المرتجعات":"warehouseReturnsSection","طلبات إرجاع المصنع":"factoryReturnsSection"};
 const warehouseModuleTargets={"طلبات التحميل":"warehousePanel","مخزون المصنع":"factoryStockSection","مخزون السيارات":"vehicleStockSection","الجرد الفعلي":"inventoryCountsSection","المرتجعات":"warehouseReturnsSection"};
-const repModuleTargets={"المرتجعات":"repReturnsSection","العمولات":"repCommissionsSection"};
+const repModuleTargets={"طلبات اهتمام الكتالوج":"repCatalogRequestsSection","المرتجعات":"repReturnsSection","العمولات":"repCommissionsSection"};
 function openWarehouseSection(id){const target=$(id);if(!target)return;target.scrollIntoView({behavior:"smooth",block:"start"});target.style.outline="2px solid #b7d7c5";target.style.outlineOffset="5px";setTimeout(()=>{target.style.outline="";target.style.outlineOffset="";},1200);}
 $("metrics").addEventListener("click",ev=>{const b=ev.target.closest("[data-open-section]");if(b)openWarehouseSection(b.dataset.openSection);});
 $("modules").addEventListener("click",ev=>{const b=ev.target.closest("[data-open-section]");if(b)openWarehouseSection(b.dataset.openSection);});
@@ -340,7 +341,28 @@ async function renderRepCommissions(){
  h.reversals.innerHTML=r.error?'<div class="notice error">تعذر قراءة تسويات المرتجعات: '+esc(r.error.message)+'</div>':(!revs.length?'<div class="notice">لا توجد تسويات عمولة ناتجة عن مرتجعات.</div>':revs.map(x=>'<article class="request-card"><div class="request-head"><b>تسوية عمولة مرتجع</b><b>'+Number(x.commission_amount||0).toLocaleString("ar-EG")+' ج.م</b></div><div class="muted">قيمة الاسترداد: '+Number(x.refund_amount||0).toLocaleString("ar-EG")+' ج.م · المسترد من العمولة: '+Number(x.recovered_amount||0).toLocaleString("ar-EG")+' ج.م</div><div class="muted">'+esc(x.reason||"")+' · '+esc(new Date(x.created_at).toLocaleString("ar-EG"))+'</div></article>').join(""));
  if(a.error&&p.error&&r.error)h.accruals.innerHTML='<div class="notice error">بيانات العمولات غير متاحة لهذا الحساب. '+esc([a.error.message,p.error.message,r.error.message].join(" · "))+'</div>';
 }
-async function renderRepWorkspace(){$("repReturnsSection").hidden=false;$("repCommissionsSection").hidden=false;await Promise.all([loadRepReturnInvoices(),renderRepReturns(),renderRepCommissions()]);}
+async function renderRepCatalogRequests(){
+ $("repCatalogRequestsSection").hidden=false;
+ const host=$("repCatalogRequests");host.innerHTML='<div class="notice">جارٍ تحميل طلبات الاهتمام...</div>';
+ const {data,error}=await client.from("interest_requests").select("id,created_at,status,customer_name,customer_phone,color,size,quantity,notes,review_notes,catalogs(name),product_models(model_code,model_name)").order("created_at",{ascending:false}).limit(100);
+ if(error){host.innerHTML='<div class="notice error">تعذر تحميل طلبات الاهتمام: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="notice">لا توجد طلبات اهتمام مسندة إليك حاليًا.</div>';return;}
+ host.innerHTML=data.map(r=>'<article class="request-card"><div class="request-head"><b>'+esc(r.product_models?.model_name||r.product_models?.model_code||"موديل")+' · '+esc(r.product_models?.model_code||"")+'</b><b>'+({pending:"بانتظار المراجعة",approved:"تمت الموافقة",rejected:"مرفوض",converted:"تحول لأمر بيع",cancelled:"ملغي"}[r.status]||esc(r.status))+'</b></div><div class="muted">'+esc(r.catalogs?.name||"كتالوج")+' · '+esc(new Date(r.created_at).toLocaleString("ar-EG"))+'</div><div class="item-row"><span>العميل</span><b>'+esc(r.customer_name)+' · '+esc(r.customer_phone)+'</b></div><div class="item-row"><span>اللون والمقاس</span><b>'+esc(r.color)+' · '+esc(r.size)+'</b></div><div class="item-row"><span>الكمية المطلوبة</span><b>'+Number(r.quantity)+'</b></div>'+(r.notes?'<div class="muted">ملاحظات العميل: '+esc(r.notes)+'</div>':'')+(r.review_notes?'<div class="muted">ملاحظتك: '+esc(r.review_notes)+'</div>':'')+(r.status==="pending"?'<div class="actions"><button class="primary" data-catalog-review="approved" data-id="'+esc(r.id)+'">موافقة</button><button class="muted-btn" data-catalog-review="rejected" data-id="'+esc(r.id)+'">رفض</button></div>':'')+'</article>').join("");
+}
+$("repCatalogRequests").addEventListener("click",async ev=>{
+ const btn=ev.target.closest("[data-catalog-review]");if(!btn)return;
+ const decision=btn.dataset.catalogReview;
+ const note=prompt(decision==="approved"?"ملاحظة للمراجعة (اختياري):":"سبب الرفض (اختياري):");
+ if(note===null)return;
+ btn.disabled=true;
+ try{
+  const {error}=await client.rpc("review_catalog_interest_request",{p_request_id:btn.dataset.id,p_decision:decision,p_review_notes:note.trim()||null});
+  if(error)throw error;
+  msg(decision==="approved"?"تمت الموافقة على طلب الاهتمام.":"تم رفض طلب الاهتمام.");
+  await renderRepCatalogRequests();
+ }catch(e){msg(e.message||"تعذر تحديث طلب الاهتمام.",true);btn.disabled=false;}
+});
+async function renderRepWorkspace(){$("repReturnsSection").hidden=false;$("repCommissionsSection").hidden=false;await Promise.all([loadRepReturnInvoices(),renderRepReturns(),renderRepCommissions(),renderRepCatalogRequests()]);}
 $("repReturnInvoice").addEventListener("change",ev=>loadRepReturnItems(ev.target.value));
 $("repCreateReturn").addEventListener("click",async()=>{
  const btn=$("repCreateReturn");btn.disabled=true;
@@ -379,7 +401,7 @@ async function load(){
   if(profile.role==="rep")$("modules").insertAdjacentHTML("afterbegin",'<a class="module" href="./visit-sales.html" style="text-decoration:none;color:inherit;display:block;border:2px solid #176b4e"><b>بدء زيارة وبيع</b><span>العملاء القريبون، دورة الزيارة، أمر البيع والتحصيل.</span><span class="open-hint">ابدأ الآن ←</span></a>');
   $("metrics").innerHTML=cfg.metrics.map(m=>'<div class="card"><div class="label">'+m[0]+'</div><div class="num">…</div><div class="state">جارٍ التحميل</div></div>').join("");
   const values=await Promise.all(cfg.metrics.map(m=>count(m[1])));
-  $("metrics").innerHTML=cfg.metrics.map((m,i)=>{const target=profile.role==="warehouse_keeper"?warehouseMetricTargets[m[0]]:(profile.role==="rep"?(m[0]==="مرتجعاتي"?"repReturnsSection":(m[0]==="استحقاقات عمولتي"?"repCommissionsSection":null)):null);return target?'<button type="button" class="card metric-button" data-open-section="'+target+'"><div class="label">'+m[0]+'</div><div class="num">'+values[i].value+'</div><div class="state">'+values[i].state+'</div><span class="open-hint">اضغط لفتح التفاصيل ←</span></button>':'<div class="card"><div class="label">'+m[0]+'</div><div class="num">'+values[i].value+'</div><div class="state">'+values[i].state+'</div></div>';}).join("");
+  $("metrics").innerHTML=cfg.metrics.map((m,i)=>{const target=profile.role==="warehouse_keeper"?warehouseMetricTargets[m[0]]:(profile.role==="rep"?(m[0]==="مرتجعاتي"?"repReturnsSection":(m[0]==="طلبات اهتمام الكتالوج"?"repCatalogRequestsSection":(m[0]==="استحقاقات عمولتي"?"repCommissionsSection":null))):null);return target?'<button type="button" class="card metric-button" data-open-section="'+target+'"><div class="label">'+m[0]+'</div><div class="num">'+values[i].value+'</div><div class="state">'+values[i].state+'</div><span class="open-hint">اضغط لفتح التفاصيل ←</span></button>':'<div class="card"><div class="label">'+m[0]+'</div><div class="num">'+values[i].value+'</div><div class="state">'+values[i].state+'</div></div>';}).join("");
   if(profile.role==="warehouse_keeper"){await renderWarehousePanel();await renderWarehouseExtras();}else if(profile.role==="rep"){await renderRepWorkspace();}
   const failed=values.filter(v=>v.value==="—").length;
   msg(failed?"تم فتح لوحة الدور. بعض المؤشرات غير متاحة حسب صلاحيات قاعدة البيانات، ولم يتم تجاوز أي صلاحية.":"تم التحقق من الدور وتحميل المؤشرات المسموح بها. تم تحميل المهام والمؤشرات المسموح بها حسب صلاحيات الحساب.");
