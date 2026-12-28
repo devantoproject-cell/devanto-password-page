@@ -344,10 +344,22 @@ async function renderRepCommissions(){
 async function renderRepCatalogRequests(){
  $("repCatalogRequestsSection").hidden=false;
  const host=$("repCatalogRequests");host.innerHTML='<div class="notice">جارٍ تحميل طلبات الاهتمام...</div>';
- const {data,error}=await client.from("interest_requests").select("id,created_at,status,customer_name,customer_phone,color,size,quantity,notes,review_notes,catalogs(name),product_models(model_code,model_name)").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await client.from("interest_requests")
+  .select("id,request_group_id,selection_type,bundle_quantity,created_at,status,customer_name,customer_phone,color,size,quantity,notes,review_notes,catalogs(name),product_models(model_code,model_name)")
+  .order("created_at",{ascending:false}).limit(300);
  if(error){host.innerHTML='<div class="notice error">تعذر تحميل طلبات الاهتمام: '+esc(error.message)+'</div>';return;}
  if(!data?.length){host.innerHTML='<div class="notice">لا توجد طلبات اهتمام مسندة إليك حاليًا.</div>';return;}
- host.innerHTML=data.map(r=>'<article class="request-card"><div class="request-head"><b>'+esc(r.product_models?.model_name||r.product_models?.model_code||"موديل")+' · '+esc(r.product_models?.model_code||"")+'</b><b>'+({pending:"بانتظار المراجعة",approved:"تمت الموافقة",rejected:"مرفوض",converted:"تحول لأمر بيع",cancelled:"ملغي"}[r.status]||esc(r.status))+'</b></div><div class="muted">'+esc(r.catalogs?.name||"كتالوج")+' · '+esc(new Date(r.created_at).toLocaleString("ar-EG"))+'</div><div class="item-row"><span>العميل</span><b>'+esc(r.customer_name)+' · '+esc(r.customer_phone)+'</b></div><div class="item-row"><span>اللون والمقاس</span><b>'+esc(r.color)+' · '+esc(r.size)+'</b></div><div class="item-row"><span>الكمية المطلوبة</span><b>'+Number(r.quantity)+'</b></div>'+(r.notes?'<div class="muted">ملاحظات العميل: '+esc(r.notes)+'</div>':'')+(r.review_notes?'<div class="muted">ملاحظتك: '+esc(r.review_notes)+'</div>':'')+(r.status==="pending"?'<div class="actions"><button class="primary" data-catalog-review="approved" data-id="'+esc(r.id)+'">موافقة</button><button class="muted-btn" data-catalog-review="rejected" data-id="'+esc(r.id)+'">رفض</button></div>':'')+'</article>').join("");
+ const groups=new Map();
+ for(const r of data){const key=r.request_group_id||r.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ host.innerHTML=[...groups.entries()].map(([key,rows])=>{
+  const first=rows[0],lines=new Map();
+  for(const r of rows){const k=(r.product_models?.model_name||r.product_models?.model_code||"موديل")+"|"+r.color;
+   if(!lines.has(k))lines.set(k,{model:r.product_models?.model_name||r.product_models?.model_code||"موديل",code:r.product_models?.model_code||"",color:r.color,sizes:[],qty:r.bundle_quantity||r.quantity,selection:r.selection_type||"three"});
+   lines.get(k).sizes.push(r.size);
+  }
+  const detail=[...lines.values()].map(x=>'<div class="item-row"><span><b>'+esc(x.model)+' · '+esc(x.code)+'</b><br>'+esc(x.color)+' — المقاسات: '+x.sizes.map(esc).join("، ")+'</span><b>'+Number(x.qty)+' '+(x.selection==="set"?"طقم":"ثري")+'</b></div>').join("");
+  return '<article class="request-card"><div class="request-head"><b>طلب اهتمام متعدد · '+rows.length+' مقاس</b><b>'+({pending:"بانتظار المراجعة",approved:"تمت الموافقة",rejected:"مرفوض",converted:"تحول لأمر بيع",cancelled:"ملغي"}[first.status]||esc(first.status))+'</b></div><div class="muted">'+esc(first.catalogs?.name||"كتالوج")+' · '+esc(new Date(first.created_at).toLocaleString("ar-EG"))+'</div><div class="item-row"><span>العميل</span><b>'+esc(first.customer_name)+' · '+esc(first.customer_phone)+'</b></div>'+detail+(first.notes?'<div class="muted">ملاحظات العميل: '+esc(first.notes)+'</div>':'')+(first.review_notes?'<div class="muted">ملاحظتك: '+esc(first.review_notes)+'</div>':'')+(first.status==="pending"?'<div class="actions"><button class="primary" data-catalog-review="approved" data-id="'+esc(first.id)+'">موافقة على الطلب بالكامل</button><button class="muted-btn" data-catalog-review="rejected" data-id="'+esc(first.id)+'">رفض الطلب بالكامل</button></div>':'')+'</article>';
+ }).join("");
 }
 $("repCatalogRequests").addEventListener("click",async ev=>{
  const btn=ev.target.closest("[data-catalog-review]");if(!btn)return;
