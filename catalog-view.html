@@ -8,7 +8,19 @@
 </style></head>
 <body>
 <header class="top"><div class="toprow"><b>DEVANTO · كتالوج المنتجات</b><div class="actions"><button id="shareFavorites" class="btn">مشاركة المفضلة</button><button id="shareCatalog" class="btn share">مشاركة الكتالوج عبر WhatsApp</button></div></div><div class="muted" style="color:#d8e3f2">عرض المنتجات دون أسعار</div></header>
-<main class="wrap"><h2 id="name">كتالوج المنتجات</h2><div id="status" class="notice">جارٍ التحقق من الرابط...</div><div id="models" class="grid"></div></main>
+<main class="wrap"><h2 id="name">كتالوج المنتجات</h2><div id="status" class="notice">جارٍ التحقق من الرابط...</div><div class="actions"><button class="btn" id="selectWholeCatalog" type="button">اختيار الكتالوج بالكامل</button><button class="btn" id="clearSelections" type="button">إلغاء كل الاختيارات</button></div>
+<form id="multiInterestForm" class="card" style="padding:14px;margin:14px 0">
+  <b>طلب اهتمام متعدد الأصناف</b>
+  <div class="muted">اختر أكثر من موديل ولون، أو اختر الطقم الكامل لكل موديل. الثري الواحد = قطعة من كل مقاس متاح للون المختار. المقاسات تُضاف تلقائيًا.</div>
+  <div class="formgrid">
+    <input class="field" name="contact_name" maxlength="120" required placeholder="اسم العميل">
+    <input class="field" name="contact_phone" maxlength="30" required inputmode="tel" placeholder="رقم الهاتف">
+    <textarea class="field wide" name="notes" maxlength="1000" placeholder="ملاحظات (اختياري)"></textarea>
+  </div>
+  <div class="small muted" id="selectionSummary">لم يتم اختيار أصناف بعد.</div>
+  <button class="btn primary" type="submit">إرسال طلب الاهتمام بالكامل مرة واحدة</button>
+  <div class="small muted" id="multiFormStatus"></div>
+</form><div id="models" class="grid"></div></main>
 <script>
 const $=id=>document.getElementById(id);
 const token=new URLSearchParams(location.search).get("t");
@@ -19,11 +31,84 @@ function getVisitor(){let v=localStorage.getItem("devanto_catalog_visitor_v1");i
 function favKey(){return "devanto_catalog_favs_"+catalogId;}
 function getFavs(){try{return new Set(JSON.parse(localStorage.getItem(favKey())||"[]"));}catch{return new Set();}}
 async function api(action,extra={}){const res=await fetch("https://zigmswmjgfriacjgafiu.supabase.co/functions/v1/catalog-public",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC"},body:JSON.stringify({action,token,...extra})});const out=await res.json();if(!res.ok||!out.ok)throw Object.assign(new Error(out.code||"request_failed"),{data:out,status:res.status});return out;}
-function render(){const favs=getFavs();$("models").innerHTML=models.length?models.map(m=>'<article class="card" data-model="'+esc(m.id)+'">'+(m.images?.length?'<div class="photos">'+m.images.map(i=>'<img src="'+esc(i.url)+'" alt="'+esc(m.model_name)+'">').join("")+'</div>':'')+'<div class="body"><h3>'+esc(m.model_name)+'</h3><div class="code">كود الموديل: '+esc(m.model_code)+'</div><div class="actions"><button class="btn favorite '+(favs.has(m.id)?"active":"")+'" data-action="favorite">'+(favs.has(m.id)?"♥ إزالة من المفضلة":"♡ أضف للمفضلة")+'</button><button class="btn" data-action="details">عرض التفاصيل</button></div><div class="details"><div class="muted">'+esc(m.description||"")+'</div><div class="variants"><b>الألوان والمقاسات المتاحة:</b><br>'+m.variants.map(v=>esc(v.color)+" — "+esc(v.size)).join("<br>")+'</div><form class="interestForm"><div class="formgrid"><select class="field wide" name="variant" required><option value="">اختر اللون والمقاس</option>'+m.variants.map(v=>'<option value="'+esc(v.color+"|||"+v.size)+'">'+esc(v.color)+" — "+esc(v.size)+'</option>').join("")+'</select><input class="field" name="quantity" type="number" min="1" max="10000" value="1" required placeholder="الكمية"><input class="field" name="contact_name" maxlength="120" required placeholder="اسم العميل"><input class="field" name="contact_phone" maxlength="30" required inputmode="tel" placeholder="رقم الهاتف"><textarea class="field wide" name="notes" maxlength="1000" placeholder="ملاحظات (اختياري)"></textarea></div><button class="btn primary" type="submit">إرسال طلب اهتمام</button><div class="small muted formStatus"></div></form></div></div></article>').join(""):'<div class="empty">لا توجد موديلات متاحة في هذا الكتالوج.</div>';}
-async function init(){if(!token){say("الرابط غير صحيح.",true);return;}visitor=getVisitor();const out=await api("resolve");catalogId=out.catalog.id;$("name").textContent=out.catalog.name;models=out.models||[];render();say("يمكنك تصفح الموديلات وإضافتها للمفضلة أو إرسال طلب اهتمام. الأسعار غير معروضة.");api("event",{event_type:"catalog_open",visitor_key:visitor}).catch(()=>{});}
-$("models").addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;const card=b.closest("[data-model]"),id=card?.dataset.model;if(!id)return;const action=b.dataset.action;if(action==="details"){const d=card.querySelector(".details");const opening=!d.classList.contains("open");d.classList.toggle("open",opening);b.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل";if(opening)api("event",{event_type:"model_view",model_id:id,visitor_key:visitor}).catch(()=>{});}
-if(action==="favorite"){const favs=getFavs(),enabled=!favs.has(id);b.disabled=true;try{await api("favorite",{model_id:id,visitor_key:visitor,enabled});if(enabled)favs.add(id);else favs.delete(id);localStorage.setItem(favKey(),JSON.stringify([...favs]));b.classList.toggle("active",enabled);b.textContent=enabled?"♥ إزالة من المفضلة":"♡ أضف للمفضلة";}catch(err){say(err.message==="link_expired_or_invalid"?"انتهت صلاحية الرابط. اطلب رابطًا جديدًا من المندوب.":"تعذر تحديث المفضلة. حاول مرة أخرى.",true);}finally{b.disabled=false;}}});
-$("models").addEventListener("submit",async e=>{const form=e.target.closest(".interestForm");if(!form)return;e.preventDefault();const card=form.closest("[data-model]"),modelId=card.dataset.model,fd=new FormData(form),pair=String(fd.get("variant")||"").split("|||");const status=form.querySelector(".formStatus"),btn=form.querySelector('button[type="submit"]');if(pair.length!==2){status.textContent="اختر اللون والمقاس.";return;}btn.disabled=true;status.textContent="جارٍ إرسال الطلب...";try{await api("interest",{model_id:modelId,color:pair[0],size:pair[1],quantity:Number(fd.get("quantity")),contact_name:String(fd.get("contact_name")||""),contact_phone:String(fd.get("contact_phone")||""),notes:String(fd.get("notes")||"")});status.textContent="تم إرسال طلب الاهتمام بنجاح، وسيتم مراجعته بواسطة المندوب.";form.reset();}catch(err){const c=err.message;status.textContent=c==="duplicate_model_cooldown"?"تم إرسال طلب لهذا الموديل مؤخرًا. حاول بعد انتهاء مهلة التكرار.":c==="phone_rate_limit"?"وصلت للحد المسموح من الطلبات لهذا الرقم خلال 24 ساعة.":c==="link_expired_or_invalid"?"انتهت صلاحية الرابط. اطلب رابطًا جديدًا من المندوب.":c==="catalog_model_or_variant_unavailable"?"الموديل أو اللون والمقاس لم يعد متاحًا.": "تعذر إرسال الطلب. راجع البيانات وحاول مرة أخرى."; }finally{btn.disabled=false;}});
+function render(){
+ const favs=getFavs();
+ $("models").innerHTML=models.length?models.map(m=>{
+  const colors=[...new Set((m.variants||[]).map(v=>v.color))];
+  const colorRows=colors.map(color=>{
+   const sizes=[...new Set(m.variants.filter(v=>v.color===color).map(v=>v.size))].sort();
+   return '<label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #edf1f6"><input type="checkbox" class="colorPick" data-color="'+esc(color)+'"><span style="flex:1"><b>'+esc(color)+'</b><span class="muted"> — المقاسات: '+sizes.map(esc).join("، ")+'</span></span></label>';
+  }).join("");
+  return '<article class="card" data-model="'+esc(m.id)+'" data-selection-type="three">'+
+   (m.images?.length?'<div class="photos">'+m.images.map(i=>'<img src="'+esc(i.url)+'" alt="'+esc(m.model_name)+'">').join("")+'</div>':'')+
+   '<div class="body"><h3>'+esc(m.model_name)+'</h3><div class="code">كود الموديل: '+esc(m.model_code)+'</div>'+
+   '<div class="actions"><button class="btn favorite '+(favs.has(m.id)?"active":"")+'" data-action="favorite">'+(favs.has(m.id)?"♥ إزالة من المفضلة":"♡ أضف للمفضلة")+'</button><button class="btn" data-action="details">اختيار الألوان</button></div>'+
+   '<div class="details"><div class="muted">'+esc(m.description||"")+'</div><b>اختر لونًا أو أكثر:</b>'+colorRows+
+   '<div class="formgrid"><label class="muted">عدد الثريهات لكل لون<input class="field modelQty" type="number" min="1" max="10000" step="1" value="1"></label></div>'+
+   '<div class="actions"><button class="btn primary" type="button" data-action="select-set">اختيار الطقم — كل ألوان الموديل</button><button class="btn" type="button" data-action="clear-model">مسح اختيار الموديل</button></div>'+
+   '<div class="small muted">الثري = لون واحد × قطعة من كل مقاس متاح. الطقم = ثري من كل لون في الموديل.</div></div></div></article>';
+ }).join(""):'<div class="empty">لا توجد موديلات متاحة في هذا الكتالوج.</div>';
+ updateSelectionSummary();
+}
+function updateSelectionSummary(){
+ let colors=0,pieces=0;
+ document.querySelectorAll("#models [data-model]").forEach(card=>{
+  const qty=Math.max(1,Number(card.querySelector(".modelQty")?.value||1));
+  card.querySelectorAll(".colorPick:checked").forEach(ch=>{
+   colors++;
+   const model=models.find(m=>m.id===card.dataset.model);
+   const sizes=new Set((model?.variants||[]).filter(v=>v.color===ch.dataset.color).map(v=>v.size)).size;
+   pieces+=qty*sizes;
+  });
+ });
+ $("selectionSummary").textContent=colors?("تم اختيار "+colors+" ثري · إجمالي القطع: "+pieces+" قطعة تقريبًا، قبل مراجعة المندوب."):"لم يتم اختيار أصناف بعد.";
+}async function init(){if(!token){say("الرابط غير صحيح.",true);return;}visitor=getVisitor();const out=await api("resolve");catalogId=out.catalog.id;$("name").textContent=out.catalog.name;models=out.models||[];render();say("يمكنك تصفح الموديلات وإضافتها للمفضلة أو إرسال طلب اهتمام. الأسعار غير معروضة.");api("event",{event_type:"catalog_open",visitor_key:visitor}).catch(()=>{});}
+$("models").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-action]");if(!b)return;
+ const card=b.closest("[data-model]"),id=card?.dataset.model;if(!id)return;
+ const action=b.dataset.action;
+ if(action==="details"){const d=card.querySelector(".details");const opening=!d.classList.contains("open");d.classList.toggle("open",opening);b.textContent=opening?"إخفاء الاختيارات":"اختيار الألوان";if(opening)api("event",{event_type:"model_view",model_id:id,visitor_key:visitor}).catch(()=>{});}
+ if(action==="favorite"){const favs=getFavs(),enabled=!favs.has(id);b.disabled=true;try{await api("favorite",{model_id:id,visitor_key:visitor,enabled});if(enabled)favs.add(id);else favs.delete(id);localStorage.setItem(favKey(),JSON.stringify([...favs]));b.classList.toggle("active",enabled);b.textContent=enabled?"♥ إزالة من المفضلة":"♡ أضف للمفضلة";}catch(err){say("تعذر تحديث المفضلة. حاول مرة أخرى.",true);}finally{b.disabled=false;}}
+ if(action==="select-set"){card.dataset.selectionType="set";card.querySelectorAll(".colorPick").forEach(x=>x.checked=true);updateSelectionSummary();}
+ if(action==="clear-model"){card.dataset.selectionType="three";card.querySelectorAll(".colorPick").forEach(x=>x.checked=false);updateSelectionSummary();}
+});
+$("models").addEventListener("change",e=>{
+ if(e.target.matches(".colorPick")){const card=e.target.closest("[data-model]");card.dataset.selectionType="three";updateSelectionSummary();}
+ if(e.target.matches(".modelQty"))updateSelectionSummary();
+});
+$("selectWholeCatalog").addEventListener("click",()=>{
+ document.querySelectorAll("#models [data-model]").forEach(card=>{card.dataset.selectionType="set";card.querySelectorAll(".colorPick").forEach(x=>x.checked=true);const q=card.querySelector(".modelQty");if(q)q.value="1";card.querySelector(".details").classList.add("open");});
+ updateSelectionSummary();
+});
+$("clearSelections").addEventListener("click",()=>{
+ document.querySelectorAll("#models [data-model]").forEach(card=>{card.dataset.selectionType="three";card.querySelectorAll(".colorPick").forEach(x=>x.checked=false);});
+ updateSelectionSummary();
+});
+$("multiInterestForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const selected=[];
+ document.querySelectorAll("#models [data-model]").forEach(card=>{
+  const quantity=Number(card.querySelector(".modelQty")?.value||1);
+  card.querySelectorAll(".colorPick:checked").forEach(ch=>selected.push({
+   model_id:card.dataset.model,color:ch.dataset.color,quantity,
+   selection_type:card.dataset.selectionType==="set"?"set":"three"
+  }));
+ });
+ const status=$("multiFormStatus"),btn=e.target.querySelector('button[type="submit"]'),fd=new FormData(e.target);
+ if(!selected.length){status.textContent="اختر موديلًا ولونًا واحدًا على الأقل.";return;}
+ if(selected.some(x=>!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>10000)){status.textContent="راجع عدد الثريهات؛ يجب أن يكون عددًا صحيحًا موجبًا.";return;}
+ btn.disabled=true;status.textContent="جارٍ إرسال كل الأصناف في طلب واحد...";
+ try{
+  const result=await api("interest",{items:selected,contact_name:String(fd.get("contact_name")||""),contact_phone:String(fd.get("contact_phone")||""),notes:String(fd.get("notes")||"")});
+  status.textContent="تم إرسال طلب الاهتمام بالكامل بنجاح. عدد المقاسات المسجلة: "+Number(result.line_count||0)+". سيظهر للمندوب كمجموعة واحدة للمراجعة.";
+  e.target.reset();
+  document.querySelectorAll("#models [data-model]").forEach(card=>{card.dataset.selectionType="three";card.querySelectorAll(".colorPick").forEach(x=>x.checked=false);if(card.querySelector(".modelQty"))card.querySelector(".modelQty").value="1";});
+  updateSelectionSummary();
+ }catch(err){
+  const c=err.message;
+  status.textContent=c==="duplicate_model_cooldown"?"تم إرسال طلب لهذا الموديل مؤخرًا. حاول بعد انتهاء مهلة التكرار.":c==="phone_rate_limit"?"وصلت للحد المسموح من الطلبات لهذا الرقم خلال 24 ساعة.":c==="link_expired_or_invalid"?"انتهت صلاحية الرابط. اطلب رابطًا جديدًا من المندوب.":"تعذر إرسال الطلب بالكامل. لم يتم تسجيل جزء من الأصناف؛ راجع البيانات وحاول مرة أخرى.";
+ }finally{btn.disabled=false;}
+});
 $("shareCatalog").addEventListener("click",()=>{const url=location.href;const message="كتالوج DEVANTO — تصفح الموديلات والألوان والمقاسات من هنا: "+url;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener");});
 $("shareFavorites").addEventListener("click",()=>{const favs=getFavs(),chosen=models.filter(m=>favs.has(m.id));if(!chosen.length){say("لم تضف أي موديل إلى المفضلة بعد.",true);return;}const names=chosen.map(m=>"• "+m.model_name+" ("+m.model_code+")").join("\\n");const message="الموديلات التي اخترتها من كتالوج DEVANTO:\\n"+names+"\\nرابط الكتالوج: "+location.href;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener");});
 init().catch(()=>say("تعذر تحميل الكتالوج. تحقق من الرابط أو اطلب رابطًا جديدًا من المندوب.",true));
