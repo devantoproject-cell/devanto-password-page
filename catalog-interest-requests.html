@@ -9,7 +9,7 @@
 </style></head>
 <body>
 <header class="top"><div><b>DEVANTO · طلبات اهتمام الكتالوج</b><div class="muted" style="color:#d8e3f2" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./admin.html">لوحة المسؤول</a><button class="danger" id="logout">خروج</button></div></header>
-<main class="wrap"><h2>طلبات اهتمام العملاء</h2><div class="muted">كل طلب متعدد يظهر كوحدة واحدة، ويمكن إسناده لحسابك كمندوب أو لحساب مندوب نشط آخر، ثم مراجعته بالكامل.</div><div id="status" class="notice">جارٍ تحميل الطلبات...</div><section class="panel"><div class="actions-row"><button id="refresh" class="primary">تحديث الطلبات</button></div><div id="interestRequests" class="empty">جارٍ التحميل...</div></section></main>
+<main class="wrap"><h2>طلبات اهتمام العملاء</h2><div class="muted">كل طلب متعدد يظهر كوحدة واحدة، ويمكن إسناده إلى حسابك كأدمن أو حسابك كمندوب، ثم مراجعته بالكامل.</div><div id="status" class="notice">جارٍ تحميل الطلبات...</div><section class="panel"><div class="actions-row"><button id="refresh" class="primary">تحديث الطلبات</button></div><div id="interestRequests" class="empty">جارٍ التحميل...</div></section></main>
 <script>
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id);
