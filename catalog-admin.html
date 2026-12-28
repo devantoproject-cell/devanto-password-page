@@ -47,10 +47,22 @@ async function loadReps(){
 }
 async function loadInterestRequests(){
  const host=$("interestRequests");host.innerHTML='<div class="empty">جارٍ تحميل الطلبات...</div>';
- const {data,error}=await db.from("interest_requests").select("id,created_at,status,customer_name,customer_phone,color,size,quantity,notes,assigned_rep_id,review_notes,catalogs(name),product_models(model_code,model_name)").order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await db.from("interest_requests")
+  .select("id,request_group_id,selection_type,bundle_quantity,created_at,status,customer_name,customer_phone,color,size,quantity,notes,assigned_rep_id,review_notes,catalogs(name),product_models(model_code,model_name)")
+  .order("created_at",{ascending:false}).limit(500);
  if(error){host.innerHTML='<div class="empty">تعذر تحميل الطلبات: '+esc(error.message)+'</div>';return;}
  if(!data?.length){host.innerHTML='<div class="empty">لا توجد طلبات اهتمام حتى الآن.</div>';return;}
- host.innerHTML=data.map(r=>'<article class="model" style="display:block;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(r.product_models?.model_name||r.product_models?.model_code||"موديل")+' · '+esc(r.product_models?.model_code||"")+'</b><span class="pill">'+esc(statusLabel(r.status))+'</span></div><small>'+esc(r.catalogs?.name||"كتالوج")+' · '+esc(new Date(r.created_at).toLocaleString("ar-EG"))+'</small><div class="muted">العميل: '+esc(r.customer_name)+' · '+esc(r.customer_phone)+'<br>اللون/المقاس: '+esc(r.color)+' / '+esc(r.size)+' · الكمية: '+Number(r.quantity)+'</div>'+(r.notes?'<div class="muted">ملاحظات العميل: '+esc(r.notes)+'</div>':'')+'<div class="actions-row">'+(r.status==="pending"?'<select class="field repAssign" data-id="'+esc(r.id)+'" style="max-width:280px"><option value="">اختر المندوب للتعيين</option>'+repRows.map(x=>'<option value="'+esc(x.user_id)+'" '+(r.assigned_rep_id===x.user_id?"selected":"")+'>'+esc("مندوب · "+x.user_id.slice(0,8))+'</option>').join("")+'</select><button class="primary assignRequest" data-id="'+esc(r.id)+'">تعيين المندوب</button><button class="link reviewRequest" data-id="'+esc(r.id)+'" data-decision="approved">موافقة</button><button class="danger reviewRequest" data-id="'+esc(r.id)+'" data-decision="rejected">رفض</button>':(r.assigned_rep_id?'<span class="pill">المندوب: '+esc(r.assigned_rep_id.slice(0,8))+'</span>':'') )+'</div></article>').join("");
+ const groups=new Map();
+ for(const r of data){const key=r.request_group_id||r.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ host.innerHTML=[...groups.entries()].map(([key,rows])=>{
+  const first=rows[0],lines=new Map();
+  for(const r of rows){const k=(r.product_models?.model_name||r.product_models?.model_code||"موديل")+"|"+r.color;
+   if(!lines.has(k))lines.set(k,{model:r.product_models?.model_name||r.product_models?.model_code||"موديل",code:r.product_models?.model_code||"",color:r.color,sizes:[],qty:r.bundle_quantity||r.quantity,selection:r.selection_type||"three"});
+   lines.get(k).sizes.push(r.size);
+  }
+  const detail=[...lines.values()].map(x=>'<div class="muted" style="margin:8px 0"><b>'+esc(x.model)+' · '+esc(x.code)+'</b><br>'+esc(x.color)+' — المقاسات: '+x.sizes.map(esc).join("، ")+' · '+Number(x.qty)+' '+(x.selection==="set"?"طقم":"ثري")+'</div>').join("");
+  return '<article class="model" style="display:block;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>طلب اهتمام متعدد · '+rows.length+' مقاس</b><span class="pill">'+esc(statusLabel(first.status))+'</span></div><small>'+esc(first.catalogs?.name||"كتالوج")+' · '+esc(new Date(first.created_at).toLocaleString("ar-EG"))+'</small><div class="muted">العميل: '+esc(first.customer_name)+' · '+esc(first.customer_phone)+'</div>'+detail+(first.notes?'<div class="muted">ملاحظات العميل: '+esc(first.notes)+'</div>':'')+'<div class="actions-row">'+(first.status==="pending"?'<select class="field repAssign" data-id="'+esc(first.id)+'" style="max-width:280px"><option value="">اختر المندوب للتعيين</option>'+repRows.map(x=>'<option value="'+esc(x.user_id)+'" '+(first.assigned_rep_id===x.user_id?"selected":"")+'>'+esc("مندوب · "+x.user_id.slice(0,8))+'</option>').join("")+'</select><button class="primary assignRequest" data-id="'+esc(first.id)+'">تعيين الطلب بالكامل</button><button class="link reviewRequest" data-id="'+esc(first.id)+'" data-decision="approved">موافقة على الطلب بالكامل</button><button class="danger reviewRequest" data-id="'+esc(first.id)+'" data-decision="rejected">رفض الطلب بالكامل</button>':(first.assigned_rep_id?'<span class="pill">المندوب: '+esc(first.assigned_rep_id.slice(0,8))+'</span>':""))+'</div></article>';
+ }).join("");
 }
 async function loadCatalogAnalytics(){
  const [v,fav,req]=await Promise.all([
