@@ -40,7 +40,8 @@ async function load(){
    fetchAllRows(db.from("vehicle_stock").select("vehicle_id,variant_id,quantity,reserved_return_quantity,product_variants(color,size,product_models(model_name,model_code))").order("vehicle_id").order("variant_id")),
    fetchAllRows(db.from("loading_requests").select("id,request_number,status,created_at,vehicle_id,notes,rejection_reason,cancellation_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
    fetchAllRows(db.from("inventory_counts").select("id,warehouse_type,vehicle_id,status,created_at,submitted_at,review_reason").order("created_at",{ascending:false}).order("id",{ascending:false})),
-   fetchAllRows(db.from("factory_return_requests").select("id,request_number,status,reason,rejection_reason,created_at,vehicle_id,factory_return_request_items(id,variant_id,quantity)").order("created_at",{ascending:false}).order("id",{ascending:false})),\n   fetchAllRows(db.from("factory_stock_movements").select("id"))
+   fetchAllRows(db.from("factory_return_requests").select("id,request_number,status,reason,rejection_reason,created_at,vehicle_id,factory_return_request_items(id,variant_id,quantity)").order("created_at",{ascending:false}).order("id",{ascending:false})),
+   fetchAllRows(db.from("factory_stock_movements").select("id"))
   ]);
   const labels=["السيارات","الأصناف","الموديلات","الأسعار الموحدة","مخزون المصنع","مخزون السيارات","طلبات التحميل","الجرد","مرتجعات المصنع","حركات مخزون المصنع"];
   results.forEach((x,i)=>{if(x.error)throw new Error("تعذر تحميل "+labels[i]+": "+x.error.message);});
@@ -70,7 +71,8 @@ async function load(){
   $("returnVehicle").innerHTML=$("loadVehicle").innerHTML;
   $("returnVariant").innerHTML='<option value="">اختر الصنف</option>'+variants.map(x=>'<option value="'+esc(x.id)+'">'+esc(variantName(x.id))+'</option>').join("");
   $("priceModel").innerHTML='<option value="">اختر الموديل</option>'+models.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.model_name||x.model_code)+'</option>').join("");
-  renderBasePrices();\n  renderOpeningStock();
+  renderBasePrices();
+  renderOpeningStock();
   $("priceModel").onchange=()=>{const p=modelPrices.find(x=>x.model_id===$("priceModel").value&&x.is_active);$("baseCashPrice").value=p?.cash_price??"";$("baseCreditPrice").value=p?.credit_price??"";$("basePriceReason").value="";};
   $("returnVariant").innerHTML='<option value="">اختر الصنف</option>'+variants.map(x=>'<option value="'+esc(x.id)+'">'+esc(variantName(x.id))+'</option>').join("");
   say("تم تحميل قسم المخازن والسيارات. عمليات اعتماد الجرد والمرتجعات وتأكيد الاستلام لا تُنفذ إلا بعد تأكيد مسؤول النظام.");
