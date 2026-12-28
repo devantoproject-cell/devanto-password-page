@@ -39,21 +39,19 @@ async function loadModels(){const {data,error}=await db.from("product_models").s
 async function loadCatalogs(){const {data,error}=await db.from("catalogs").select("id,name,catalog_type,starts_at,ends_at,is_active,created_at,catalog_items(count)").order("created_at",{ascending:false});if(error){$("catalogList").textContent="تعذر تحميل الكتالوجات: "+error.message;return;}const rows=data||[];$("catalogCount").textContent=rows.length;$("catalogList").innerHTML=rows.length?rows.map(x=>'<div class="model" style="margin:8px 0;justify-content:space-between"><span><b>'+esc(x.name)+'</b><small>'+esc(({seasonal:"موسمي",new:"وصل حديثًا",clearance:"تصفية",general:"عام"})[x.catalog_type]||x.catalog_type)+' · '+((x.catalog_items||[])[0]?.count||0)+' موديل · '+esc(x.starts_at||"بلا بداية")+' إلى '+esc(x.ends_at||"بلا نهاية")+'</small></span><span class="pill">'+(x.is_active?"نشط":"موقوف")+'</span></div>').join(""):'<div class="empty">لم يتم إنشاء كتالوجات بعد.</div>';}
 
 async function loadCatalogAnalytics(){
- const [v,fav,req,cats]=await Promise.all([
-  db.from("catalog_views").select("catalog_id,event_type").eq("event_type","catalog_open").limit(5000),
+ const [v,fav,req]=await Promise.all([
+  db.from("catalog_views").select("model_id,event_type,product_models(model_name,model_code)").eq("event_type","model_view").not("model_id","is",null).limit(5000),
   db.from("favorites").select("model_id,product_models(model_name,model_code)").limit(5000),
-  db.from("interest_requests").select("color,size,model_id,product_models(model_name,model_code)").limit(5000),
-  db.from("catalogs").select("id,name")
+  db.from("interest_requests").select("color,size,model_id,product_models(model_name,model_code)").limit(5000)
  ]);
  const summarize=(rows,keyFn)=>{const map=new Map();for(const x of rows||[]){const k=keyFn(x);if(!k)continue;const prev=map.get(k)||{label:k,count:0};prev.count++;map.set(k,prev);}return [...map.values()].sort((a,b)=>b.count-a.count).slice(0,5);};
  const label=x=>x.product_models?.model_name||x.product_models?.model_code||"موديل";
- const catNames=new Map((cats.data||[]).map(x=>[x.id,x.name]));
- const views=summarize(v.data||[],x=>catNames.get(x.catalog_id)||"كتالوج");
+ const views=summarize(v.data||[],x=>label(x));
  const favs=summarize(fav.data||[],x=>label(x));
  const reqs=summarize(req.data||[],x=>label(x));
  const vars=summarize(req.data||[],x=>[x.color,x.size].filter(Boolean).join(" / "));
  const render=(id,rows,err)=>$(id).innerHTML=err?"تعذر تحميل الإحصائية: "+esc(err.message):(rows.length?rows.map((x,i)=>(i+1)+". "+esc(x.label)+" — "+x.count).join("<br>"):"لا توجد بيانات مسجلة بعد.");
- render("topViewed",views,v.error||cats.error);render("topFavorited",favs,fav.error);render("topRequested",reqs,req.error);render("topVariants",vars,req.error);
+ render("topViewed",views,v.error);render("topFavorited",favs,fav.error);render("topRequested",reqs,req.error);render("topVariants",vars,req.error);
 }
 async function loadStats(){const tables=["public_links","interest_requests","catalog_views"];const ids=["linkCount","interestCount","viewCount"];for(let i=0;i<tables.length;i++){const {count,error}=await db.from(tables[i]).select("id",{count:"exact",head:true});$(ids[i]).textContent=error?"—":(count??0);}}
 async function saveCatalog(){const name=$("name").value.trim();const ids=[...$("models").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);if(!name){$("status").textContent="اكتب اسم الكتالوج أولًا.";return;}if(!ids.length){$("status").textContent="اختر موديلًا واحدًا على الأقل.";return;}if($("starts").value&&$("ends").value&&$("ends").value<$("starts").value){$("status").textContent="تاريخ النهاية يجب ألا يسبق تاريخ البداية.";return;}const btn=$("saveCatalog");btn.disabled=true;btn.textContent="جارٍ الحفظ...";const {data,error}=await db.rpc("admin_create_catalog",{p_name:name,p_catalog_type:$("kind").value,p_starts_at:$("starts").value||null,p_ends_at:$("ends").value||null,p_description:$("description").value.trim()||null,p_model_ids:ids});btn.disabled=false;btn.textContent="حفظ الكتالوج والموديلات المختارة";if(error){$("status").textContent="لم يتم الحفظ: "+error.message;$("status").className="notice error";return;}$("status").textContent="تم إنشاء الكتالوج وربط "+ids.length+" موديل بنجاح. رقم الكتالوج: "+data;$("status").className="notice";$("name").value="";$("description").value="";$("starts").value="";$("ends").value="";$("models").querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);await loadCatalogs();}
