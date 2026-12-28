@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10213d"><title>DEVANTO | طلبات اهتمام الكتالوج</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172b4d;font-family:Tahoma,Arial,sans-serif}.top{background:#10213d;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}a,button{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer;text-decoration:none;background:#eaf2ff;color:#1458a6}.danger{background:#8f2e2e;color:#fff}.primary{background:#176b4e;color:#fff}.wrap{max-width:1000px;margin:24px auto;padding:0 15px}.panel{background:#fff;border:1px solid #dce5f2;border-radius:15px;padding:17px;margin:15px 0;box-shadow:0 5px 18px #14213d08}.muted{font-size:12px;color:#718097;line-height:1.9;margin-top:6px}.notice{padding:13px 15px;border-radius:11px;background:#fff4df;color:#875b0b;font-size:13px;line-height:1.9;margin:16px 0;border:1px solid #f0dfb8}.error{background:#fff0ef;color:#9a3029;border-color:#f0d1ce}.empty{padding:18px;text-align:center;color:#718097;font-size:13px}.request{border:1px solid #e0e7f0;border-radius:12px;padding:14px;margin:12px 0;background:#fff}.request-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f1f3f7;color:#748197;font-size:10px}.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.repAssign{max-width:340px;padding:10px;border:1px solid #cbd7e7;border-radius:9px;background:#fff;font:inherit;color:#172b4d}.line{padding:8px 0;border-bottom:1px solid #edf1f6}
+</style></head>
+<body>
+<header class="top"><div><b>DEVANTO · طلبات اهتمام الكتالوج</b><div class="muted" style="color:#d8e3f2" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./admin.html">لوحة المسؤول</a><button class="danger" id="logout">خروج</button></div></header>
+<main class="wrap"><h2>طلبات اهتمام العملاء</h2><div class="muted">كل طلب متعدد يظهر كوحدة واحدة، ويمكن إسناده لحسابك كمندوب أو لحساب مندوب نشط آخر، ثم مراجعته بالكامل.</div><div id="status" class="notice">جارٍ تحميل الطلبات...</div><section class="panel"><div class="actions-row"><button id="refresh" class="primary">تحديث الطلبات</button></div><div id="interestRequests" class="empty">جارٍ التحميل...</div></section></main>
+<script>
+const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function say(t,bad=false){$("status").textContent=t;$("status").className=bad?"notice error":"notice";}
+function statusLabel(s){return ({pending:"بانتظار المراجعة",approved:"تمت الموافقة",rejected:"مرفوض",converted:"تحول لأمر بيع",cancelled:"ملغي"})[s]||s;}
+let assignees=[];
+async function guard(){const {data:{user},error}=await db.auth.getUser();if(error||!user){location.replace("./app.html");return false;}const {data:p,error:pe}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();if(pe||!p||p.role!=="admin"||p.is_active!==true||p.is_deleted===true){await db.auth.signOut();location.replace("./app.html");return false;}$("identity").textContent="مسؤول النظام · "+(user.email||"");return true;}
+async function loadAssignees(){const {data,error}=await db.rpc("admin_list_catalog_interest_assignees");if(error)throw error;assignees=data||[];}
+async function loadInterestRequests(){
+ const host=$("interestRequests");host.innerHTML='<div class="empty">جارٍ تحميل الطلبات...</div>';
+ const {data,error}=await db.from("interest_requests").select("id,request_group_id,selection_type,bundle_quantity,created_at,status,customer_name,customer_phone,color,size,quantity,notes,assigned_rep_id,review_notes,catalogs(name),product_models(model_code,model_name)").order("created_at",{ascending:false}).limit(1000);
+ if(error){host.innerHTML='<div class="empty">تعذر تحميل الطلبات: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){host.innerHTML='<div class="empty">لا توجد طلبات اهتمام حتى الآن.</div>';return;}
+ const groups=new Map();for(const r of data){const key=r.request_group_id||r.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ host.innerHTML=[...groups.entries()].map(([key,rows])=>{
+  const first=rows[0],lines=new Map();
+  for(const r of rows){const k=(r.product_models?.model_name||r.product_models?.model_code||"موديل")+"|"+r.color;if(!lines.has(k))lines.set(k,{model:r.product_models?.model_name||r.product_models?.model_code||"موديل",code:r.product_models?.model_code||"",color:r.color,sizes:[],qty:r.bundle_quantity||r.quantity,selection:r.selection_type||"three"});lines.get(k).sizes.push(r.size);}
+  const detail=[...lines.values()].map(x=>'<div class="line"><b>'+esc(x.model)+' · '+esc(x.code)+'</b><div class="muted">'+esc(x.color)+' — المقاسات: '+x.sizes.map(esc).join("، ")+' · '+Number(x.qty)+' '+(x.selection==="set"?"طقم":"ثري")+'</div></div>').join("");
+  const options=assignees.map(x=>'<option value="'+esc(x.user_id)+'" '+(first.assigned_rep_id===x.user_id?"selected":"")+'>'+esc(x.display_label+" · "+x.email)+'</option>').join("");
+  return '<article class="request"><div class="request-head"><b>طلب اهتمام متعدد · '+rows.length+' مقاس</b><span class="pill">'+esc(statusLabel(first.status))+'</span></div><div class="muted">'+esc(first.catalogs?.name||"كتالوج")+' · '+esc(new Date(first.created_at).toLocaleString("ar-EG"))+'</div><div class="muted">العميل: '+esc(first.customer_name)+' · '+esc(first.customer_phone)+'</div>'+detail+(first.notes?'<div class="muted">ملاحظات العميل: '+esc(first.notes)+'</div>':"")+(first.review_notes?'<div class="muted">ملاحظات المراجعة: '+esc(first.review_notes)+'</div>':"")+(first.status==="pending"?'<div class="actions-row"><select class="repAssign"><option value="">اختر حساب التعيين</option>'+options+'</select><button class="primary assignRequest" data-id="'+esc(first.id)+'">تعيين الطلب بالكامل</button><button class="reviewRequest" data-id="'+esc(first.id)+'" data-decision="approved">موافقة على الطلب بالكامل</button><button class="danger reviewRequest" data-id="'+esc(first.id)+'" data-decision="rejected">رفض الطلب بالكامل</button></div>':(first.assigned_rep_id?'<div class="muted">تم الإسناد إلى الحساب: '+esc(first.assigned_rep_id.slice(0,8))+'</div>':""))+'</article>';
+ }).join("");
+}
+async function init(){if(!await guard())return;try{await loadAssignees();await loadInterestRequests();say("تم تحميل طلبات الاهتمام وحسابات التعيين.");}catch(e){say("تعذر تحميل الصفحة: "+(e.message||String(e)),true);}}
+$("interestRequests").addEventListener("click",async ev=>{
+ const assign=ev.target.closest(".assignRequest");
+ if(assign){const card=assign.closest(".request"),rep=card.querySelector(".repAssign")?.value;if(!rep){say("اختر حساب التعيين أولًا.",true);return;}assign.disabled=true;try{const {error}=await db.rpc("admin_assign_catalog_interest_request",{p_request_id:assign.dataset.id,p_rep_user_id:rep});if(error)throw error;say("تم تعيين الطلب بالكامل بنجاح.");await loadInterestRequests();}catch(e){say("تعذر تعيين الطلب: "+e.message,true);}finally{assign.disabled=false;}return;}
+ const review=ev.target.closest(".reviewRequest");if(review){const note=prompt(review.dataset.decision==="approved"?"ملاحظة (اختياري):":"سبب الرفض (اختياري):");if(note===null)return;review.disabled=true;try{const {error}=await db.rpc("review_catalog_interest_request",{p_request_id:review.dataset.id,p_decision:review.dataset.decision,p_review_notes:note.trim()||null});if(error)throw error;say("تم تحديث حالة طلب الاهتمام.");await loadInterestRequests();}catch(e){say("تعذر تحديث الطلب: "+e.message,true);}finally{review.disabled=false;}}
+});
+$("refresh").addEventListener("click",async()=>{try{await loadAssignees();await loadInterestRequests();say("تم تحديث الطلبات.");}catch(e){say("تعذر التحديث: "+e.message,true);}});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.replace("./app.html");});
+init();
+</script></body></html>
