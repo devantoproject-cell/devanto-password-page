@@ -31,6 +31,7 @@ function getVisitor(){let v=localStorage.getItem("devanto_catalog_visitor_v1");i
 function favKey(){return "devanto_catalog_favs_"+catalogId;}
 function getFavs(){try{return new Set(JSON.parse(localStorage.getItem(favKey())||"[]"));}catch{return new Set();}}
 async function api(action,extra={}){const res=await fetch("https://zigmswmjgfriacjgafiu.supabase.co/functions/v1/catalog-public",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC"},body:JSON.stringify({action,token,...extra})});const out=await res.json();if(!res.ok||!out.ok)throw Object.assign(new Error(out.code||"request_failed"),{data:out,status:res.status});return out;}
+async function trackEvent(event_type,model_id){let last;for(let attempt=0;attempt<2;attempt++){try{return await api("event",{event_type,...(model_id?{model_id}:{}),visitor_key:visitor});}catch(e){last=e;if(attempt===0)await new Promise(r=>setTimeout(r,700));}}say("تعذر تسجيل المشاهدة في الإحصائيات: "+(last?.message||"خطأ اتصال"),true);return null;}
 function render(){
  const favs=getFavs();
  $("models").innerHTML=models.length?models.map(m=>{
@@ -62,12 +63,12 @@ function updateSelectionSummary(){
   });
  });
  $("selectionSummary").textContent=colors?("تم اختيار "+colors+" ثري · إجمالي القطع: "+pieces+" قطعة تقريبًا، قبل مراجعة المندوب."):"لم يتم اختيار أصناف بعد.";
-}async function init(){if(!token){say("الرابط غير صحيح.",true);return;}visitor=getVisitor();const out=await api("resolve");catalogId=out.catalog.id;$("name").textContent=out.catalog.name;models=out.models||[];render();say("يمكنك تصفح الموديلات وإضافتها للمفضلة أو إرسال طلب اهتمام. الأسعار غير معروضة.");api("event",{event_type:"catalog_open",visitor_key:visitor}).catch(()=>{});}
+}async function init(){if(!token){say("الرابط غير صحيح.",true);return;}visitor=getVisitor();const out=await api("resolve");catalogId=out.catalog.id;$("name").textContent=out.catalog.name;models=out.models||[];render();say("يمكنك تصفح الموديلات وإضافتها للمفضلة أو إرسال طلب اهتمام. الأسعار غير معروضة.");trackEvent("catalog_open");}
 $("models").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-action]");if(!b)return;
  const card=b.closest("[data-model]"),id=card?.dataset.model;if(!id)return;
  const action=b.dataset.action;
- if(action==="details"){const d=card.querySelector(".details");const opening=!d.classList.contains("open");d.classList.toggle("open",opening);b.textContent=opening?"إخفاء الاختيارات":"اختيار الألوان";if(opening)api("event",{event_type:"model_view",model_id:id,visitor_key:visitor}).catch(()=>{});}
+ if(action==="details"){const d=card.querySelector(".details");const opening=!d.classList.contains("open");d.classList.toggle("open",opening);b.textContent=opening?"إخفاء الاختيارات":"اختيار الألوان";if(opening)trackEvent("model_view",id);}
  if(action==="favorite"){const favs=getFavs(),enabled=!favs.has(id);b.disabled=true;try{await api("favorite",{model_id:id,visitor_key:visitor,enabled});if(enabled)favs.add(id);else favs.delete(id);localStorage.setItem(favKey(),JSON.stringify([...favs]));b.classList.toggle("active",enabled);b.textContent=enabled?"♥ إزالة من المفضلة":"♡ أضف للمفضلة";}catch(err){say("تعذر تحديث المفضلة. حاول مرة أخرى.",true);}finally{b.disabled=false;}}
  if(action==="select-set"){card.dataset.selectionType="set";card.querySelectorAll(".colorPick").forEach(x=>x.checked=true);updateSelectionSummary();}
  if(action==="clear-model"){card.dataset.selectionType="three";card.querySelectorAll(".colorPick").forEach(x=>x.checked=false);updateSelectionSummary();}
