@@ -73,7 +73,7 @@ async function loadTargets(){
  ]);
  if(usersResult.error)throw usersResult.error;if(usersResult.data?.error)throw new Error(usersResult.data.error);
  if(targetResult.error)throw targetResult.error;
- const reps=(usersResult.data?.users||[]).filter(x=>x.role==="rep"&&x.is_active&&!x.is_deleted);
+ const reps=(usersResult.data?.users||[]).filter(x=>(x.role==="rep"||x.role==="admin")&&x.is_active&&!x.is_deleted);
  const byId=new Map(reps.map(x=>[x.id,x.email||x.full_name||x.id]));
  $("targetRep").innerHTML='<option value="">اختر المندوب</option>'+reps.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.email||x.full_name||x.id)+'</option>').join("");
  $("targetFrom").value=today();
