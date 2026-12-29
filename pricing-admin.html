@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><title>DEVANTO | الأسعار والخصومات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:18px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:1180px;margin:22px auto;padding:0 14px}.back,button{display:inline-block;border:0;border-radius:10px;padding:10px 14px;background:#176b4e;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}.back{margin-bottom:14px}.muted-btn{background:#52665c}.danger{background:#9a3029}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px;margin:12px 0}.error{background:#fff0ef;color:#9a3029}.panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px;margin:14px 0}.panel h2{font-size:17px;margin:0 0 12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#dfe9e3;color:#17352c}.tabs button.active{background:#176b4e;color:#fff}.section{display:none}.section.active{display:block}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}td,th{text-align:right;padding:10px;border-bottom:1px solid #e8eeea;vertical-align:middle}th{color:#62736a}.fieldgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.field label{display:block;font-size:12px;color:#62736a;margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font-size:15px;background:white;color:#17352c}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ef;font-size:11px}.hint{font-size:12px;color:#718078;line-height:1.8}.priceform{display:grid;grid-template-columns:1fr 130px 130px minmax(150px,1fr) auto;gap:8px;align-items:end;min-width:800px}.priceform input{width:100%;padding:9px;border:1px solid #cbd8d0;border-radius:8px}.empty{padding:18px;color:#718078;text-align:center}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><button class="muted-btn" id="refresh">تحديث البيانات</button></header>
+<main class="wrap"><a class="back" href="./admin.html">العودة للوحة الأدمن</a>
+<div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب...</div>
+<nav class="tabs">
+<button class="active" data-tab="base">الأسعار الأساسية</button>
+<button data-tab="customer">أسعار العملاء</button>
+<button data-tab="discounts">طلبات الخصم</button>
+<button data-tab="logs">سجل التغييرات</button>
+</nav>
+<section id="base" class="section active panel"><h2>الأسعار الأساسية الموحدة</h2><p class="hint">تعديل السعر النقدي والآجل للموديل. كل تعديل يتطلب سببًا ويسجل في سجل المراجعة. لن يتم تغيير أسعار أي موديل بمجرد فتح الصفحة.</p><div class="tablewrap" id="baseRows"></div></section>
+<section id="customer" class="section panel"><h2>أسعار خاصة بالعملاء</h2><p class="hint">تحديد سعر نقدي وآجل خاص بعميل وموديل، مع حفظ سجل مستقل للتعديل.</p>
+<div class="fieldgrid">
+<div class="field"><label for="customerId">العميل</label><select id="customerId"><option value="">اختر العميل</option></select></div>
+<div class="field"><label for="modelId">الموديل</label><select id="modelId"><option value="">اختر الموديل</option></select></div>
+<div class="field"><label for="customerCash">السعر النقدي</label><input id="customerCash" type="number" min="0.01" step="0.01"></div>
+<div class="field"><label for="customerCredit">السعر الآجل</label><input id="customerCredit" type="number" min="0.01" step="0.01"></div>
+<div class="field"><label for="customerReason">سبب التعديل</label><input id="customerReason" type="text" minlength="3" maxlength="300" placeholder="سبب واضح للتسعير"></div>
+</div><button id="saveCustomerPrice">حفظ السعر الخاص</button>
+<div class="tablewrap" id="customerRows" style="margin-top:14px"></div></section>
+<section id="discounts" class="section panel"><h2>طلبات الخصم</h2><p class="hint">اعتماد أو رفض الطلبات المعلقة. لا يمكن للأدمن اعتماد طلب أنشأه بنفسه، ويُعاد التحقق من السعر الأساسي عند الاعتماد.</p><div class="tablewrap" id="discountRows"></div><p class="hint">إنشاء طلب خصم يتم من حساب المندوب عبر صفحة <a href="./discount-request.html">تقديم طلب خصم</a>.</p></section>
+<section id="logs" class="section panel"><h2>سجل تغييرات الأسعار الأساسية</h2><div class="tablewrap" id="baseLogs"></div><h2 style="margin-top:24px">سجل أسعار العملاء</h2><div class="tablewrap" id="customerLogs"></div></section>
+</main>
+<script>
+const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id), msg=(t,e=false)=>{$("message").textContent=t;$("message").className=e?"notice error":"notice";};
+let user=null,models=[],customers=[],basePrices=[],customerPrices=[],discounts=[],baseLogs=[],customerLogs=[];
+const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
+const date=s=>s?new Date(s).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"}):"—";
+const status=s=>({pending:"قيد المراجعة",approved:"معتمد",rejected:"مرفوض",consumed:"استخدم في فاتورة",cancelled:"ملغي"}[s]||s||"—");
+function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+headers.length+'" class="empty">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
+async function rows(q){const all=[];for(let i=0;;i+=1000){const {data,error}=await q.range(i,i+999);if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)break;}return all;}
+async function load(){
+ $("refresh").disabled=true;
+ try{
+  const {data:{user:u},error:ue}=await db.auth.getUser();if(ue||!u)throw new Error("انتهت الجلسة؛ سجّل الدخول مرة أخرى.");
+  const {data:role,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",u.id).maybeSingle();
+  if(re||!role||role.role!=="admin"||role.is_active!==true||role.is_deleted===true)throw new Error("هذه الصفحة لمسؤول النظام النشط فقط.");
+  user=u;$("identity").textContent="مسؤول النظام · "+(u.email||"");
+  const results=await Promise.all([
+   rows(db.from("product_models").select("id,model_code,model_name,is_active,product_model_prices(id,cash_price,credit_price,is_active,updated_at)").order("model_name")),
+   rows(db.from("customers").select("id,customer_code,name,status").eq("status","active").order("name")),
+   rows(db.from("customer_model_prices").select("id,customer_id,model_id,cash_price,credit_price,is_active,created_at").order("created_at",{ascending:false})),
+   rows(db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_by,requested_at,status,decision_reason").order("requested_at",{ascending:false})),
+   rows(db.from("product_model_price_change_log").select("id,model_id,old_cash_price,old_credit_price,new_cash_price,new_credit_price,reason,created_at").order("created_at",{ascending:false})),
+   rows(db.from("customer_model_price_change_log").select("id,customer_id,model_id,old_cash_price,old_credit_price,new_cash_price,new_credit_price,reason,created_at").order("created_at",{ascending:false})),
+   rows(db.from("product_variants").select("id,color,size,product_models(model_name,model_code)").order("id"))
+  ]);
+  [models,customers,customerPrices,discounts,baseLogs,customerLogs,variants]=results;
+  render();
+  msg("تم تحميل الأسعار والخصومات وسجلات المراجعة دون تغيير أي بيانات.");
+ }catch(e){msg(e.message||"تعذر تحميل البيانات.",true);}
+ finally{$("refresh").disabled=false;}
+}
+let variants=[];
+function modelName(id){const m=models.find(x=>x.id===id);return m?(m.model_name+" · "+m.model_code):"موديل غير معروف";}
+function customerName(id){return customers.find(x=>x.id===id)?.name||"عميل غير معروف";}
+function variantName(id){const v=variants.find(x=>x.id===id),m=v?.product_models||{};return [m.model_name||m.model_code,v?.color,v?.size].filter(Boolean).join(" · ")||"صنف غير معروف";}
+function render(){
+ $("baseRows").innerHTML=table(["الموديل","السعر النقدي الحالي","السعر الآجل الحالي","آخر تحديث","تعديل السعر"],models.filter(m=>m.is_active).map(m=>{
+  const p=(m.product_model_prices||[]).find(x=>x.is_active)||null;
+  return '<tr><td><b>'+esc(m.model_name)+'</b><div class="hint">'+esc(m.model_code)+'</div></td><td>'+money(p?.cash_price)+'</td><td>'+money(p?.credit_price)+'</td><td>'+date(p?.updated_at)+'</td><td><div class="priceform"><span class="hint">سعر جديد</span><input id="cash-'+m.id+'" type="number" min="0.01" step="0.01" value="'+(p?esc(p.cash_price):"")+'" placeholder="نقدي"><input id="credit-'+m.id+'" type="number" min="0.01" step="0.01" value="'+(p?esc(p.credit_price):"")+'" placeholder="آجل"><input id="reason-'+m.id+'" type="text" minlength="3" maxlength="300" placeholder="سبب التعديل"><button data-save-base="'+m.id+'">حفظ</button></div></td></tr>';
+ }));
+ $("customerId").innerHTML='<option value="">اختر العميل</option>'+customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' · '+esc(c.customer_code)+'</option>').join("");
+ $("modelId").innerHTML='<option value="">اختر الموديل</option>'+models.filter(m=>m.is_active).map(m=>'<option value="'+m.id+'">'+esc(m.model_name)+' · '+esc(m.model_code)+'</option>').join("");
+ $("customerRows").innerHTML=table(["العميل","الموديل","النقدي","الآجل","الحالة"],customerPrices.map(p=>'<tr><td>'+esc(customerName(p.customer_id))+'</td><td>'+esc(modelName(p.model_id))+'</td><td>'+money(p.cash_price)+'</td><td>'+money(p.credit_price)+'</td><td>'+(p.is_active?"نشط":"موقوف")+'</td></tr>'));
+ $("discountRows").innerHTML=table(["العميل","الصنف","طريقة الدفع","الكمية","السعر الأساسي","السعر المطلوب","السبب","الحالة","الإجراء"],discounts.map(d=>'<tr><td>'+esc(customerName(d.customer_id))+'</td><td>'+esc(variantName(d.variant_id))+'</td><td>'+esc(d.payment_method)+'</td><td>'+d.quantity+'</td><td>'+money(d.base_unit_price)+'</td><td>'+money(d.requested_unit_price)+'</td><td>'+esc(d.reason)+'</td><td>'+esc(status(d.status))+'</td><td>'+(d.status==="pending"?(d.requested_by===user.id?'<span class="hint">لا يمكن اعتماد طلبك الشخصي</span>':'<div class="actions"><button data-discount="'+d.id+'" data-decision="approved">اعتماد</button><button class="danger" data-discount="'+d.id+'" data-decision="rejected">رفض</button></div>'):esc(d.decision_reason||"—"))+'</td></tr>'));
+ const modelMap=new Map(models.map(m=>[m.id,m]));
+ $("baseLogs").innerHTML=table(["الموديل","النقدي السابق","الآجل السابق","النقدي الجديد","الآجل الجديد","السبب","التاريخ"],baseLogs.map(x=>'<tr><td>'+esc(modelName(x.model_id))+'</td><td>'+money(x.old_cash_price)+'</td><td>'+money(x.old_credit_price)+'</td><td>'+money(x.new_cash_price)+'</td><td>'+money(x.new_credit_price)+'</td><td>'+esc(x.reason)+'</td><td>'+date(x.created_at)+'</td></tr>'));
+ $("customerLogs").innerHTML=table(["العميل","الموديل","النقدي السابق","الآجل السابق","النقدي الجديد","الآجل الجديد","السبب","التاريخ"],customerLogs.map(x=>'<tr><td>'+esc(customerName(x.customer_id))+'</td><td>'+esc(modelName(x.model_id))+'</td><td>'+money(x.old_cash_price)+'</td><td>'+money(x.old_credit_price)+'</td><td>'+money(x.new_cash_price)+'</td><td>'+money(x.new_credit_price)+'</td><td>'+esc(x.reason)+'</td><td>'+date(x.created_at)+'</td></tr>'));
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));}));
+document.addEventListener("click",async e=>{
+ const base=e.target.closest("[data-save-base]");
+ if(base){
+  const id=base.dataset.saveBase,cash=Number($("cash-"+id).value),credit=Number($("credit-"+id).value),reason=$("reason-"+id).value.trim();
+  if(!Number.isFinite(cash)||cash<=0||!Number.isFinite(credit)||credit<=0||reason.length<3)return msg("أدخل سعرين موجبين وسببًا لا يقل عن 3 أحرف.",true);
+  if(!confirm("تأكيد تحديث السعر النقدي والآجل لهذا الموديل؟"))return;
+  base.disabled=true;
+  try{const {error}=await db.rpc("admin_update_product_model_prices",{p_model_id:id,p_cash_price:cash,p_credit_price:credit,p_reason:reason});if(error)throw error;msg("تم تحديث السعر وتسجيل التغيير.");await load();}
+  catch(err){msg(err.message||"فشل تحديث السعر.",true);base.disabled=false;}
+  return;
+ }
+ const discount=e.target.closest("[data-discount]");
+ if(discount){
+  const id=discount.dataset.discount,decision=discount.dataset.decision;
+  let reason=null;if(decision==="rejected"){reason=prompt("اكتب سبب رفض طلب الخصم:");if(reason===null)return;if(reason.trim().length<3)return msg("سبب الرفض يجب ألا يقل عن 3 أحرف.",true);}
+  if(!confirm(decision==="approved"?"اعتماد طلب الخصم؟":"رفض طلب الخصم؟"))return;
+  discount.disabled=true;
+  try{const {error}=await db.rpc("admin_decide_sales_discount",{p_request_id:id,p_decision:decision,p_reason:reason});if(error)throw error;msg("تم تسجيل قرار طلب الخصم.");await load();}
+  catch(err){msg(err.message||"تعذر اتخاذ القرار.",true);discount.disabled=false;}
+ }
+});
+$("saveCustomerPrice").addEventListener("click",async()=>{
+ const customer_id=$("customerId").value,model_id=$("modelId").value,cash=Number($("customerCash").value),credit=Number($("customerCredit").value),reason=$("customerReason").value.trim();
+ if(!customer_id||!model_id||!Number.isFinite(cash)||cash<=0||!Number.isFinite(credit)||credit<=0||reason.length<3)return msg("اختر العميل والموديل وأدخل سعرين موجبين وسببًا واضحًا.",true);
+ if(!confirm("تأكيد حفظ السعر الخاص بهذا العميل والموديل؟"))return;
+ $("saveCustomerPrice").disabled=true;
+ try{const {error}=await db.rpc("admin_update_customer_model_prices",{p_customer_id:customer_id,p_model_id:model_id,p_cash_price:cash,p_credit_price:credit,p_reason:reason});if(error)throw error;msg("تم حفظ السعر الخاص وتسجيل التغيير.");$("customerReason").value="";await load();}
+ catch(err){msg(err.message||"تعذر حفظ السعر الخاص.",true);}
+ finally{$("saveCustomerPrice").disabled=false;}
+});
+$("customerId").addEventListener("change",fillCustomerPrice);
+$("modelId").addEventListener("change",fillCustomerPrice);
+function fillCustomerPrice(){const p=customerPrices.find(x=>x.customer_id===$("customerId").value&&x.model_id===$("modelId").value&&x.is_active);$("customerCash").value=p?p.cash_price:"";$("customerCredit").value=p?p.credit_price:"";}
+$("refresh").addEventListener("click",load);load();
+</script></body></html>
