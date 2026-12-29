@@ -21,13 +21,14 @@
 <script>
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id),msg=(t,e=false)=>{$("message").textContent=t;$("message").className=e?"notice error":"notice";};
-let user=null,role=null,customers=[],models=[],variants=[],requests=[];
+let user=null,role=null,customers=[],models=[],variants=[],requests=[],customerPrices=[];
 const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
 const date=s=>s?new Date(s).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"}):"—";
 const status=s=>({pending:"قيد المراجعة",approved:"معتمد",rejected:"مرفوض",consumed:"استخدم في فاتورة",cancelled:"ملغي"}[s]||s||"—");
 function variantLabel(v){const m=v.product_models||{};return [m.model_name||m.model_code,v.color,v.size].filter(Boolean).join(" · ");}
-function basePrice(){const v=variants.find(x=>x.id===$("variant").value);const p=v?.product_models?.product_model_prices;const list=Array.isArray(p)?p:(p?[p]:[]);const active=list.find(x=>x.is_active);if(!active)return null;return $("payment").value==="credit"?Number(active.credit_price):Number(active.cash_price);}
+function basePrice(){const v=variants.find(x=>x.id===$("variant").value);if(!v)return null;const customerPrice=customerPrices.find(x=>x.model_id===v.product_models.id&&x.is_active);if(customerPrice)return $("payment").value==="credit"?Number(customerPrice.credit_price):Number(customerPrice.cash_price);const p=v.product_models?.product_model_prices;const list=Array.isArray(p)?p:(p?[p]:[]);const active=list.find(x=>x.is_active);if(!active)return null;return $("payment").value==="credit"?Number(active.credit_price):Number(active.cash_price);}
+async function loadCustomerPrices(){customerPrices=[];const id=$("customer").value;if(id){const {data,error}=await db.from("customer_model_prices").select("model_id,cash_price,credit_price,is_active").eq("customer_id",id).eq("is_active",true);if(error)throw error;customerPrices=data||[];}updateBase();}
 function updateBase(){const p=basePrice();$("base").value=p?money(p):"غير محدد";$("discountSummary").textContent=p?"السعر الأساسي: "+money(p)+" · السعر المطلوب يجب أن يكون أقل من السعر الأساسي.":"لا يوجد سعر أساسي نشط لهذا الصنف؛ لا يمكن تقديم طلب خصم.";}
 async function load(){
  try{
@@ -53,7 +54,7 @@ function renderRequests(){
  $("requests").innerHTML='<table><thead><tr><th>العميل</th><th>الصنف</th><th>طريقة الدفع</th><th>الكمية</th><th>السعر المطلوب</th><th>الحالة</th><th>تاريخ الطلب</th><th>ملاحظات القرار</th></tr></thead><tbody>'+
  (requests.length?requests.map(x=>'<tr><td>'+esc(cm.get(x.customer_id)||"عميل")+'</td><td>'+esc(variantLabel(variants.find(v=>v.id===x.variant_id)||{}))+'</td><td>'+esc(x.payment_method)+'</td><td>'+x.quantity+'</td><td>'+money(x.requested_unit_price)+'</td><td><span class="pill">'+esc(status(x.status))+'</span></td><td>'+date(x.requested_at)+'</td><td>'+esc(x.decision_reason||"—")+'</td></tr>').join(""):'<tr><td colspan="8">لا توجد طلبات سابقة.</td></tr>')+'</tbody></table>';
 }
-$("variant").addEventListener("change",updateBase);$("payment").addEventListener("change",updateBase);
+$("variant").addEventListener("change",updateBase);$("payment").addEventListener("change",updateBase);$("customer").addEventListener("change",()=>loadCustomerPrices().catch(e=>msg(e.message||"تعذر تحميل سعر العميل.",true)));
 $("submit").addEventListener("click",async()=>{
  const customer_id=$("customer").value,variant_id=$("variant").value,payment_method=$("payment").value,quantity=Number($("quantity").value),requested=Number($("requested").value),reason=$("reason").value.trim(),base=basePrice();
  if(!customer_id||!variant_id)return msg("اختر العميل والصنف أولًا.",true);
