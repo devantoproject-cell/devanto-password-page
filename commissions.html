@@ -20,7 +20,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC"),$=id=>document.getElementById(id);
 const say=(s,e=false)=>{$("message").textContent=s;$("message").className=e?"notice error":"notice";};
 const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
+const money=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
 const dt=s=>s?new Date(s).toLocaleString("ar-EG"):"—";
 function table(h,rows){return '<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+h.length+'">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
