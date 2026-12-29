@@ -310,7 +310,7 @@ async function restoreVisitDraft(){
   reviewMode=d.reviewMode||"sale";
   if(d.panel==="salePanel"||d.panel==="reviewPanel"){
    await loadStock();
-   cart=(d.cart||[]).map(saved=>{const g=saleGroups.find(x=>x.key===saved.groupKey);if(!g)return null;return {groupKey:g.key,groupId:g.groupId,group:g,name:g.model.model_name+" · "+saleUnitLabel(g)+" · "+g.colors.join("، "),unit:g.unit,available:g.available,quantity:Math.max(1,Math.min(g.available,Number(saved.quantity)||1)),cash_price:g.cashPrice,credit_price:g.creditPrice,unit_price:Number(saved.unit_price)||g.cashPrice,adminPriceEdited:!!saved.adminPriceEdited};}).filter(Boolean);
+   cart=(d.cart||[]).map(saved=>{const g=saleGroups.find(x=>x.key===saved.groupKey);if(!g)return null;const quantity=Math.max(1,Math.min(g.available,Number(saved.quantity)||1));const creditMode=[...$("invoicePayments").querySelectorAll(".payrow")].some(r=>r.querySelector(".pay-method").value==="credit");return {groupKey:g.key,groupId:g.groupId,group:g,name:g.model.model_name+" · "+saleUnitLabel(g)+" · "+g.colors.join("، "),unit:g.unit,available:g.available,quantity,cash_price:g.cashPrice,credit_price:g.creditPrice,unit_price:saved.adminPriceEdited?(Number(saved.unit_price)||g.cashPrice):calculatedGroupPrice(g,quantity,creditMode),adminPriceEdited:!!saved.adminPriceEdited};}).filter(Boolean);
    $("productSearch").value=d.productSearch||"";$("discount").value=d.discount||"0";
    renderCart();await searchProducts();
   }
@@ -418,6 +418,8 @@ function preview(){
  if(Math.round(paid*100)!==Math.round(net*100))throw new Error("مجموع وسائل الدفع يجب أن يساوي صافي الفاتورة بالضبط.");
  if(!payments.length)throw new Error("أدخل وسيلة دفع واحدة على الأقل.");
  if(cart.some(x=>x.quantity<1||x.quantity>x.available||x.unit_price<x.group.items.length*0.01))throw new Error("راجع الكميات، وتأكد أن سعر الوحدة يغطي الحد الأدنى لكل مكون.");
+ const hasApprovedItemDiscount=cart.some(x=>approvedDiscountForGroup(x.group,x.quantity));
+ if(hasApprovedItemDiscount&&discount>0)throw new Error("لا يمكن جمع الخصم المعتمد مع خصم إجمالي يدوي في الفاتورة نفسها.");
  const invoiceItems=cart.flatMap(x=>{
   const approved=approvedDiscountForGroup(x.group,x.quantity);
   if(approved){return x.group.items.map(item=>({variant_id:item.variant_id,quantity:x.quantity,unit_price:item.variant_id===approved.variant_id?Number(approved.requested_unit_price):Number(item.basePrice.cash_price)}));}
@@ -425,7 +427,7 @@ function preview(){
   return x.group.items.map((item,i)=>({variant_id:item.variant_id,quantity:x.quantity,unit_price:i===0?remainder:per}));
  });
  invoiceSnapshot={subtotal,discount,net,payments,items:cart.map(x=>({...x})),invoiceItems};if(!invoiceRequestKey)invoiceRequestKey=crypto.randomUUID();
- const appliedDiscount=cart.some(x=>approvedDiscountForGroup(x.group,x.quantity));
+ const appliedDiscount=hasApprovedItemDiscount;
  $("reviewContent").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>الأصناف: '+cart.length+'<br>إجمالي الأصناف: '+money(subtotal)+'<br>الخصم الإجمالي: '+money(discount)+(appliedDiscount?'<br><b>تم تطبيق الخصم المعتمد على قطعة XL: 480 ← 430 جنيه</b>':'')+'<br>الصافي: <b>'+money(net)+'</b><br>إجمالي المدفوع: '+money(paid)+'</div><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+cart.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.quantity+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.quantity*x.unit_price)+'</td></tr>').join("")+'</tbody></table></div><p class="muted">'+payments.map(x=>({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة",bank_transfer:"تحويل بنكي",credit:"آجل"})[x.method]+": "+money(x.amount)+(x.wallet_name?" · "+esc(x.wallet_name):"")).join("<br>")+'</p>';
  show("reviewPanel");step(3);
 }
