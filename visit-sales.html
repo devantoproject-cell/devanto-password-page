@@ -276,11 +276,11 @@ async function searchProducts(){
  if(!stock.length)await loadStock();
  const chosen=selectedSections();
  const found=saleGroups.filter(g=>(!chosen.length||chosen.includes(g.model.section))&&(!q||[g.model.model_name,g.model.model_code,...g.colors,...g.sizes,...g.items.map(x=>x.variant.barcode)].some(v=>String(v||"").toLowerCase().includes(q)))).slice(0,100);
- $("productResults").innerHTML=found.map((g,i)=>{const unitName=g.unit==="set"?"طقم":"ثري",priceText=g.priceReady?"نقدي: "+money(g.cashPrice)+" · آجل: "+money(g.creditPrice):"السعر الأساسي غير محدد — لا يمكن بيع الوحدة",colorText=g.colors.join("، "),sizeText=g.sizes.join("، ");return '<div class="product"><div><b>'+esc(g.model.model_name)+' · '+unitName+'</b><div class="muted">'+esc(g.model.model_code)+' · '+esc(colorText)+'<br>المقاسات: '+esc(sizeText)+'<br>مكونات الوحدة: '+g.items.length+' قطعة · المتاح: '+g.available+' '+unitName+'<br>'+esc(priceText)+'</div></div><div class="row"><button class="btn blue" data-add-group="'+i+'" '+(!g.priceReady||g.available<1?"disabled":"")+'>إضافة '+unitName+'</button></div></div>';}).join("")||(saleGroups.length?'<div class="muted">لا توجد أطقم أو ثريهات مطابقة للأقسام المختارة.</div>':'<div class="notice warn">لا توجد أطقم أو ثريهات متاحة ومكتملة في السيارة المختارة.</div>');
+ $("productResults").innerHTML=found.map((g,i)=>{const unitName=g.unit==="set"?"طقم":"ثري",priceText=g.priceReady?"نقدي: "+money(g.cashPrice)+" · آجل: "+money(g.creditPrice):"السعر الأساسي غير محدد — لا يمكن بيع الوحدة",colorText=g.colors.join("، "),sizeText=g.sizes.join("، ");return '<div class="product"><div><b>'+esc(g.model.model_name)+' · '+unitName+'</b><div class="muted">'+esc(g.model.model_code)+' · '+esc(colorText)+'<br>المقاسات: '+esc(sizeText)+'<br>مكونات الوحدة: '+g.items.length+' قطعة · المتاح: '+g.available+' '+unitName+'<br>'+esc(priceText)+'</div></div><div class="row"><button class="btn blue" data-add-group="'+esc(g.key)+'" '+(!g.priceReady||g.available<1?"disabled":"")+'>إضافة '+unitName+'</button></div></div>';}).join("")||(saleGroups.length?'<div class="muted">لا توجد أطقم أو ثريهات مطابقة للأقسام المختارة.</div>':'<div class="notice warn">لا توجد أطقم أو ثريهات متاحة ومكتملة في السيارة المختارة.</div>');
 }
 async function refreshCartPrices(){const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");for(const x of cart){if(!x.adminPriceEdited)x.unit_price=Number(creditMode?x.credit_price:x.cash_price);}renderCart();}
-async function addProduct(groupIndex){
- const g=saleGroups[Number(groupIndex)];if(!g)return;
+async function addProduct(groupKey){
+ const g=saleGroups.find(x=>x.key===groupKey);if(!g)return;
  if(!g.priceReady)throw new Error("لا يوجد سعر موحد لكل مكونات الوحدة.");
  const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");
  const price=Number(creditMode?g.creditPrice:g.cashPrice);
