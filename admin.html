@@ -59,7 +59,12 @@ const defs=[["العملاء","customers","👥",null,"./customers-admin.html"],
 function showMessage(t,error=false){message.textContent=t;message.className=error?"notice error":"notice"}
 async function countRows(table,status){let q=client.from(table).select("id",{count:"exact",head:true});if(status)q=q.eq("status",status);const {count,error}=await q;if(error)throw new Error(table+": "+error.message);return count??0;}
 async function loadDashboard(){
- const refresh=document.getElementById("refresh");refresh.disabled=true;
+ const refresh=document.getElementById("refresh");
+ const originalRefreshText="تحديث البيانات";
+ refresh.disabled=true;
+ refresh.textContent="جارٍ التحديث…";
+ refresh.setAttribute("aria-busy","true");
+ showMessage("جارٍ تحديث المؤشرات من قاعدة البيانات...");
  try{
   const {data:{user},error:userError}=await client.auth.getUser();
   if(userError||!user){showMessage("انتهت الجلسة. برجاء تسجيل الدخول مرة أخرى.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),900);return;}
@@ -71,7 +76,11 @@ async function loadDashboard(){
   metrics.innerHTML=defs.map((x,i)=>'<a class="card metric-card metric-link" href="'+x[4]+'" aria-label="فتح '+x[0]+'"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة · فتح القسم ←</div></div></a>').join("");
   showMessage("تم التحقق من حساب مسؤول النظام. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
  }catch(err){showMessage("تعذر تحميل بعض بيانات الملخص: "+(err.message||"خطأ غير معروف"),true);}
- finally{refresh.disabled=false;}
+ finally{
+  refresh.disabled=false;
+  refresh.textContent=originalRefreshText;
+  refresh.removeAttribute("aria-busy");
+ }
 }
 document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
