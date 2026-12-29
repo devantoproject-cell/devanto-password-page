@@ -184,24 +184,37 @@ function renderCart(){
  updateInvoiceTotals();
 }
 async function loadStock(){
- if(role==="admin"&&!vehicleId)vehicleId=$("vehiclePicker").value||null;
+ if(role==="admin")vehicleId=$("vehiclePicker").value||vehicleId||null;
  if(!vehicleId)throw new Error("اختر السيارة أولًا.");
- const {data,error}=await db.from("vehicle_stock").select("variant_id,quantity,product_variants!inner(id,barcode,color,size,model_id,product_models!inner(model_name,model_code,section,is_active))").eq("vehicle_id",vehicleId).gt("quantity",0);
- if(error)throw error;
- const rows=(data||[]).filter(x=>x.product_variants?.product_models?.is_active);
- const modelIds=[...new Set(rows.map(x=>x.product_variants.model_id).filter(Boolean))];
+ // Load stock, variants and models separately to avoid nested PostgREST relationship joins hiding valid vehicle items.
+ const stockResult=await db.from("vehicle_stock").select("variant_id,quantity").eq("vehicle_id",vehicleId).gt("quantity",0);
+ if(stockResult.error)throw stockResult.error;
+ const stockRows=stockResult.data||[];
+ const variantIds=[...new Set(stockRows.map(x=>x.variant_id).filter(Boolean))];
+ if(!variantIds.length){stock=[];return;}
+ const variantResult=await db.from("product_variants").select("id,barcode,color,size,model_id").in("id",variantIds);
+ if(variantResult.error)throw variantResult.error;
+ const variants=variantResult.data||[];
+ const modelIds=[...new Set(variants.map(x=>x.model_id).filter(Boolean))];
+ if(!modelIds.length){stock=[];return;}
+ const modelResult=await db.from("product_models").select("id,model_name,model_code,section,is_active").in("id",modelIds).eq("is_active",true);
+ if(modelResult.error)throw modelResult.error;
+ const variantMap=new Map(variants.map(x=>[x.id,x]));
+ const modelMap=new Map((modelResult.data||[]).map(x=>[x.id,x]));
+ const rows=stockRows.map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:variantMap.get(x.variant_id),model:modelMap.get(variantMap.get(x.variant_id)?.model_id)})).filter(x=>x.variant&&x.model&&x.quantity>0);
+ const activeModelIds=[...new Set(rows.map(x=>x.model.id))];
  let prices=[],customerPrices=[];
- if(modelIds.length){
+ if(activeModelIds.length){
   const [baseResult,customerResult]=await Promise.all([
-   db.from("product_model_prices").select("model_id,cash_price,credit_price,is_active").in("model_id",modelIds).eq("is_active",true),
-   customer?.id?db.from("customer_model_prices").select("model_id,cash_price,credit_price,is_active").eq("customer_id",customer.id).eq("is_active",true).in("model_id",modelIds):Promise.resolve({data:[],error:null})
+   db.from("product_model_prices").select("model_id,cash_price,credit_price,is_active").in("model_id",activeModelIds).eq("is_active",true),
+   customer?.id?db.from("customer_model_prices").select("model_id,cash_price,credit_price,is_active").eq("customer_id",customer.id).eq("is_active",true).in("model_id",activeModelIds):Promise.resolve({data:[],error:null})
   ]);
   if(baseResult.error)throw baseResult.error;if(customerResult.error)throw customerResult.error;
   prices=baseResult.data||[];customerPrices=customerResult.data||[];
  }
  const priceMap=new Map(prices.map(p=>[p.model_id,{cash_price:Number(p.cash_price),credit_price:Number(p.credit_price)}]));
  const customerPriceMap=new Map(customerPrices.map(p=>[p.model_id,{cash_price:Number(p.cash_price),credit_price:Number(p.credit_price)}]));
- stock=rows.map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:x.product_variants,model:x.product_variants.product_models,basePrice:customerPriceMap.get(x.product_variants.model_id)||priceMap.get(x.product_variants.model_id)||null,hasCustomerPrice:customerPriceMap.has(x.product_variants.model_id)}));
+ stock=rows.map(x=>({variant_id:x.variant_id,quantity:x.quantity,variant:x.variant,model:x.model,basePrice:customerPriceMap.get(x.model.id)||priceMap.get(x.model.id)||null,hasCustomerPrice:customerPriceMap.has(x.model.id)}));
 }
 function resetVisitForNext(){
  stopBarcode();
@@ -225,10 +238,12 @@ function resetVisitForNext(){
 function stopBarcode(){if(barcodeFrame)cancelAnimationFrame(barcodeFrame);barcodeFrame=0;if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null;}$("barcodeVideo").pause();$("barcodeVideo").srcObject=null;$("barcodeVideo").classList.add("hidden");$("scanBarcode").textContent="مسح بالكاميرا";}
 async function scanBarcode(){if(barcodeStream){stopBarcode();return;}if(!("BarcodeDetector" in window))throw new Error("المتصفح لا يدعم مسح الباركود بالكاميرا؛ استخدم قارئ باركود أو اكتب الكود.");if(!navigator.mediaDevices?.getUserMedia)throw new Error("الكاميرا غير متاحة في هذا المتصفح.");const detector=new BarcodeDetector({formats:["ean_13","ean_8","code_128","upc_a","upc_e","qr_code"]});barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});$("barcodeVideo").srcObject=barcodeStream;$("barcodeVideo").classList.remove("hidden");$("scanBarcode").textContent="إيقاف الكاميرا";await $("barcodeVideo").play();const detect=async()=>{if(!barcodeStream)return;try{const codes=await detector.detect($("barcodeVideo"));if(codes.length){$("productSearch").value=codes[0].rawValue;stopBarcode();await searchProducts();return;}}catch{}barcodeFrame=requestAnimationFrame(detect);};detect();}
 async function searchProducts(){
- const q=$("productSearch").value.trim().toLowerCase();if(!q){$("productResults").innerHTML="";return;}
+ const q=$("productSearch").value.trim().toLowerCase();
+ if(!vehicleId&&role==="admin")vehicleId=$("vehiclePicker").value||null;
  if(!stock.length)await loadStock();
- const chosen=selectedSections();const found=stock.filter(x=>(!chosen.length||chosen.includes(x.model.section))&&[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q))).slice(0,30);
- $("productResults").innerHTML=found.map(x=>{const p=x.basePrice;const priceText=p?"نقدي: "+money(p.cash_price)+" · آجل: "+money(p.credit_price):"السعر الأساسي غير محدد — لا يمكن تحميل/بيع الصنف";return '<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'<br>'+esc(priceText)+'</div></div><div class="row"><button class="btn blue" data-add="'+esc(x.variant_id)+'" '+(!p?"disabled":"")+'>إضافة</button></div></div>';}).join("")||'<div class="muted">لا توجد أصناف مطابقة ومتاحة في السيارة.</div>';
+ const chosen=selectedSections();
+ const found=stock.filter(x=>(!chosen.length||chosen.includes(x.model.section))&&(!q||[x.model.model_name,x.model.model_code,x.variant.barcode,x.variant.color,x.variant.size].some(s=>String(s||"").toLowerCase().includes(q)))).slice(0,100);
+ $("productResults").innerHTML=found.map(x=>{const p=x.basePrice;const priceText=p?"نقدي: "+money(p.cash_price)+" · آجل: "+money(p.credit_price):"السعر الأساسي غير محدد — لا يمكن تحميل/بيع الصنف";return '<div class="product"><div><b>'+esc(x.model.model_name)+'</b><div class="muted">'+esc(x.model.model_code)+' · '+esc(x.variant.color)+' · '+esc(x.variant.size)+' · '+esc(x.variant.barcode)+'<br>المتاح بالسيارة: '+x.quantity+'<br>'+esc(priceText)+'</div></div><div class="row"><button class="btn blue" data-add="'+esc(x.variant_id)+'" '+(!p?"disabled":"")+'>إضافة</button></div></div>';}).join("")||(stock.length?'<div class="muted">لا توجد أصناف مطابقة في الأقسام المختارة.</div>':'<div class="notice warn">لا يوجد مخزون متاح في السيارة المختارة.</div>');
 }
 async function refreshCartPrices(){const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");for(const x of cart){x.unit_price=role==="admin"&&x.adminPriceEdited?x.unit_price:Number(creditMode?x.credit_price:x.cash_price);}renderCart();}
 async function addProduct(id){
@@ -324,13 +339,13 @@ $("locate").onclick=locate;
 $("closeVisitDetails").onclick=()=>{$("visitDetailPanel").classList.add("hidden");$("visitDetailsContent").innerHTML="";};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTodayVisits().catch(e=>{ $("todayVisitsList").innerHTML='<div class="notice error">تعذر تحميل زيارات اليوم.</div>';});});
 $("noSale").onclick=()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");collectionPayments=[{}];$("collectionPayments").innerHTML=paymentRow("collection",0);show("collectionPanel");step(2);};
-$("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();}catch(e){say(e.message,"error");}};
+$("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();await searchProducts();}catch(e){say(e.message,"error");}};
 $("addCollectionPayment").onclick=()=>{$("collectionPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("collectionPayments").querySelectorAll(".payrow").length));};
 $("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("beforeend",paymentRow("invoice",$("invoicePayments").querySelectorAll(".payrow").length));};
 $("finishNoSale").onclick=()=>{try{finishNoSale();}catch(e){say(e.message||"تعذر تجهيز مراجعة الزيارة.","error");}};
 $("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
 $("scanBarcode").onclick=()=>scanBarcode().catch(e=>say(e.message,"error"));
-$("vehiclePicker").onchange=()=>{vehicleId=$("vehiclePicker").value;stock=[];cart=[];renderCart();loadStock().catch(e=>say(e.message,"error"));};
+$("vehiclePicker").onchange=async()=>{vehicleId=$("vehiclePicker").value;stock=[];cart=[];$("productResults").innerHTML="";renderCart();try{await loadStock();if(!$("salePanel").classList.contains("hidden"))await searchProducts();say("تم تحميل أصناف السيارة المختارة.");}catch(e){say(e.message||"تعذر تحميل مخزون السيارة.","error");}};
 $("discount").oninput=updateInvoiceTotals;
 $("previewInvoice").onclick=()=>{try{preview();}catch(e){say(e.message,"error");}};
 $("backEdit").onclick=()=>{if(reviewMode==="no_sale"){show("collectionPanel");step(2);}else{show("salePanel");step(2);}};
