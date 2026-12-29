@@ -190,10 +190,18 @@ async function loadStock(){
  if(error)throw error;
  const rows=(data||[]).filter(x=>x.product_variants?.product_models?.is_active);
  const modelIds=[...new Set(rows.map(x=>x.product_variants.model_id).filter(Boolean))];
- let prices=[];
- if(modelIds.length){const result=await db.from("product_model_prices").select("model_id,cash_price,credit_price,is_active").in("model_id",modelIds).eq("is_active",true);if(result.error)throw result.error;prices=result.data||[];}
+ let prices=[],customerPrices=[];
+ if(modelIds.length){
+  const [baseResult,customerResult]=await Promise.all([
+   db.from("product_model_prices").select("model_id,cash_price,credit_price,is_active").in("model_id",modelIds).eq("is_active",true),
+   customer?.id?db.from("customer_model_prices").select("model_id,cash_price,credit_price,is_active").eq("customer_id",customer.id).eq("is_active",true).in("model_id",modelIds):Promise.resolve({data:[],error:null})
+  ]);
+  if(baseResult.error)throw baseResult.error;if(customerResult.error)throw customerResult.error;
+  prices=baseResult.data||[];customerPrices=customerResult.data||[];
+ }
  const priceMap=new Map(prices.map(p=>[p.model_id,{cash_price:Number(p.cash_price),credit_price:Number(p.credit_price)}]));
- stock=rows.map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:x.product_variants,model:x.product_variants.product_models,basePrice:priceMap.get(x.product_variants.model_id)||null}));
+ const customerPriceMap=new Map(customerPrices.map(p=>[p.model_id,{cash_price:Number(p.cash_price),credit_price:Number(p.credit_price)}]));
+ stock=rows.map(x=>({variant_id:x.variant_id,quantity:Number(x.quantity),variant:x.product_variants,model:x.product_variants.product_models,basePrice:customerPriceMap.get(x.product_variants.model_id)||priceMap.get(x.product_variants.model_id)||null,hasCustomerPrice:customerPriceMap.has(x.product_variants.model_id)}));
 }
 function resetVisitForNext(){
  stopBarcode();
