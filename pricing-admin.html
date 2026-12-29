@@ -41,7 +41,10 @@ const status=s=>({pending:"قيد المراجعة",approved:"معتمد",reject
 function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+headers.length+'" class="empty">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
 async function rows(q){const all=[];for(let i=0;;i+=1000){const {data,error}=await q.range(i,i+999);if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)break;}return all;}
 async function load(){
- $("refresh").disabled=true;
+ const refreshButton=$("refresh");
+ refreshButton.disabled=true;
+ refreshButton.textContent="جارٍ التحديث...";
+ msg("جارٍ تحديث بيانات الأسعار والخصومات والسجلات...");
  try{
   const {data:{user:u},error:ue}=await db.auth.getUser();if(ue||!u)throw new Error("انتهت الجلسة؛ سجّل الدخول مرة أخرى.");
   const {data:role,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",u.id).maybeSingle();
@@ -60,7 +63,10 @@ async function load(){
   render();
   msg("تم تحميل الأسعار والخصومات وسجلات المراجعة دون تغيير أي بيانات.");
  }catch(e){msg(e.message||"تعذر تحميل البيانات.",true);}
- finally{$("refresh").disabled=false;}
+ finally{
+  refreshButton.disabled=false;
+  refreshButton.textContent="تحديث البيانات";
+ }
 }
 let variants=[];
 function modelName(id){const m=models.find(x=>x.id===id);return m?(m.model_name+" · "+m.model_code):"موديل غير معروف";}
@@ -123,5 +129,10 @@ $("saveCustomerPrice").addEventListener("click",async()=>{
 $("customerId").addEventListener("change",fillCustomerPrice);
 $("modelId").addEventListener("change",fillCustomerPrice);
 function fillCustomerPrice(){const p=customerPrices.find(x=>x.customer_id===$("customerId").value&&x.model_id===$("modelId").value&&x.is_active);$("customerCash").value=p?p.cash_price:"";$("customerCredit").value=p?p.credit_price:"";}
-$("refresh").addEventListener("click",load);load();
+$("refresh").addEventListener("click",async event=>{
+ event.preventDefault();
+ if($("refresh").disabled)return;
+ await load();
+});
+load();
 </script></body></html>
