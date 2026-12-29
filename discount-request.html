@@ -37,12 +37,12 @@ async function load(){
   user=u;role=r.role;$("identity").textContent=(r.role==="admin"?"مسؤول النظام":"المندوب")+" · "+(u.email||"");
   const results=await Promise.all([
    db.from("customers").select("id,name,customer_code").eq("status","active").order("name"),
-   db.from("product_models").select("id,model_name,model_code,product_variants(id,color,size,is_active,product_model_prices(cash_price,credit_price,is_active))").eq("is_active",true).order("model_name"),
+   db.from("product_models").select("id,model_name,model_code,product_variants(id,color,size,is_active),product_model_prices(cash_price,credit_price,is_active)").eq("is_active",true).order("model_name"),
    db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_at,status,decision_reason").order("requested_at",{ascending:false}).limit(100)
   ]);
   for(const x of results)if(x.error)throw x.error;
   customers=results[0].data||[];models=results[1].data||[];requests=results[2].data||[];
-  variants=models.flatMap(m=>(m.product_variants||[]).filter(v=>v.is_active).map(v=>({...v,product_models:{id:m.id,model_name:m.model_name,model_code:m.model_code,product_model_prices:v.product_model_prices}})));
+  variants=models.flatMap(m=>(m.product_variants||[]).filter(v=>v.is_active).map(v=>({...v,product_models:{id:m.id,model_name:m.model_name,model_code:m.model_code,product_model_prices:m.product_model_prices}})));
   $("customer").innerHTML='<option value="">اختر العميل</option>'+customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' · '+esc(c.customer_code)+'</option>').join("");
   $("variant").innerHTML='<option value="">اختر الصنف</option>'+variants.map(v=>'<option value="'+v.id+'">'+esc(variantLabel(v))+'</option>').join("");
   renderRequests();updateBase();msg("تم تحميل العملاء والموديلات وأسعارها.");
