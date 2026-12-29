@@ -249,8 +249,70 @@ async function loadStock(){
  }
  saleGroups=[...grouped.values()].filter(g=>g.available>0);
 }
+
+let draftSaveTimer=null,draftRestoring=false;
+function draftStorageKey(){return user?.id?"devanto_visit_draft_v1:"+user.id:null;}
+function readPaymentRows(container){return [...$(container).querySelectorAll(".payrow")].map(r=>({method:r.querySelector(".pay-method").value,amount:r.querySelector(".pay-amount").value,wallet_name:r.querySelector(".wallet").value}));}
+function restorePaymentRows(container,kind,rows){
+ $(container).innerHTML="";
+ (rows?.length?rows:[{}]).forEach((p,i)=>{
+  $(container).insertAdjacentHTML("beforeend",paymentRow(kind,i));
+  const row=$(container).lastElementChild;
+  row.querySelector(".pay-method").value=p.method||"cash";
+  row.querySelector(".pay-amount").value=p.amount??"";
+  row.querySelector(".wallet").value=p.wallet_name||"";
+  row.querySelector(".wallet").disabled=row.querySelector(".pay-method").value!=="mobile_wallet";
+ });
+}
+function saveVisitDraft(){
+ if(draftRestoring||!user)return;
+ const key=draftStorageKey();if(!key)return;
+ const panel=["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].find(id=>!$(id).classList.contains("hidden"))||"nearbyPanel";
+ if(panel==="nearbyPanel"&&!customer){try{localStorage.removeItem(key);}catch{}return;}
+ const draft={version:1,savedAt:Date.now(),panel,nearby,customerId:customer?.id||null,sections:selectedSections(),vehicleId,
+ collectionPayments:readPaymentRows("collectionPayments"),invoicePayments:readPaymentRows("invoicePayments"),visitNotes:$("visitNotes").value,
+ productSearch:$("productSearch").value,discount:$("discount").value,cart:cart.map(x=>({groupKey:x.groupKey,quantity:x.quantity,unit_price:x.unit_price,adminPriceEdited:!!x.adminPriceEdited})),
+ reviewMode,invoiceRequestKey,noSaleRequestKey,noSaleCollectionKey,visitId};
+ try{localStorage.setItem(key,JSON.stringify(draft));}catch(e){say("تعذر حفظ نسخة الزيارة على هذا الجهاز. لا تغلق الصفحة قبل التأكيد.","warn");}
+}
+function scheduleVisitDraftSave(){if(draftRestoring)return;if(draftSaveTimer)clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveVisitDraft,250);}
+function clearVisitDraft(){if(draftSaveTimer)clearTimeout(draftSaveTimer);const key=draftStorageKey();if(key)try{localStorage.removeItem(key);}catch{}}
+async function restoreVisitDraft(){
+ const key=draftStorageKey();if(!key)return false;
+ let d;try{d=JSON.parse(localStorage.getItem(key)||"null");}catch{localStorage.removeItem(key);return false;}
+ if(!d||d.version!==1||!d.customerId||Date.now()-Number(d.savedAt||0)>86400000){if(d)localStorage.removeItem(key);return false;}
+ draftRestoring=true;
+ try{
+  nearby=Array.isArray(d.nearby)?d.nearby:[];
+  $("nearbyList").innerHTML=nearby.map(c=>'<div class="customer"><div><b>'+esc(c.name)+'</b><small></small></div><button class="btn blue" data-customer="'+esc(c.id)+'">اختيار</button></div>').join("");
+  if(!nearby.some(c=>c.id===d.customerId))throw new Error("بيانات العميل المحفوظة غير مكتملة.");
+  await chooseCustomer(d.customerId);
+  document.querySelectorAll('#sections input').forEach(x=>x.checked=(d.sections||[]).includes(x.value));
+  $("visitNotes").value=d.visitNotes||"";
+  if(role==="admin"&&d.vehicleId&&vehicles.some(v=>v.id===d.vehicleId)){$("vehiclePicker").value=d.vehicleId;vehicleId=d.vehicleId;}
+  restorePaymentRows("collectionPayments","collection",d.collectionPayments);
+  restorePaymentRows("invoicePayments","invoice",d.invoicePayments);
+  updateCollectionSum();updateInvoiceTotals();
+  invoiceRequestKey=d.invoiceRequestKey||null;noSaleRequestKey=d.noSaleRequestKey||null;noSaleCollectionKey=d.noSaleCollectionKey||null;visitId=d.visitId||null;
+  reviewMode=d.reviewMode||"sale";
+  if(d.panel==="salePanel"||d.panel==="reviewPanel"){
+   await loadStock();
+   cart=(d.cart||[]).map(saved=>{const g=saleGroups.find(x=>x.key===saved.groupKey);if(!g)return null;return {groupKey:g.key,group:g,name:g.model.model_name+" · "+(g.unit==="set"?"طقم":"ثري")+" · "+g.colors.join("، "),unit:g.unit,available:g.available,quantity:Math.max(1,Math.min(g.available,Number(saved.quantity)||1)),cash_price:g.cashPrice,credit_price:g.creditPrice,unit_price:Number(saved.unit_price)||g.cashPrice,adminPriceEdited:!!saved.adminPriceEdited};}).filter(Boolean);
+   $("productSearch").value=d.productSearch||"";$("discount").value=d.discount||"0";
+   renderCart();await searchProducts();
+  }
+  if(d.panel==="collectionPanel"){show("collectionPanel");step(2);}
+  else if(d.panel==="salePanel"){show("salePanel");step(2);}
+  else if(d.panel==="reviewPanel"){if(reviewMode==="no_sale")finishNoSale();else preview();}
+  else{show("customerPanel");step(1);}
+  say("تم استرجاع الزيارة غير المنتهية من هذا الجهاز.","warn");
+  return true;
+ }catch(e){say("تعذر استرجاع الزيارة المحفوظة: "+(e.message||"خطأ غير معروف"),"error");return false;}
+ finally{draftRestoring=false;}
+}
+
 function resetVisitForNext(){
- stopBarcode();
+ clearVisitDraft();stopBarcode();
  customer=null;customerPhone=null;nearby=[];vehicleId=role==="admin"?(vehicles.length===1?vehicles[0].id:null):vehicleId;
  debt=0;cart=[];collectionPayments=[];invoicePayments=[];invoiceId=null;visitId=null;invoiceNumber=null;invoiceSnapshot=null;invoiceRequestKey=null;noSaleRequestKey=null;noSaleCollectionKey=null;reviewMode="sale";invoiceImageFile=null;saleGroups=[];stock=[];
  $("nearbyList").innerHTML="";$("gpsStatus").textContent="لم يتم طلب الموقع بعد.";
@@ -306,9 +368,10 @@ async function confirmNoSale(){
  const payments=readPayments("collectionPayments");
  const total=payments.reduce((n,x)=>n+x.amount,0);
  if(total>debt)throw new Error("مبلغ التحصيل أكبر من المديونية المتاحة للعميل.");
- if(!noSaleRequestKey)noSaleRequestKey=crypto.randomUUID();
- if(!visitId)visitId=await rpc("record_customer_visit",{p_customer_id:customer.id,p_latitude:null,p_longitude:null,p_sections:sections,p_visit_result:"no_purchase",p_collection_amount:0,p_collection_method:null,p_notes:$("visitNotes").value.trim()||null,p_request_key:noSaleRequestKey});
+ if(!noSaleRequestKey)noSaleRequestKey=crypto.randomUUID();saveVisitDraft();
+ if(!visitId)visitId=await rpc("record_customer_visit",{p_customer_id:customer.id,p_latitude:null,p_longitude:null,p_sections:sections,p_visit_result:"no_purchase",p_collection_amount:0,p_collection_method:null,p_notes:$("visitNotes").value.trim()||null,p_request_key:noSaleRequestKey});saveVisitDraft();
  if(payments.length){if(!noSaleCollectionKey)noSaleCollectionKey=crypto.randomUUID();await rpc("record_visit_collection_v1",{p_customer_id:customer.id,p_visit_id:visitId,p_payments:payments,p_request_key:noSaleCollectionKey,p_max_amount:debt});}
+ clearVisitDraft();
  try{await loadTodayVisits();}catch(listError){}
  $("finalSummary").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>نتيجة الزيارة: عدم بيع<br>التحصيل: '+money(total)+'</div>';
  $("confirmInvoice").textContent="اعتماد الفاتورة وإنهاء البيع";
@@ -335,7 +398,9 @@ async function confirmInvoice(){
  try{
   const sections=selectedSections();if(!sections.length)throw new Error("اختر قسمًا واحدًا على الأقل.");
   const items=invoiceSnapshot.invoiceItems.map(x=>({variant_id:x.variant_id,quantity:x.quantity,unit_price:x.unit_price}));
+  saveVisitDraft();
   invoiceId=await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:invoiceRequestKey,p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
+  clearVisitDraft();
   visitId=(await db.from("invoices").select("visit_id,invoice_number").eq("id",invoiceId).single()).data?.visit_id;
   invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
   try{await loadTodayVisits();}catch(listError){}
@@ -362,6 +427,7 @@ async function shareInvoice(){
  else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEVANTO-invoice.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);say("تم تجهيز صورة الفاتورة. أرفقها يدويًا في محادثة العميل.","warn");}
 }
 document.addEventListener("click",async e=>{
+ scheduleVisitDraftSave();
  const vd=e.target.closest("[data-visit-detail]");if(vd){try{await openVisitDetails(vd.dataset.visitDetail);}catch(err){say(err.message||"تعذر تحميل تفاصيل الزيارة.","error");}}
  const c=e.target.closest("[data-customer]");if(c){try{await chooseCustomer(c.dataset.customer);}catch(err){say(err.message,"error");}}
  const a=e.target.closest("[data-add-group]");if(a){try{await addProduct(a.dataset.addGroup);}catch(err){say(err.message,"error");}}
@@ -369,28 +435,30 @@ document.addEventListener("click",async e=>{
  const rem=e.target.closest(".remove-pay");if(rem){rem.closest(".payrow").remove();updateCollectionSum();updateInvoiceTotals();}
 });
 document.addEventListener("input",e=>{
+ scheduleVisitDraftSave();
  if(e.target.matches(".pay-amount,.pay-method,.wallet")){updateCollectionSum();updateInvoiceTotals();if(e.target.matches(".pay-method")){const row=e.target.closest(".payrow"),wallet=row?.querySelector(".wallet");if(wallet){wallet.disabled=e.target.value!=="mobile_wallet";if(wallet.disabled)wallet.value="";}}if(e.target.closest("#invoicePayments")&&(e.target.matches(".pay-method")||e.target.matches(".pay-amount")))refreshCartPrices().catch(err=>say(err.message,"error"));}
  if(e.target.matches("[data-qty]")){const i=Number(e.target.dataset.qty);cart[i].quantity=Math.max(1,Math.min(cart[i].available,Number(e.target.value||1)));renderCart();}
  if(e.target.matches("[data-price]")){const i=Number(e.target.dataset.price);if(role==="admin"){cart[i].unit_price=Math.max(.01,Number(e.target.value||.01));cart[i].adminPriceEdited=true;updateInvoiceTotals();}}
 });
 $("locate").onclick=locate;
 $("closeVisitDetails").onclick=()=>{$("visitDetailPanel").classList.add("hidden");$("visitDetailsContent").innerHTML="";};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTodayVisits().catch(e=>{ $("todayVisitsList").innerHTML='<div class="notice error">تعذر تحميل زيارات اليوم.</div>';});});
-$("noSale").onclick=()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");collectionPayments=[{}];$("collectionPayments").innerHTML=paymentRow("collection",0);show("collectionPanel");step(2);};
-$("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();await searchProducts();}catch(e){say(e.message,"error");}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveVisitDraft();else loadTodayVisits().catch(e=>{ $("todayVisitsList").innerHTML='<div class="notice error">تعذر تحميل زيارات اليوم.</div>';});});
+window.addEventListener("beforeunload",saveVisitDraft);
+$("noSale").onclick=()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");collectionPayments=[{}];$("collectionPayments").innerHTML=paymentRow("collection",0);show("collectionPanel");step(2);saveVisitDraft();};
+$("startSale").onclick=async()=>{if(!selectedSections().length)return say("اختر قسمًا واحدًا على الأقل.","error");try{await loadStock();show("salePanel");step(2);invoicePayments=[{}];$("invoicePayments").innerHTML=paymentRow("invoice",0);renderCart();await searchProducts();saveVisitDraft();}catch(e){say(e.message,"error");}};
 $("addCollectionPayment").onclick=()=>{$("collectionPayments").insertAdjacentHTML("beforeend",paymentRow("collection",$("collectionPayments").querySelectorAll(".payrow").length));};
 $("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("beforeend",paymentRow("invoice",$("invoicePayments").querySelectorAll(".payrow").length));};
-$("finishNoSale").onclick=()=>{try{finishNoSale();}catch(e){say(e.message||"تعذر تجهيز مراجعة الزيارة.","error");}};
+$("finishNoSale").onclick=()=>{try{finishNoSale();saveVisitDraft();}catch(e){say(e.message||"تعذر تجهيز مراجعة الزيارة.","error");}};
 $("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
 $("scanBarcode").onclick=()=>scanBarcode().catch(e=>say(e.message,"error"));
 $("vehiclePicker").onchange=async()=>{vehicleId=$("vehiclePicker").value;stock=[];saleGroups=[];cart=[];$("productResults").innerHTML="";renderCart();try{await loadStock();if(!$("salePanel").classList.contains("hidden"))await searchProducts();say("تم تحميل أصناف السيارة المختارة.");}catch(e){say(e.message||"تعذر تحميل مخزون السيارة.","error");}};
 $("discount").oninput=updateInvoiceTotals;
-$("previewInvoice").onclick=()=>{try{preview();}catch(e){say(e.message,"error");}};
-$("backEdit").onclick=()=>{if(reviewMode==="no_sale"){show("collectionPanel");step(2);}else{show("salePanel");step(2);}};
+$("previewInvoice").onclick=()=>{try{preview();saveVisitDraft();}catch(e){say(e.message,"error");}};
+$("backEdit").onclick=()=>{if(reviewMode==="no_sale"){show("collectionPanel");step(2);}else{show("salePanel");step(2);}saveVisitDraft();};
 $("confirmInvoice").onclick=()=>{if(reviewMode==="no_sale"){const b=$("confirmInvoice");b.disabled=true;confirmNoSale().catch(e=>say(e.message||"تعذر تسجيل الزيارة.","error")).finally(()=>b.disabled=false);}else confirmInvoice();};
 $("shareInvoice").onclick=()=>shareInvoice().catch(e=>say(e.message||"تعذرت المشاركة.","error"));
 $("openWhatsApp").onclick=()=>{try{let digits=String(customerPhone||"").replace(/\D/g,"");if(digits.startsWith("00"))digits=digits.slice(2);if(digits.startsWith("0"))digits="20"+digits.slice(1);else if(!digits.startsWith("20"))digits="20"+digits;if(digits.length<11)throw new Error("رقم واتساب العميل غير مسجل أو غير صالح.");const textMessage="فاتورة DEVANTO رقم "+(invoiceNumber||"")+" بقيمة "+money(invoiceSnapshot?.net||0)+". برجاء مراجعة الصورة المرفقة.";window.open("https://wa.me/"+digits+"?text="+encodeURIComponent(textMessage),"_blank","noopener");say("تم فتح محادثة واتساب للرقم المسجل. أرفق صورة الفاتورة وأرسلها يدويًا.","warn");}catch(e){say(e.message,"error");}};
 $("finishVisit").onclick=()=>{resetVisitForNext();};
 $("logout").onclick=async()=>{await db.auth.signOut();location.replace("./app.html");};
-(async()=>{try{await loadIdentity();step(0);try{await loadTodayVisits();}catch(listError){$("todayVisitsList").innerHTML='<div class="notice error">تعذر تحميل زيارات اليوم: '+esc(listError.message||"خطأ في الاتصال")+"</div>";}scheduleTodayVisitsRefresh();say("اختر تحديد الموقع لعرض العملاء القريبين.");}catch(e){say(e.message||"تعذر بدء الدورة.","error");$("locate").disabled=true;}})();
+(async()=>{try{await loadIdentity();step(0);await restoreVisitDraft();try{await loadTodayVisits();}catch(listError){$("todayVisitsList").innerHTML='<div class="notice error">تعذر تحميل زيارات اليوم: '+esc(listError.message||"خطأ في الاتصال")+"</div>";}scheduleTodayVisitsRefresh();say("اختر تحديد الموقع لعرض العملاء القريبين.");}catch(e){say(e.message||"تعذر بدء الدورة.","error");$("locate").disabled=true;}})();
 </script></body></html>
