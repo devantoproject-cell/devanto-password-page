@@ -61,11 +61,13 @@ async function countRows(table,status){let q=client.from(table).select("id",{cou
 async function loadDashboard(){
  const refresh=document.getElementById("refresh");
  const originalRefreshText="تحديث البيانات";
+ let refreshSucceeded=false;
  refresh.disabled=true;
  refresh.textContent="جارٍ التحديث…";
  refresh.setAttribute("aria-busy","true");
  showMessage("جارٍ تحديث المؤشرات من قاعدة البيانات...");
  try{
+  await new Promise(resolve=>setTimeout(resolve,700));
   const {data:{user},error:userError}=await client.auth.getUser();
   if(userError||!user){showMessage("انتهت الجلسة. برجاء تسجيل الدخول مرة أخرى.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),900);return;}
   const {data:profile,error:profileError}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
@@ -74,12 +76,19 @@ async function loadDashboard(){
   document.getElementById("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
   const values=await Promise.all(defs.map(x=>countRows(x[1],x[3])));
   metrics.innerHTML=defs.map((x,i)=>'<a class="card metric-card metric-link" href="'+x[4]+'" aria-label="فتح '+x[0]+'"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة · فتح القسم ←</div></div></a>').join("");
-  showMessage("تم التحقق من حساب مسؤول النظام. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
+  showMessage("تم تحديث المؤشرات بنجاح. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
+  refreshSucceeded=true;
  }catch(err){showMessage("تعذر تحميل بعض بيانات الملخص: "+(err.message||"خطأ غير معروف"),true);}
  finally{
   refresh.disabled=false;
-  refresh.textContent=originalRefreshText;
   refresh.removeAttribute("aria-busy");
+  if(refreshSucceeded){
+   refresh.textContent="تم التحديث ✓";
+   setTimeout(()=>{refresh.textContent=originalRefreshText;},1800);
+  }else{
+   refresh.textContent="تعذر التحديث";
+   setTimeout(()=>{refresh.textContent=originalRefreshText;},1800);
+  }
  }
 }
 document.getElementById("refresh").addEventListener("click",loadDashboard);
