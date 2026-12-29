@@ -33,7 +33,7 @@
 <section class="panel hidden" id="salePanel">
 <h2>4 — أمر البيع</h2><div class="grid" id="vehiclePickerWrap"><div class="field"><label>سيارة المندوب</label><select id="vehiclePicker"></select></div></div>
 <div class="field"><label>بحث بالاسم أو الكود أو الباركود</label><div class="row"><input id="productSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"><button class="btn blue" id="scanBarcode" type="button">مسح بالكاميرا</button></div><video id="barcodeVideo" class="hidden" playsinline style="width:100%;max-height:260px;border-radius:12px;background:#111"></video><div class="muted">يمكن استخدام كاميرا الهاتف أو قارئ باركود متصل يكتب الكود في خانة البحث.</div></div>
-<div id="productResults"></div><h3 style="font-size:15px">أصناف الفاتورة</h3><div class="tablewrap" id="cart"></div>
+<div class="notice">البيع بالثري أو الطقم فقط — لا يمكن إضافة قطعة منفردة.</div><div id="productResults"></div><h3 style="font-size:15px">أصناف الفاتورة</h3><div class="tablewrap" id="cart"></div>
 <div class="grid" style="margin-top:12px"><div class="field"><label>خصم إجمالي الفاتورة (جنيه) — للأدمن فقط</label><input id="discount" type="number" min="0" step="0.01" value="0"></div></div>
 <div id="totals"></div>
 <h3 style="font-size:15px;margin-top:18px">وسائل الدفع</h3><div id="invoicePayments"></div><div class="row"><button class="btn soft" id="addInvoicePayment">إضافة وسيلة دفع</button><b id="invoicePaid">0.00 ج.م</b></div>
@@ -180,12 +180,13 @@ function updateInvoiceTotals(){
  $("invoicePaid").textContent=money(readPayments("invoicePayments").reduce((n,x)=>n+x.amount,0));
 }
 function renderCart(){
- $("cart").innerHTML=cart.length?'<table><thead><tr><th>الوحدة</th><th>المتاح</th><th>عدد الوحدات</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead><tbody>'+cart.map((x,i)=>'<tr><td>'+esc(x.name)+'<br><small>'+x.group.items.length+' قطعة داخل الوحدة</small></td><td>'+x.available+'</td><td><input data-qty="'+i+'" type="number" min="1" max="'+x.available+'" value="'+x.quantity+'" style="width:65px;padding:6px"></td><td><input data-price="'+i+'" type="number" min="0.01" step="0.01" value="'+x.unit_price+'" '+(role!=="admin"?"disabled":"")+' style="width:90px;padding:6px"></td><td>'+money(x.quantity*x.unit_price)+'</td><td><button class="btn red" data-remove="'+i+'">حذف</button></td></tr>').join("")+'</tbody></table>':'<div class="notice">لم تتم إضافة أطقم أو ثريهات بعد.</div>';
+ $("cart").innerHTML=cart.length?'<table><thead><tr><th>الوحدة</th><th>المتاح</th><th>عدد الوحدات</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead><tbody>'+cart.map((x,i)=>'<tr><td>'+esc(x.name)+'<br><small>'+x.group.items.length+' قطعة داخل الوحدة</small></td><td>'+x.available+'</td><td><input data-qty="'+i+'" type="number" min="1" max="'+x.available+'" value="'+x.quantity+'" style="width:65px;padding:6px"></td><td><input data-price="'+i+'" type="number" min="'+(x.group.items.length*0.01).toFixed(2)+'" step="0.01" value="'+x.unit_price+'" '+(role!=="admin"?"disabled":"")+' style="width:90px;padding:6px"></td><td>'+money(x.quantity*x.unit_price)+'</td><td><button class="btn red" data-remove="'+i+'">حذف</button></td></tr>').join("")+'</tbody></table>':'<div class="notice">لم تتم إضافة أطقم أو ثريهات بعد.</div>';
  updateInvoiceTotals();
 }
 async function loadStock(){
  if(role==="admin")vehicleId=$("vehiclePicker").value||vehicleId||null;
  if(!vehicleId)throw new Error("اختر السيارة أولًا.");
+ stock=[];saleGroups=[];
  // Load stock, variants and models separately to avoid nested PostgREST relationship joins hiding valid vehicle items.
  const stockResult=await db.from("vehicle_stock").select("variant_id,quantity,reserved_return_quantity").eq("vehicle_id",vehicleId).gt("quantity",0);
  if(stockResult.error)throw stockResult.error;
@@ -320,7 +321,7 @@ function preview(){
  if(discount<0||discount>=subtotal)throw new Error("قيمة الخصم يجب أن تكون أقل من إجمالي الأصناف.");
  if(Math.round(paid*100)!==Math.round(net*100))throw new Error("مجموع وسائل الدفع يجب أن يساوي صافي الفاتورة بالضبط.");
  if(!payments.length)throw new Error("أدخل وسيلة دفع واحدة على الأقل.");
- if(cart.some(x=>x.quantity<1||x.quantity>x.available||x.unit_price<=0))throw new Error("راجع الكميات والأسعار.");
+ if(cart.some(x=>x.quantity<1||x.quantity>x.available||x.unit_price<x.group.items.length*0.01))throw new Error("راجع الكميات، وتأكد أن سعر الوحدة يغطي الحد الأدنى لكل مكون.");
  const invoiceItems=cart.flatMap(x=>{
   const n=x.group.items.length,per=Math.floor((x.unit_price/n)*100)/100,remainder=Number((x.unit_price-per*(n-1)).toFixed(2));
   return x.group.items.map((item,i)=>({variant_id:item.variant_id,quantity:x.quantity,unit_price:i===0?remainder:per}));
@@ -382,7 +383,7 @@ $("addInvoicePayment").onclick=()=>{$("invoicePayments").insertAdjacentHTML("bef
 $("finishNoSale").onclick=()=>{try{finishNoSale();}catch(e){say(e.message||"تعذر تجهيز مراجعة الزيارة.","error");}};
 $("productSearch").oninput=()=>searchProducts().catch(e=>say(e.message,"error"));
 $("scanBarcode").onclick=()=>scanBarcode().catch(e=>say(e.message,"error"));
-$("vehiclePicker").onchange=async()=>{vehicleId=$("vehiclePicker").value;stock=[];cart=[];$("productResults").innerHTML="";renderCart();try{await loadStock();if(!$("salePanel").classList.contains("hidden"))await searchProducts();say("تم تحميل أصناف السيارة المختارة.");}catch(e){say(e.message||"تعذر تحميل مخزون السيارة.","error");}};
+$("vehiclePicker").onchange=async()=>{vehicleId=$("vehiclePicker").value;stock=[];saleGroups=[];cart=[];$("productResults").innerHTML="";renderCart();try{await loadStock();if(!$("salePanel").classList.contains("hidden"))await searchProducts();say("تم تحميل أصناف السيارة المختارة.");}catch(e){say(e.message||"تعذر تحميل مخزون السيارة.","error");}};
 $("discount").oninput=updateInvoiceTotals;
 $("previewInvoice").onclick=()=>{try{preview();}catch(e){say(e.message,"error");}};
 $("backEdit").onclick=()=>{if(reviewMode==="no_sale"){show("collectionPanel");step(2);}else{show("salePanel");step(2);}};
