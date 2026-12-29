@@ -164,7 +164,7 @@ async function chooseCustomer(id){
  const {data:phoneData,error:phoneError}=await db.from("customers").select("phone").eq("id",id).single();if(phoneError)throw phoneError;customerPhone=phoneData?.phone||null;
  debt=(data||[]).reduce((n,x)=>n+Number(x.outstanding_amount||0),0);oldDebtBeforeInvoice=debt;
  $("chosenCustomer").textContent=customer.name;$("debtTotal").textContent=money(debt);
- $("customerPanel").classList.remove("hidden");show("customerPanel");step(1);
+ $("customerPanel").classList.remove("hidden");show("customerPanel");step(1);saveVisitDraft();
 }
 function selectedSections(){return [...document.querySelectorAll('#sections input:checked')].map(x=>x.value);}
 function paymentRow(kind,index){
@@ -434,6 +434,7 @@ document.addEventListener("click",async e=>{
  const r=e.target.closest("[data-remove]");if(r){cart.splice(Number(r.dataset.remove),1);renderCart();}
  const rem=e.target.closest(".remove-pay");if(rem){rem.closest(".payrow").remove();updateCollectionSum();updateInvoiceTotals();}
 });
+document.addEventListener("change",scheduleVisitDraftSave);
 document.addEventListener("input",e=>{
  scheduleVisitDraftSave();
  if(e.target.matches(".pay-amount,.pay-method,.wallet")){updateCollectionSum();updateInvoiceTotals();if(e.target.matches(".pay-method")){const row=e.target.closest(".payrow"),wallet=row?.querySelector(".wallet");if(wallet){wallet.disabled=e.target.value!=="mobile_wallet";if(wallet.disabled)wallet.value="";}}if(e.target.closest("#invoicePayments")&&(e.target.matches(".pay-method")||e.target.matches(".pay-amount")))refreshCartPrices().catch(err=>say(err.message,"error"));}
