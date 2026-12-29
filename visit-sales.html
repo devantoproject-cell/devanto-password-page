@@ -53,7 +53,7 @@
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
 const $=id=>document.getElementById(id), esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
-let user=null,role=null,customer=null,customerPhone=null,nearby=[],todayVisits=[],dailyRefreshTimer=null,vehicleId=null,vehicles=[],stock=[],saleGroups=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,reviewMode="sale",barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
+let user=null,role=null,customer=null,customerPhone=null,approvedDiscountRequests=[],nearby=[],todayVisits=[],dailyRefreshTimer=null,vehicleId=null,vehicles=[],stock=[],saleGroups=[],cart=[],collectionPayments=[],invoicePayments=[],debt=0,invoiceId=null,visitId=null,invoiceNumber=null,invoiceSnapshot=null,invoiceRequestKey=null,noSaleRequestKey=null,noSaleCollectionKey=null,reviewMode="sale",barcodeStream=null,barcodeFrame=0,invoiceImageFile=null;
 const stepNames=["العملاء القريبون","العميل والقسم","التحصيل أو البيع","المراجعة","إنهاء الزيارة"];
 function say(t,k="ok"){$("message").textContent=t;$("message").className="notice"+(k==="error"?" error":k==="warn"?" warn":"");}
 function show(id){["nearbyPanel","customerPanel","collectionPanel","salePanel","reviewPanel","finishPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
@@ -160,6 +160,7 @@ async function locate(){
 }
 async function chooseCustomer(id){
  customer=nearby.find(x=>x.id===id);if(!customer)return;
+ const discountResult=await db.from("sales_discount_requests").select("id,customer_id,variant_id,quantity,payment_method,base_unit_price,requested_unit_price,status,consumed_invoice_id,consumed_at").eq("customer_id",id).eq("status","approved").is("consumed_invoice_id",null).order("requested_at",{ascending:false});if(discountResult.error)throw discountResult.error;approvedDiscountRequests=discountResult.data||[];
  const {data,error}=await db.from("customer_debt_aging").select("outstanding_amount").eq("customer_id",id);if(error)throw error;
  const {data:phoneData,error:phoneError}=await db.from("customers").select("phone").eq("id",id).single();if(phoneError)throw phoneError;customerPhone=phoneData?.phone||null;
  debt=(data||[]).reduce((n,x)=>n+Number(x.outstanding_amount||0),0);oldDebtBeforeInvoice=debt;
@@ -174,6 +175,16 @@ function paymentRow(kind,index){
 }
 function readPayments(container){return [...$(container).querySelectorAll(".payrow")].map(r=>({method:r.querySelector(".pay-method").value,amount:Number(r.querySelector(".pay-amount").value||0),wallet_name:r.querySelector(".wallet").value.trim()||null})).filter(x=>x.amount>0);}
 function updateCollectionSum(){const p=readPayments("collectionPayments");$("collectionSum").textContent=money(p.reduce((n,x)=>n+x.amount,0));}
+function invoiceRowsAreCash(){return [...$("invoicePayments").querySelectorAll(".payrow")].every(r=>r.querySelector(".pay-method").value==="cash");}
+function approvedDiscountForGroup(g,quantity){
+ if(quantity!==1||!invoiceRowsAreCash())return null;
+ return approvedDiscountRequests.find(r=>r.status==="approved"&&r.payment_method==="cash"&&Number(r.quantity)===1&&g.items.some(item=>item.variant_id===r.variant_id)&&Math.abs(Number(g.items.find(item=>item.variant_id===r.variant_id)?.basePrice?.cash_price||0)-Number(r.base_unit_price))<0.005)||null;
+}
+function calculatedGroupPrice(g,quantity,creditMode){
+ const base=g.items.reduce((n,item)=>n+Number(creditMode?item.basePrice?.credit_price:item.basePrice?.cash_price||0),0);
+ const request=creditMode?null:approvedDiscountForGroup(g,quantity);
+ return Number((base-(request?Number(request.base_unit_price)-Number(request.requested_unit_price):0)).toFixed(2));
+}
 function updateInvoiceTotals(){
  const subtotal=cart.reduce((n,x)=>n+x.quantity*x.unit_price,0),discount=Math.max(0,Number($("discount").value||0)),net=subtotal-discount;
  $("totals").innerHTML='<div class="total"><span>إجمالي الأصناف</span><b>'+money(subtotal)+'</b></div><div class="total"><span>الخصم</span><b>'+money(discount)+'</b></div><div class="total"><span>صافي الفاتورة</span><b class="metric">'+money(net)+'</b></div>';
@@ -181,7 +192,7 @@ function updateInvoiceTotals(){
 }
 function saleUnitLabel(g){return g.unit==="set"?"طقم كامل":g.unit==="set_thry"?"ثري من الطقم":"ثري";}
 function renderCart(){
- $("cart").innerHTML=cart.length?'<table><thead><tr><th>الوحدة</th><th>المتاح</th><th>عدد الوحدات</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead><tbody>'+cart.map((x,i)=>'<tr><td>'+esc(x.name)+'<br><small>'+x.group.items.length+' قطعة داخل الوحدة</small></td><td>'+x.available+'</td><td><input data-qty="'+i+'" type="number" min="1" max="'+x.available+'" value="'+x.quantity+'" style="width:65px;padding:6px"></td><td><input data-price="'+i+'" type="number" min="'+(x.group.items.length*0.01).toFixed(2)+'" step="0.01" value="'+x.unit_price+'" '+(role!=="admin"?"disabled":"")+' style="width:90px;padding:6px"></td><td>'+money(x.quantity*x.unit_price)+'</td><td><button class="btn red" data-remove="'+i+'">حذف</button></td></tr>').join("")+'</tbody></table>':'<div class="notice">لم تتم إضافة أطقم أو ثريهات بعد.</div>';
+ $("cart").innerHTML=cart.length?'<table><thead><tr><th>الوحدة</th><th>المتاح</th><th>عدد الوحدات</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead><tbody>'+cart.map((x,i)=>{const special=approvedDiscountForGroup(x.group,x.quantity);return '<tr><td>'+esc(x.name)+'<br><small>'+x.group.items.length+' قطعة داخل الوحدة</small>'+(special?'<br><small style="color:#176b4e;font-weight:bold">خصم معتمد: قطعة XL بسعر 430 بدل 480</small>':'')+'</td><td>'+x.available+'</td><td><input data-qty="'+i+'" type="number" min="1" max="'+x.available+'" value="'+x.quantity+'" style="width:65px;padding:6px"></td><td><input data-price="'+i+'" type="number" min="'+(x.group.items.length*0.01).toFixed(2)+'" step="0.01" value="'+x.unit_price+'" '+(role!=="admin"||special?"disabled":"")+' style="width:90px;padding:6px"></td><td>'+money(x.quantity*x.unit_price)+'</td><td><button class="btn red" data-remove="'+i+'">حذف</button></td></tr>';}).join("").join("")+'</tbody></table>':'<div class="notice">لم تتم إضافة أطقم أو ثريهات بعد.</div>';
  updateInvoiceTotals();
 }
 async function loadStock(){
@@ -315,7 +326,7 @@ async function restoreVisitDraft(){
 
 function resetVisitForNext(){
  clearVisitDraft();stopBarcode();
- customer=null;customerPhone=null;nearby=[];vehicleId=role==="admin"?(vehicles.length===1?vehicles[0].id:null):vehicleId;
+ customer=null;customerPhone=null;approvedDiscountRequests=[];nearby=[];vehicleId=role==="admin"?(vehicles.length===1?vehicles[0].id:null):vehicleId;
  debt=0;cart=[];collectionPayments=[];invoicePayments=[];invoiceId=null;visitId=null;invoiceNumber=null;invoiceSnapshot=null;invoiceRequestKey=null;noSaleRequestKey=null;noSaleCollectionKey=null;reviewMode="sale";invoiceImageFile=null;saleGroups=[];stock=[];
  $("nearbyList").innerHTML="";$("gpsStatus").textContent="لم يتم طلب الموقع بعد.";
  $("chosenCustomer").textContent="";$("debtTotal").textContent="—";
@@ -357,20 +368,20 @@ async function searchProducts(){
   return '<section class="sale-set"><div class="sale-set-head"><div><div class="sale-set-title">'+esc(title)+'</div><div class="sale-set-meta">'+(isSet?"اختر الطقم كاملًا أو ثريًا بلون محدد":"ثري متاح للبيع")+'</div></div><span class="sale-unit-badge">'+(isSet?"طقم":"ثري")+'</span></div><div class="sale-options">'+optionHtml+'</div></section>';
  }).join("")||(saleGroups.length?'<div class="muted">لا توجد أطقم أو ثريهات مطابقة للبحث أو الأقسام.</div>':'<div class="notice warn">لا توجد أطقم أو ثريهات متاحة ومكتملة في السيارة المختارة.</div>');
 }
-async function refreshCartPrices(){const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");for(const x of cart){if(!x.adminPriceEdited)x.unit_price=Number(creditMode?x.credit_price:x.cash_price);}renderCart();}
+async function refreshCartPrices(){const creditMode=[...$("invoicePayments").querySelectorAll(".payrow")].some(r=>r.querySelector(".pay-method").value==="credit");for(const x of cart){if(!x.adminPriceEdited)x.unit_price=calculatedGroupPrice(x.group,x.quantity,creditMode);}renderCart();}
 async function addProduct(groupKey,requestedQuantity=1){
  const g=saleGroups.find(x=>x.key===groupKey);if(!g)return;
  if(!g.priceReady)throw new Error("لا يوجد سعر موحد لكل مكونات الوحدة.");
  const quantity=Math.max(1,Math.floor(Number(requestedQuantity)||1));
  const creditMode=readPayments("invoicePayments").some(x=>x.method==="credit");
- const price=Number(creditMode?g.creditPrice:g.cashPrice);
+ const price=calculatedGroupPrice(g,quantity,creditMode);
  if(price<=0)throw new Error("سعر الوحدة غير صالح.");
  if(g.sourceUnit==="set"){
   const conflicting=cart.find(x=>x.groupId===g.groupId&&x.unit!==g.unit);
   if(conflicting)throw new Error("لا يمكن جمع الطقم الكامل وثُري من نفس الطقم في الفاتورة نفسها.");
  }
  const existing=cart.find(x=>x.groupKey===g.key);
- if(existing){if(existing.quantity+quantity>g.available)throw new Error("الكمية المطلوبة أكبر من المتاح في السيارة.");existing.quantity+=quantity;}
+ if(existing){if(existing.quantity+quantity>g.available)throw new Error("الكمية المطلوبة أكبر من المتاح في السيارة.");existing.quantity+=quantity;if(!existing.adminPriceEdited)existing.unit_price=calculatedGroupPrice(g,existing.quantity,creditMode);}
  else{if(quantity>g.available)throw new Error("الكمية المطلوبة أكبر من المتاح في السيارة.");cart.push({groupKey:g.key,groupId:g.groupId,group:g,name:g.model.model_name+" · "+saleUnitLabel(g)+" · "+g.colors.join("، "),unit:g.unit,available:g.available,quantity,cash_price:g.cashPrice,credit_price:g.creditPrice,unit_price:price,adminPriceEdited:false});}
  renderCart();
 }
@@ -408,11 +419,14 @@ function preview(){
  if(!payments.length)throw new Error("أدخل وسيلة دفع واحدة على الأقل.");
  if(cart.some(x=>x.quantity<1||x.quantity>x.available||x.unit_price<x.group.items.length*0.01))throw new Error("راجع الكميات، وتأكد أن سعر الوحدة يغطي الحد الأدنى لكل مكون.");
  const invoiceItems=cart.flatMap(x=>{
+  const approved=approvedDiscountForGroup(x.group,x.quantity);
+  if(approved){return x.group.items.map(item=>({variant_id:item.variant_id,quantity:x.quantity,unit_price:item.variant_id===approved.variant_id?Number(approved.requested_unit_price):Number(item.basePrice.cash_price)}));}
   const n=x.group.items.length,per=Math.floor((x.unit_price/n)*100)/100,remainder=Number((x.unit_price-per*(n-1)).toFixed(2));
   return x.group.items.map((item,i)=>({variant_id:item.variant_id,quantity:x.quantity,unit_price:i===0?remainder:per}));
  });
  invoiceSnapshot={subtotal,discount,net,payments,items:cart.map(x=>({...x})),invoiceItems};if(!invoiceRequestKey)invoiceRequestKey=crypto.randomUUID();
- $("reviewContent").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>الأصناف: '+cart.length+'<br>إجمالي الأصناف: '+money(subtotal)+'<br>الخصم: '+money(discount)+'<br>الصافي: <b>'+money(net)+'</b><br>إجمالي المدفوع: '+money(paid)+'</div><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+cart.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.quantity+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.quantity*x.unit_price)+'</td></tr>').join("")+'</tbody></table></div><p class="muted">'+payments.map(x=>({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة",bank_transfer:"تحويل بنكي",credit:"آجل"})[x.method]+": "+money(x.amount)+(x.wallet_name?" · "+esc(x.wallet_name):"")).join("<br>")+'</p>';
+ const appliedDiscount=cart.some(x=>approvedDiscountForGroup(x.group,x.quantity));
+ $("reviewContent").innerHTML='<div class="notice">العميل: <b>'+esc(customer.name)+'</b><br>الأصناف: '+cart.length+'<br>إجمالي الأصناف: '+money(subtotal)+'<br>الخصم الإجمالي: '+money(discount)+(appliedDiscount?'<br><b>تم تطبيق الخصم المعتمد على قطعة XL: 480 ← 430 جنيه</b>':'')+'<br>الصافي: <b>'+money(net)+'</b><br>إجمالي المدفوع: '+money(paid)+'</div><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+cart.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.quantity+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.quantity*x.unit_price)+'</td></tr>').join("")+'</tbody></table></div><p class="muted">'+payments.map(x=>({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة",bank_transfer:"تحويل بنكي",credit:"آجل"})[x.method]+": "+money(x.amount)+(x.wallet_name?" · "+esc(x.wallet_name):"")).join("<br>")+'</p>';
  show("reviewPanel");step(3);
 }
 async function confirmInvoice(){
@@ -421,7 +435,8 @@ async function confirmInvoice(){
   const sections=selectedSections();if(!sections.length)throw new Error("اختر قسمًا واحدًا على الأقل.");
   const items=invoiceSnapshot.invoiceItems.map(x=>({variant_id:x.variant_id,quantity:x.quantity,unit_price:x.unit_price}));
   saveVisitDraft();
-  invoiceId=await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:invoiceRequestKey,p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
+  const discountRequestId=invoiceSnapshot.invoiceItems.length?approvedDiscountRequests.find(r=>r.status==="approved"&&r.payment_method==="cash"&&Number(r.quantity)===1&&invoiceSnapshot.invoiceItems.some(x=>x.variant_id===r.variant_id&&x.quantity===1&&Math.abs(Number(x.unit_price)-Number(r.requested_unit_price))<0.005))?.id:null;
+  invoiceId=discountRequestId?await rpc("create_sales_visit_invoice_with_discount_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:invoiceRequestKey,p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null,p_discount_request_id:discountRequestId}):await rpc("create_sales_visit_invoice_v1",{p_customer_id:customer.id,p_items:items,p_discount_amount:invoiceSnapshot.discount,p_payments:invoiceSnapshot.payments,p_idempotency_key:invoiceRequestKey,p_sections:sections,p_notes:$("visitNotes").value.trim()||null,p_vehicle_id:role==="admin"?vehicleId:null});
   clearVisitDraft();
   visitId=(await db.from("invoices").select("visit_id,invoice_number").eq("id",invoiceId).single()).data?.visit_id;
   invoiceNumber=(await db.from("invoices").select("invoice_number").eq("id",invoiceId).single()).data?.invoice_number;
@@ -460,7 +475,7 @@ document.addEventListener("change",scheduleVisitDraftSave);
 document.addEventListener("input",e=>{
  scheduleVisitDraftSave();
  if(e.target.matches(".pay-amount,.pay-method,.wallet")){updateCollectionSum();updateInvoiceTotals();if(e.target.matches(".pay-method")){const row=e.target.closest(".payrow"),wallet=row?.querySelector(".wallet");if(wallet){wallet.disabled=e.target.value!=="mobile_wallet";if(wallet.disabled)wallet.value="";}}if(e.target.closest("#invoicePayments")&&(e.target.matches(".pay-method")||e.target.matches(".pay-amount")))refreshCartPrices().catch(err=>say(err.message,"error"));}
- if(e.target.matches("[data-qty]")){const i=Number(e.target.dataset.qty);cart[i].quantity=Math.max(1,Math.min(cart[i].available,Number(e.target.value||1)));renderCart();}
+ if(e.target.matches("[data-qty]")){const i=Number(e.target.dataset.qty);cart[i].quantity=Math.max(1,Math.min(cart[i].available,Number(e.target.value||1)));if(!cart[i].adminPriceEdited){const creditMode=[...$("invoicePayments").querySelectorAll(".payrow")].some(r=>r.querySelector(".pay-method").value==="credit");cart[i].unit_price=calculatedGroupPrice(cart[i].group,cart[i].quantity,creditMode);}renderCart();}
  if(e.target.matches("[data-price]")){const i=Number(e.target.dataset.price);if(role==="admin"){cart[i].unit_price=Math.max(.01,Number(e.target.value||.01));cart[i].adminPriceEdited=true;updateInvoiceTotals();}}
 });
 $("locate").onclick=locate;
