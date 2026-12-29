@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b25"><title>DEVANTO | طلب خصم</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:#fff;padding:18px 20px}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:900px;margin:22px auto;padding:0 14px}.back,button{display:inline-block;border:0;border-radius:10px;padding:11px 15px;background:#176b4e;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}.back{margin-bottom:14px}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px;margin:12px 0}.error{background:#fff0ef;color:#9a3029}.panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field label{display:block;font-size:12px;color:#62736a;margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font-size:15px;background:white;color:#17352c}.hint{font-size:12px;color:#718078;line-height:1.8}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}td,th{text-align:right;padding:10px;border-bottom:1px solid #e8eeea;vertical-align:top}th{color:#62736a}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ef;font-size:11px}
+</style></head>
+<body><header class="top"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></header>
+<main class="wrap"><a class="back" href="./workspace.html">العودة لمساحة العمل</a><div id="message" class="notice">جارٍ تحميل البيانات...</div>
+<section class="panel"><h2>تقديم طلب خصم</h2><p class="hint">اختر العميل والصنف وسعر البيع المطلوب. الطلب لا يغير السعر الأساسي ولا يمنح الخصم قبل اعتماد الإدارة. لا يمكنك اعتماد طلبك بنفسك.</p>
+<div class="grid">
+<div class="field"><label for="customer">العميل</label><select id="customer"><option value="">اختر العميل</option></select></div>
+<div class="field"><label for="variant">الصنف</label><select id="variant"><option value="">اختر الصنف</option></select></div>
+<div class="field"><label for="payment">طريقة الدفع</label><select id="payment"><option value="cash">نقدي</option><option value="credit">آجل</option><option value="bank_transfer">تحويل بنكي</option><option value="mobile_wallet">محفظة إلكترونية</option><option value="instapay">إنستاباي</option></select></div>
+<div class="field"><label for="quantity">الكمية</label><input id="quantity" type="number" min="1" step="1" value="1"></div>
+<div class="field"><label for="base">السعر الأساسي للوحدة</label><input id="base" type="text" readonly></div>
+<div class="field"><label for="requested">السعر المطلوب للوحدة</label><input id="requested" type="number" min="0.01" step="0.01" placeholder="أقل من السعر الأساسي"></div>
+<div class="field" style="grid-column:1/-1"><label for="reason">سبب طلب الخصم</label><input id="reason" type="text" minlength="3" maxlength="500" placeholder="اكتب سبب طلب الخصم"></div>
+</div><div class="hint" id="discountSummary">اختر صنفًا لعرض السعر الأساسي.</div><button id="submit">إرسال طلب الخصم</button></section>
+<section class="panel"><h2>طلباتي السابقة</h2><div class="tablewrap" id="requests"></div></section>
+</main>
+<script>
+const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+const $=id=>document.getElementById(id),msg=(t,e=false)=>{$("message").textContent=t;$("message").className=e?"notice error":"notice";};
+let user=null,role=null,customers=[],models=[],variants=[],requests=[];
+const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
+const date=s=>s?new Date(s).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"}):"—";
+const status=s=>({pending:"قيد المراجعة",approved:"معتمد",rejected:"مرفوض",consumed:"استخدم في فاتورة",cancelled:"ملغي"}[s]||s||"—");
+function variantLabel(v){const m=v.product_models||{};return [m.model_name||m.model_code,v.color,v.size].filter(Boolean).join(" · ");}
+function basePrice(){const v=variants.find(x=>x.id===$("variant").value);const p=v?.product_models?.product_model_prices;const list=Array.isArray(p)?p:(p?[p]:[]);const active=list.find(x=>x.is_active);if(!active)return null;return $("payment").value==="credit"?Number(active.credit_price):Number(active.cash_price);}
+function updateBase(){const p=basePrice();$("base").value=p?money(p):"غير محدد";$("discountSummary").textContent=p?"السعر الأساسي: "+money(p)+" · السعر المطلوب يجب أن يكون أقل من السعر الأساسي.":"لا يوجد سعر أساسي نشط لهذا الصنف؛ لا يمكن تقديم طلب خصم.";}
+async function load(){
+ try{
+  const {data:{user:u},error:ue}=await db.auth.getUser();if(ue||!u)throw new Error("انتهت الجلسة؛ سجّل الدخول مرة أخرى.");
+  const {data:r,error:re}=await db.from("user_roles").select("role,is_active,is_deleted").eq("user_id",u.id).maybeSingle();
+  if(re||!r||!["admin","rep"].includes(r.role)||r.is_active!==true||r.is_deleted===true)throw new Error("تقديم طلب الخصم متاح للأدمن أو المندوب النشط فقط.");
+  user=u;role=r.role;$("identity").textContent=(r.role==="admin"?"مسؤول النظام":"المندوب")+" · "+(u.email||"");
+  const results=await Promise.all([
+   db.from("customers").select("id,name,customer_code").eq("status","active").order("name"),
+   db.from("product_models").select("id,model_name,model_code,product_variants(id,color,size,is_active,product_model_prices(cash_price,credit_price,is_active))").eq("is_active",true).order("model_name"),
+   db.from("sales_discount_requests").select("id,customer_id,variant_id,payment_method,quantity,base_unit_price,requested_unit_price,reason,requested_at,status,decision_reason").order("requested_at",{ascending:false}).limit(100)
+  ]);
+  for(const x of results)if(x.error)throw x.error;
+  customers=results[0].data||[];models=results[1].data||[];requests=results[2].data||[];
+  variants=models.flatMap(m=>(m.product_variants||[]).filter(v=>v.is_active).map(v=>({...v,product_models:{id:m.id,model_name:m.model_name,model_code:m.model_code,product_model_prices:v.product_model_prices}})));
+  $("customer").innerHTML='<option value="">اختر العميل</option>'+customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' · '+esc(c.customer_code)+'</option>').join("");
+  $("variant").innerHTML='<option value="">اختر الصنف</option>'+variants.map(v=>'<option value="'+v.id+'">'+esc(variantLabel(v))+'</option>').join("");
+  renderRequests();updateBase();msg("تم تحميل العملاء والموديلات وأسعارها.");
+ }catch(e){msg(e.message||"تعذر تحميل البيانات.",true);}
+}
+function renderRequests(){
+ const cm=new Map(customers.map(c=>[c.id,c.name]));
+ $("requests").innerHTML='<table><thead><tr><th>العميل</th><th>الصنف</th><th>طريقة الدفع</th><th>الكمية</th><th>السعر المطلوب</th><th>الحالة</th><th>تاريخ الطلب</th><th>ملاحظات القرار</th></tr></thead><tbody>'+
+ (requests.length?requests.map(x=>'<tr><td>'+esc(cm.get(x.customer_id)||"عميل")+'</td><td>'+esc(variantLabel(variants.find(v=>v.id===x.variant_id)||{}))+'</td><td>'+esc(x.payment_method)+'</td><td>'+x.quantity+'</td><td>'+money(x.requested_unit_price)+'</td><td><span class="pill">'+esc(status(x.status))+'</span></td><td>'+date(x.requested_at)+'</td><td>'+esc(x.decision_reason||"—")+'</td></tr>').join(""):'<tr><td colspan="8">لا توجد طلبات سابقة.</td></tr>')+'</tbody></table>';
+}
+$("variant").addEventListener("change",updateBase);$("payment").addEventListener("change",updateBase);
+$("submit").addEventListener("click",async()=>{
+ const customer_id=$("customer").value,variant_id=$("variant").value,payment_method=$("payment").value,quantity=Number($("quantity").value),requested=Number($("requested").value),reason=$("reason").value.trim(),base=basePrice();
+ if(!customer_id||!variant_id)return msg("اختر العميل والصنف أولًا.",true);
+ if(!base)return msg("لا يوجد سعر أساسي نشط لهذا الصنف.",true);
+ if(!Number.isInteger(quantity)||quantity<=0)return msg("أدخل كمية صحيحة أكبر من صفر.",true);
+ if(!Number.isFinite(requested)||requested<=0||requested>=base)return msg("السعر المطلوب يجب أن يكون موجبًا وأقل من السعر الأساسي.",true);
+ if(reason.length<3)return msg("سبب الخصم يجب ألا يقل عن 3 أحرف.",true);
+ if(!confirm("إرسال طلب خصم بالسعر "+money(requested)+" للوحدة؟"))return;
+ $("submit").disabled=true;
+ try{const {data,error}=await db.rpc("request_sales_discount",{p_customer_id:customer_id,p_variant_id:variant_id,p_payment_method:payment_method,p_quantity:quantity,p_requested_unit_price:requested,p_reason:reason});if(error)throw error;msg("تم إرسال طلب الخصم بنجاح. رقم الطلب: "+data);$("requested").value="";$("reason").value="";await load();}
+ catch(e){msg(e.message||"تعذر إرسال طلب الخصم.",true);}
+ finally{$("submit").disabled=false;}
+});
+load();
+</script></body></html>
