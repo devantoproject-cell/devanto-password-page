@@ -72,3 +72,14 @@ test("admin sales page provides a responsive invoice detail view", async ({ requ
  expect(html).toContain("cache.allocations.filter");
  expect(html).toContain("cache.priceOverrides.filter");
 });
+
+test("admin reference shell is applied to the four admin screens", async ({ request }) => {
+ for (const path of ["admin.html","customers-list.html","sales.html","commissions.html"]) {
+  const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();
+  expect(html,path+" reference stylesheet").toContain("admin-reference.css?v=2026-12-30-reference-shell");
+  expect(html,path+" shared navigation script").toContain("admin-reference.js?v=2026-12-30-reference-shell");
+ }
+ const css=await request.get("admin-reference.css");expect(css.status()).toBe(200);const styles=await css.text();
+ expect(styles).toContain(".dv-admin-drawer.open");expect(styles).toContain(".dv-admin-bottom-nav");expect(styles).toContain("#metrics .metric-card:nth-child(n+5)");expect(styles).toContain(".report-bar-track");
+ const js=await request.get("admin-reference.js");expect(js.status()).toBe(200);expect(await js.text()).toContain("التنقل السريع للأدمن");
+});
