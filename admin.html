@@ -177,7 +177,7 @@ body{background:var(--home-bg)!important;color:var(--home-ink)!important}
  #metrics .klabel{font-size:10px!important}#metrics .state{font-size:8px!important}
  .home-chart{margin-top:15px!important;padding:14px!important}.chart-head h2{font-size:16px!important}
  .sales-chart{min-height:158px;gap:5px}.chart-bar-area{height:112px}.chart-month{font-size:8px}.modules{grid-template-columns:1fr!important}
-}</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30-admin-final">
+}</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30-admin-final"><link rel="stylesheet" href="admin-reference.css?v=2026-12-30-reference-shell">
 </head>
 <body>
 <header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
@@ -274,4 +274,4 @@ drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer))
 document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 loadDashboard();
-</script></body></html>
+</script><script src="admin-reference.js?v=2026-12-30-reference-shell"></script></body></html>
