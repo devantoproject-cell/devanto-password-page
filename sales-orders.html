@@ -9,7 +9,7 @@
 </style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30">
 </head>
 <body>
-<header class="top"><div><b>DEVANTO · أوامر البيع</b><div class="muted" style="color:#d8e3f2" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a href="./catalog-interest-requests.html">طلبات الاهتمام</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./admin.html">لوحة المسؤول</a><button class="danger" id="logout">خروج</button></div></header>
+<header class="top"><div><div class="brand" aria-label="DEVANTO">DEVANTO</div><b>· أوامر البيع</b><div class="muted" style="color:#d8e3f2" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><a href="./catalog-interest-requests.html">طلبات الاهتمام</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./admin.html">لوحة المسؤول</a><button class="danger" id="logout">خروج</button></div></header>
 <main class="wrap"><h2>أوامر البيع المحوّلة من الكتالوج</h2><div class="notice">هذه أوامر بيع مسودة ناتجة عن طلبات اهتمام مقبولة. لا تُنشئ فاتورة، ولا تخصم مخزونًا، ولا تحتوي على أسعار حتى تُستكمل دورة البيع من قسم المبيعات.</div><section class="panel"><div class="actions"><button class="primary" id="refresh">تحديث الأوامر</button></div><div id="orders" class="empty">جارٍ التحميل...</div></section></main>
 <script>
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
