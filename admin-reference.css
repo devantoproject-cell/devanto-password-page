@@ -291,3 +291,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  body:has(#rows) header.top .actions #refresh:after{content:"↻";font-size:19px!important}
  body:has(#rows) header.top .actions #logout:after{content:"×";font-size:21px!important}
 }
+
+
+/* DEVANTO watermark — subtle, centered, and never blocks interaction */
+body{position:relative!important;isolation:isolate!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:url("assets/devanto-logo.webp");background-repeat:no-repeat;background-position:center center;background-size:min(62vw,340px);opacity:.055}
+@media(max-width:700px){body::before{background-size:min(76vw,280px);background-position:center 52%}}
+@media(prefers-reduced-transparency:reduce){body::before{opacity:.035}}
