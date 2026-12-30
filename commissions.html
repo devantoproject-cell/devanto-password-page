@@ -15,7 +15,7 @@
 <div><label>سبب التعديل</label><input id="targetReason" type="text" placeholder="سبب واضح للتعديل"></div>
 </div><button id="saveTargets" type="button">حفظ المستهدفات</button><div id="targetMessage" class="muted"></div>
 <h3 style="margin-top:18px">سجل مستهدفات المندوبين</h3><div id="targetHistory" class="tablewrap"></div></div><h3>قواعد العمولة</h3><div id="rules" class="tablewrap"></div><h3 style="margin-top:18px">استحقاقات المندوبين</h3><div id="accruals" class="tablewrap"></div><h3 style="margin-top:18px">طلبات الصرف</h3><div id="payouts" class="tablewrap"></div><h3 style="margin-top:18px">عكس العمولة بسبب رد المبالغ</h3><div id="reversals" class="tablewrap"></div></section>
-<section id="salesReport" class="section panel"><h2>تقرير أداء المبيعات</h2><div><label>الفترة</label><select id="salesPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="salesDate"><button id="loadSales">عرض التقرير</button></div><div id="salesRows" class="tablewrap"></div></section>
+<section id="salesReport" class="section panel"><h2>تقرير أداء المبيعات</h2><div class="report-filters"><label for="salesPeriod">الفترة</label><select id="salesPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="salesDate"><button id="loadSales">عرض التقرير</button></div><div class="report-visual-grid"><article class="report-visual-card"><h3>اتجاه المبيعات خلال 6 أشهر</h3><div id="salesMonthlyChart" aria-live="polite"><div class="report-empty">جارٍ تحميل الاتجاه الشهري...</div></div></article><article class="report-visual-card"><h3>توزيع صافي المبيعات حسب المندوب</h3><div id="salesDistributionChart" aria-live="polite"><div class="report-empty">جارٍ تحميل التوزيع...</div></div></article></div><div id="salesRows" class="tablewrap"></div></section>
 <section id="collectionReport" class="section panel"><h2>تقرير التحصيل وأداء المندوبين</h2><div><label>الفترة</label><select id="collectionPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="collectionDate"><button id="loadCollection">عرض التقرير</button></div><div id="collectionRows" class="tablewrap"></div></section>
 </main><script>
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC"),$=id=>document.getElementById(id);
@@ -83,7 +83,31 @@ async function loadTargets(){
  $("targetFrom").value=today();
  $("targetHistory").innerHTML=table(["المندوب","يومي","أسبوعي","شهري","من تاريخ","حتى تاريخ","السبب"],(targetResult.data||[]).map(x=>'<tr><td>'+esc(byId.get(x.rep_user_id)||x.rep_user_id)+'</td><td>'+money(x.daily_target)+'</td><td>'+money(x.weekly_target)+'</td><td>'+money(x.monthly_target)+'</td><td>'+dateFmt(x.effective_from)+'</td><td>'+(x.effective_to?dateFmt(x.effective_to):"ساري")+'</td><td>'+esc(x.reason)+'</td></tr>'));
 }
-async function loadSales(){try{const data=await rpc("get_sales_performance_report",{p_period_type:$("salesPeriod").value,p_anchor_date:$("salesDate").value||today(),p_rep_user_id:null});$("salesRows").innerHTML=table(["المندوب","عدد الفواتير","إجمالي المبيعات","المرتجعات المقبولة","صافي المبيعات","الترتيب"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+Number(x.issued_invoice_count)+'</td><td>'+money(x.gross_sales)+'</td><td>'+money(x.approved_return_amount)+'</td><td>'+money(x.net_sales)+'</td><td>'+Number(x.rep_rank)+'</td></tr>'));$("salesRows").insertAdjacentHTML("afterbegin",'<h3 class="report-chart-title">صافي المبيعات حسب المندوب</h3>'+reportBars(data,"net_sales","rep_email"));}catch(e){$("salesRows").textContent=e.message;}}
+function reportDonut(rows,valueKey,labelKey){
+ const values=(rows||[]).map(x=>({label:String(x[labelKey]||"غير محدد"),value:Number(x[valueKey]||0)})).filter(x=>x.value>0);
+ const total=values.reduce((s,x)=>s+x.value,0);
+ if(!values.length||!total)return '<div class="report-empty">لا توجد بيانات موجبة لعرض التوزيع.</div>';
+ const palette=["#12b8b0","#087f86","#6bc9c2","#315e68","#9bded9","#527f87","#b7e8e4","#24464e"];
+ let cursor=0;const stops=values.map((x,i)=>{const start=cursor;cursor+=x.value/total*100;return palette[i%palette.length]+" "+start.toFixed(2)+"% "+cursor.toFixed(2)+"%";}).join(",");
+ return '<div class="report-donut-layout"><div class="report-donut" style="background:conic-gradient('+stops+')"><span><b>'+money(total)+'</b><small>صافي المبيعات</small></span></div><ul class="report-donut-legend">'+values.map((x,i)=>'<li><i style="background:'+palette[i%palette.length]+'"></i><span>'+esc(x.label)+'</span><b>'+money(x.value)+'</b></li>').join("")+'</ul></div>';
+}
+async function loadSales(){
+ try{
+  const data=await rpc("get_sales_performance_report",{p_period_type:$("salesPeriod").value,p_anchor_date:$("salesDate").value||today(),p_rep_user_id:null});
+  $("salesRows").innerHTML=table(["المندوب","عدد الفواتير","إجمالي المبيعات","المرتجعات المقبولة","صافي المبيعات","الترتيب"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+Number(x.issued_invoice_count)+'</td><td>'+money(x.gross_sales)+'</td><td>'+money(x.approved_return_amount)+'</td><td>'+money(x.net_sales)+'</td><td>'+Number(x.rep_rank)+'</td></tr>'));
+  $("salesRows").insertAdjacentHTML("afterbegin",'<h3 class="report-chart-title">صافي المبيعات حسب المندوب</h3>'+reportBars(data,"net_sales","rep_email"));
+  $("salesDistributionChart").innerHTML=reportDonut(data,"net_sales","rep_email");
+  const anchor=new Date(($("salesDate").value||today())+"T12:00:00");
+  const months=Array.from({length:6},(_,i)=>{const d=new Date(anchor.getFullYear(),anchor.getMonth()-5+i,1);return {key:new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),label:d.toLocaleDateString("ar-EG",{month:"short",year:"2-digit"})};});
+  const trend=await Promise.all(months.map(async m=>{const rows=await rpc("get_sales_performance_report",{p_period_type:"monthly",p_anchor_date:m.key,p_rep_user_id:null});return {month:m.label,total:(rows||[]).reduce((sum,row)=>sum+Number(row.net_sales||0),0)};}));
+  const max=Math.max(1,...trend.map(x=>x.total));
+  $("salesMonthlyChart").innerHTML='<div class="report-month-bars">'+trend.map(x=>'<div class="report-month-item"><div class="report-month-value">'+money(x.total)+'</div><div class="report-month-track"><i style="height:'+Math.max(2,Math.round(x.total/max*100))+'%"></i></div><b>'+esc(x.month)+'</b></div>').join("")+'</div>';
+ }catch(e){
+  $("salesRows").textContent=e.message||"تعذر تحميل تقرير المبيعات.";
+  $("salesMonthlyChart").innerHTML='<div class="report-empty">تعذر تحميل الاتجاه الشهري: '+esc(e.message||"خطأ غير معروف")+'</div>';
+  $("salesDistributionChart").innerHTML='<div class="report-empty">تعذر تحميل التوزيع: '+esc(e.message||"خطأ غير معروف")+'</div>';
+ }
+}
 async function loadCollection(){try{const data=await rpc("get_customer_collection_report",{p_period_type:$("collectionPeriod").value,p_anchor_date:$("collectionDate").value||today(),p_rep_user_id:null});$("collectionRows").innerHTML=table(["المندوب","المستهدف","المسجل","المؤكد","المعلق","نقدي","تحويل بنكي","محفظة","InstaPay","نسبة الإنجاز","وعود مكسورة"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+money(x.target_amount)+'</td><td>'+money(x.recorded_amount)+'</td><td>'+money(x.confirmed_amount)+'</td><td>'+money(x.pending_handover_amount)+'</td><td>'+money(x.cash_amount)+'</td><td>'+money(x.bank_transfer_amount)+'</td><td>'+money(x.mobile_wallet_amount)+'</td><td>'+money(x.instapay_amount)+'</td><td>'+ (x.achievement_percent==null?"—":Number(x.achievement_percent).toFixed(1)+"%")+'</td><td>'+Number(x.broken_promises_count||0)+' · '+money(x.broken_promises_amount)+'</td></tr>'));$("collectionRows").insertAdjacentHTML("afterbegin",'<h3 class="report-chart-title">التحصيل المؤكد حسب المندوب</h3>'+reportBars(data,"confirmed_amount","rep_email"));}catch(e){$("collectionRows").textContent=e.message;}}
 $("saveTargets").addEventListener("click",async()=>{
  const rep=$("targetRep").value,d=Number($("targetDaily").value),w=Number($("targetWeekly").value),m=Number($("targetMonthly").value),from=$("targetFrom").value,reason=$("targetReason").value.trim();
