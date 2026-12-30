@@ -108,3 +108,19 @@ test("login form validates missing credentials without contacting Supabase", asy
   await page.getByRole("button", { name: /نسيت كلمة المرور/ }).click();
   await expect(page.getByRole("status")).toContainText("اكتب البريد الإلكتروني أولاً");
 });
+
+test("inline JavaScript parses on every application page", async ({ request }) => {
+  const vm = require("node:vm");
+  for (const path of pages) {
+    const response = await request.get(path);
+    expect(response.status(), `Unable to inspect scripts in ${path}`).toBe(200);
+    const html = await response.text();
+    const scripts = [...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+    for (const [index, match] of scripts.entries()) {
+      expect(
+        () => new vm.Script(match[1], { filename: `${path}#inline-script-${index + 1}` }),
+        `JavaScript syntax error in ${path}, inline script ${index + 1}`
+      ).not.toThrow();
+    }
+  }
+});
