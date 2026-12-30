@@ -17,7 +17,7 @@ test("admin pages boot without uncaught errors or automatic database writes", as
  for(const path of adminPages){errors.length=0;await page.goto(path,{waitUntil:"domcontentloaded"});await page.waitForTimeout(180);expect(errors,"uncaught errors in "+path).toEqual([]);const writes=await page.evaluate(()=>window.__DEVANTO_QA__?.writes||[]);expect(writes,"automatic writes during startup of "+path).toEqual([]);}
 });
 test("admin pages have no horizontal overflow on desktop and mobile", async ({ page, request }) => {
- for(const path of adminPages){const response=await request.get(path);const html=(await response.text()).replace(/<script[\s\S]*?<\/script>/gi,"");await page.setContent('<base href="http://127.0.0.1:4173/">'+html,{waitUntil:"load"});const size=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));expect(size.content,"horizontal overflow in "+path+" at "+size.viewport+"px").toBeLessThanOrEqual(size.viewport);}
+    const html=(await response.text()).replace(/<script(?![^>]*src=["']admin-reference\.js)[^>]*>[\s\S]*?<\/script>/gi,"");
 });
 test("inline JavaScript parses on every admin page and invoice workflow", async ({ request }) => {
  for(const path of syntaxPages){const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/i.test(m[1])&&!/\btype\s*=\s*["']module["']/i.test(m[1]));for(const [i,match] of scripts.entries())expect(()=>new vm.Script(match[2],{filename:path+"#"+(i+1)}),"syntax error in "+path+" script "+(i+1)).not.toThrow();}
