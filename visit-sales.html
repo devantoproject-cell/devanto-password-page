@@ -451,12 +451,85 @@ async function confirmInvoice(){
 }
 async function createInvoiceImage(){
  if(!invoiceSnapshot)throw new Error("لا توجد بيانات فاتورة لإنشاء الصورة.");
- const canvas=document.createElement("canvas");canvas.width=900;canvas.height=Math.max(1100,650+invoiceSnapshot.items.length*42+invoiceSnapshot.payments.length*34);const ctx=canvas.getContext("2d");
- ctx.fillStyle="#ffffff";ctx.fillRect(0,0,900,1100);ctx.fillStyle="#102b25";ctx.font="bold 42px Tahoma";ctx.textAlign="right";ctx.fillText("DEVANTO",830,75);ctx.font="bold 30px Tahoma";ctx.fillText("فاتورة بيع",830,130);ctx.font="22px Tahoma";ctx.fillText("العميل: "+customer.name,830,190);ctx.fillText("رقم الفاتورة: "+(invoiceNumber||""),830,235);
- let y=310;ctx.font="bold 20px Tahoma";ctx.fillText("الصنف",830,y);ctx.fillText("الكمية",500,y);ctx.fillText("السعر",350,y);ctx.fillText("الإجمالي",170,y);y+=38;ctx.font="18px Tahoma";
- invoiceSnapshot.items.forEach(x=>{ctx.fillText(x.name.slice(0,28),830,y);ctx.fillText(String(x.quantity),500,y);ctx.fillText(money(x.unit_price),350,y);ctx.fillText(money(x.quantity*x.unit_price),170,y);y+=42;});
- y+=30;ctx.font="bold 22px Tahoma";ctx.fillText("الإجمالي: "+money(invoiceSnapshot.subtotal),830,y);y+=42;ctx.fillText("الخصم: "+money(invoiceSnapshot.discount),830,y);y+=48;ctx.fillText("الصافي: "+money(invoiceSnapshot.net),830,y);y+=58;ctx.font="bold 20px Tahoma";ctx.fillText("تفصيل الدفع",830,y);y+=38;ctx.font="18px Tahoma";invoiceSnapshot.payments.forEach(p=>{const label=({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي",credit:"آجل"})[p.method]||p.method;ctx.fillText(label+(p.wallet_name?" · "+p.wallet_name:"")+": "+money(p.amount),830,y);y+=34;});
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw new Error("تعذر إنشاء صورة الفاتورة.");
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+ const width=1000,pad=64,rowHeight=58;
+ const paymentRows=invoiceSnapshot.payments||[];
+ const lineRows=[];
+ let approvedDiscountTotal=0;
+ for(const group of invoiceSnapshot.items||[]){
+  for(const item of group.group.items){
+   const actual=invoiceSnapshot.invoiceItems.find(x=>x.variant_id===item.variant_id);
+   if(!actual)continue;
+   const unitPrice=Number(actual.unit_price||0);
+   const basePrice=Number(item.basePrice?.cash_price||unitPrice);
+   const request=approvedDiscountRequests.find(r=>r.status==="approved"&&r.variant_id===item.variant_id&&Math.abs(Number(r.requested_unit_price)-unitPrice)<0.005&&Math.abs(Number(r.base_unit_price)-basePrice)<0.005);
+   const original=request?basePrice:unitPrice;
+   const discount=request?Math.max(0,original-unitPrice):0;
+   approvedDiscountTotal+=discount*Number(group.quantity||1);
+   lineRows.push({name:[group.group.model.model_name,group.group.colors?.join("، "),item.variant.size].filter(Boolean).join(" · "),quantity:group.quantity,original,unitPrice,total:unitPrice*group.quantity,discount});
+  }
+ }
+ const tableTop=360,tableBottom=tableTop+54+lineRows.length*rowHeight;
+ const summaryTop=tableBottom+42;
+ const paymentTop=summaryTop+245;
+ const height=paymentTop+Math.max(1,paymentRows.length)*48+150;
+ canvas.width=width;canvas.height=height;
+ const navy="#10213d",gold="#c5a15a",ink="#26364d",muted="#718097",pale="#f4f6f9";
+ const round=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}};
+ const write=(value,x,y,size=22,color=ink,bold=false,align="right")=>{ctx.font=(bold?"bold ":"")+size+"px Tahoma,Arial";ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(String(value??""),x,y);};
+ const moneyText=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" EGP";
+ ctx.fillStyle="#f3f5f8";ctx.fillRect(0,0,width,height);
+ round(24,24,width-48,height-48,28,"#ffffff","#e2e7ee");
+ round(24,24,width-48,260,28,navy);
+ ctx.fillStyle=gold;ctx.fillRect(24,266,width-48,7);
+ write("DEVANTO",width-pad,94,48,"#ffffff",true);
+ write("فاتورة بيع",width-pad,158,30,gold,true);
+ write("نشكركم على ثقتكم",width-pad,208,18,"#e7edf5",false);
+ write("رقم الفاتورة: "+(invoiceNumber||invoiceId||"—"),pad,100,19,"#ffffff",true,"left");
+ write("التاريخ: "+new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",dateStyle:"medium",timeStyle:"short"}).format(new Date()),pad,142,16,"#dbe3ee",false,"left");
+ round(pad,300,width-pad*2,84,16,"#fbfaf7","#eadfca");
+ write("بيانات العميل",width-pad-20,326,16,gold,true);
+ write("الاسم: "+(customer?.name||"—"),width-pad-20,360,20,navy,true);
+ const col={product:width-pad-20,qty:600,original:450,after:280,total:pad+12};
+ round(pad,tableTop,width-pad*2,54,12,navy);
+ write("الصنف",col.product,tableTop+27,17,"#ffffff",true);
+ write("الكمية",col.qty,tableTop+27,16,"#ffffff",true);
+ write("السعر الأصلي",col.original,tableTop+27,16,"#ffffff",true);
+ write("بعد الخصم",col.after,tableTop+27,16,gold,true);
+ write("الإجمالي",col.total,tableTop+27,16,"#ffffff",true,"left");
+ lineRows.forEach((row,index)=>{
+  const y=tableTop+54+index*rowHeight;
+  if(index%2===0)round(pad,y,width-pad*2,rowHeight,7,"#f8fafc");
+  write(row.name,col.product,y+rowHeight/2,15,ink,true);
+  write(row.quantity,col.qty,y+rowHeight/2,16,ink,false);
+  write(moneyText(row.original),col.original,y+rowHeight/2,14,muted,false);
+  write(moneyText(row.unitPrice),col.after,y+rowHeight/2,14,row.discount>0?"#a4772d":ink,true);
+  write(moneyText(row.total),col.total,y+rowHeight/2,14,ink,true,"left");
+  if(row.discount>0)write("خصم "+moneyText(row.discount)+" للقطعة",col.product,y+rowHeight-7,11,"#a4772d",false);
+ });
+ const manualDiscount=Number(invoiceSnapshot.discount||0),net=Number(invoiceSnapshot.net||0);
+ const originalSubtotal=Number(invoiceSnapshot.subtotal||0)+approvedDiscountTotal;
+ round(pad,summaryTop,width-pad*2,214,18,"#fbfaf7","#eadfca");
+ write("ملخص الحساب",width-pad-22,summaryTop+34,19,navy,true);
+ write("إجمالي الأصناف قبل الخصومات",width-pad-22,summaryTop+78,16,muted);
+ write(moneyText(originalSubtotal),pad+22,summaryTop+78,17,ink,true,"left");
+ write("خصم معتمد على الأصناف",width-pad-22,summaryTop+119,16,muted);
+ write("− "+moneyText(approvedDiscountTotal),pad+22,summaryTop+119,17,gold,true,"left");
+ write("خصم إضافي على الفاتورة",width-pad-22,summaryTop+160,16,muted);
+ write("− "+moneyText(manualDiscount),pad+22,summaryTop+160,17,ink,true,"left");
+ round(pad+10,summaryTop+180,width-pad*2-20,56,12,navy);
+ write("الصافي المستحق",width-pad-28,summaryTop+208,18,"#ffffff",true);
+ write(moneyText(net),pad+30,summaryTop+208,22,gold,true,"left");
+ write("تفاصيل الدفع",width-pad,paymentTop+18,19,navy,true);
+ paymentRows.forEach((p,index)=>{
+  const label=({cash:"نقدي",instapay:"إنستاباي",mobile_wallet:"محفظة إلكترونية",bank_transfer:"تحويل بنكي",credit:"آجل"})[p.method]||p.method;
+  write(label+(p.wallet_name?" · "+p.wallet_name:""),width-pad,paymentTop+60+index*48,16,ink);
+  write(moneyText(p.amount),pad,paymentTop+60+index*48,16,ink,true,"left");
+ });
+ const footerY=height-74;ctx.fillStyle=navy;ctx.fillRect(24,footerY,width-48,50);
+ write("DEVANTO · شكرًا لتعاملكم معنا",width/2,footerY+25,16,"#ffffff",true,"center");
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ if(!blob)throw new Error("تعذر إنشاء صورة الفاتورة.");
  return {blob,file:new File([blob],"DEVANTO-invoice.png",{type:"image/png"})};
 }
 async function shareInvoice(){
