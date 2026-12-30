@@ -27,7 +27,7 @@ async function installSafeSupabaseMock(page) {
     route.fulfill({
       status: 200,
       contentType: "application/javascript",
-      body: \`
+      body: `
         (() => {
           const calls = { reads: [], rpc: [], writes: [] };
           const user = { id: "00000000-0000-4000-8000-000000000001", email: "qa-admin@example.test" };
@@ -83,7 +83,7 @@ async function installSafeSupabaseMock(page) {
             }
           };
         })();
-      \`
+      `
     })
   );
   await page.route("https://*.supabase.co/**", route => route.abort());
