@@ -1,0 +1,48 @@
+name: DEVANTO admin and invoice UI checks
+on:
+  push:
+    branches:
+      - design/devanto-admin-invoices-only-2026
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "admin*.html"
+      - "audit.html"
+      - "catalog-*.html"
+      - "commissions.html"
+      - "customer*.html"
+      - "model*.html"
+      - "models.html"
+      - "pricing-admin.html"
+      - "returns.html"
+      - "sales-orders.html"
+      - "sales.html"
+      - "users.html"
+      - "warehouse-admin.html"
+      - "visit-sales.html"
+      - "devanto-brand.css"
+      - "assets/**"
+      - "tests/**"
+      - "playwright.config.js"
+      - "package.json"
+      - ".github/workflows/devanto-admin-invoices-ui.yml"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+      - name: Run desktop and mobile UI checks
+        run: npm run test:e2e
