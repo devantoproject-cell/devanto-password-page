@@ -22,6 +22,8 @@ on:
       - "warehouse-admin.html"
       - "visit-sales.html"
       - "devanto-brand.css"
+      - "admin-reference.css"
+      - "admin-reference.js"
       - "assets/**"
       - "tests/**"
       - "playwright.config.js"
