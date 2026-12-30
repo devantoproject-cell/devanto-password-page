@@ -13,7 +13,7 @@ body{background:var(--dv-bg)!important;color:var(--dv-ink)!important;font-family
  box-shadow:0 5px 22px rgba(12,30,32,.12)
 }
 .brand{display:inline-flex;align-items:center;gap:10px;color:#fff!important;font-weight:900;letter-spacing:.4px;font-size:0;min-height:56px}
-.brand:before{content:"";display:block;flex:0 0 150px;width:150px;height:56px;background:url("assets/devanto-logo.webp") center/contain no-repeat}
+.brand:before{content:"";display:block;flex:0 0 72px;width:72px;height:72px;background:url("assets/devanto-logo.webp") center/contain no-repeat}
 .who,.sub{color:#c4eeee!important}
 .wrap{width:min(100% - 28px,1200px)!important;margin:24px auto!important}
 .panel,.card,.box,.section,.stat,.module,.tile,.modal-content{
