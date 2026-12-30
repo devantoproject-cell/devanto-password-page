@@ -61,3 +61,26 @@ img{max-width:100%}
  button,.btn,.back,a.button{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Preserve semantic action colors while keeping the shared brand palette. */
+button.red,.btn.red,a.red,button.btn-danger,.btn-danger,button.danger,.btn.danger{
+ background:var(--dv-danger)!important;color:#fff!important;border-color:transparent!important
+}
+button.orange,.btn.orange,.orange button,.warning,button.warning{
+ background:#fff2d9!important;color:#754b08!important;border-color:#ead6ad!important
+}
+button.blue,.btn.blue,.primary,button.primary,.btn.primary{
+ background:var(--dv-teal-strong)!important;color:#062b2b!important
+}
+button.soft,.btn.soft,button.light,.btn.light,.back.light{
+ background:#e8f1f1!important;color:var(--dv-ink)!important;border-color:var(--dv-line)!important
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid rgba(7,155,149,.42)!important;outline-offset:2px
+}
+@media(max-width:700px){
+ .actions,.toolbar,.tabs{max-width:100%}
+ .actions>* ,.toolbar>* ,.tabs>*{max-width:100%;min-width:0}
+ .field,.form-group,.formgr,.fieldgrid>*{min-width:0}
+ img{height:auto}
+}
