@@ -12,7 +12,7 @@
   ["⚙","المستخدمون والصلاحيات","./users.html",["users.html"]]
  ];
  var header=document.querySelector("header.top,.top");
- if(!header)return;
+ if(!header){header=document.createElement("div");header.className="dv-admin-shell-anchor";document.body.insertBefore(header,document.body.firstChild);}
  var toggle=document.getElementById("menuToggle");
  if(!toggle){
   toggle=document.createElement("button");toggle.type="button";toggle.className="dv-admin-menu-toggle";toggle.setAttribute("aria-label","فتح القائمة الجانبية");toggle.setAttribute("aria-expanded","false");toggle.textContent="☰";header.insertBefore(toggle,header.firstChild);
