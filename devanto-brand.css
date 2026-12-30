@@ -58,3 +58,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .panel,.card{padding:11px!important}
   .brand:before{width:42px!important;height:42px!important;flex-basis:42px!important}
 }
+
+/* Shared mobile admin components */
+.dv-admin-mobile-nav{display:none}
+@media(max-width:700px){
+ body:has(.dv-admin-mobile-nav){padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ .dv-admin-mobile-nav{position:fixed;z-index:999;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--dv-line);box-shadow:0 -7px 24px rgba(18,42,45,.08);backdrop-filter:blur(14px)}
+ .dv-admin-mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:48px;text-decoration:none!important;color:var(--dv-muted)!important;font-size:9px;font-weight:800;white-space:nowrap}
+ .dv-admin-mobile-nav a strong{font-size:18px;line-height:1.2}
+ .dv-admin-mobile-nav a.active{color:var(--dv-teal-strong)!important}
+ .dv-admin-mobile-nav a.active strong{transform:translateY(-1px)}
+ .top,header.top,.app-header,.page-header{gap:8px!important}
+ .top .actions,.top .toolbar,.page-header .actions{display:flex;flex-wrap:wrap;gap:6px!important}
+ .top .actions button,.top .toolbar button,.page-header .actions button{min-height:38px;padding:7px 9px!important;font-size:11px!important}
+ form{max-width:100%}
+ form input,form select,form textarea{width:100%;min-width:0}
+ .form-grid,.formgrid,.form-row,.fieldgrid,.filters,.filter-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .form-grid .full,.formgrid .full,.form-row .full,.fieldgrid .full,.filters .full{grid-column:1/-1}
+ .table-wrap,.tablewrap,.table-container,.responsive-table{width:100%;max-width:100%;overflow:auto!important;-webkit-overflow-scrolling:touch}
+ .table-wrap table,.tablewrap table,.table-container table,.responsive-table table{min-width:620px}
+ .modal,.dialog,.popup{max-width:calc(100vw - 20px)!important;max-height:88dvh;overflow:auto}
+ .modal-content{max-height:85dvh;overflow:auto}
+}
+@media(max-width:380px){
+ .form-grid,.formgrid,.form-row,.fieldgrid,.filters,.filter-row{grid-template-columns:minmax(0,1fr)!important}
+ .form-grid .full,.formgrid .full,.form-row .full,.fieldgrid .full,.filters .full{grid-column:auto}
+}
