@@ -18,6 +18,7 @@
   toggle=document.createElement("button");toggle.type="button";toggle.className="dv-admin-menu-toggle";toggle.setAttribute("aria-label","فتح القائمة الجانبية");toggle.setAttribute("aria-expanded","false");toggle.textContent="☰";header.insertBefore(toggle,header.firstChild);
  }
  var drawer=document.getElementById("adminDrawer");
+ var hasExistingDrawer=!!drawer;
  var backdrop=document.getElementById("drawerBackdrop");
  if(!drawer){
   backdrop=document.createElement("div");backdrop.className="dv-admin-backdrop";backdrop.id="dvAdminBackdrop";
@@ -35,7 +36,7 @@
  }
  function show(){drawer.classList.add("open");if(backdrop)backdrop.classList.add("show");toggle.setAttribute("aria-expanded","true")}
  function hide(){drawer.classList.remove("open");if(backdrop)backdrop.classList.remove("show");toggle.setAttribute("aria-expanded","false")}
- toggle.addEventListener("click",function(){drawer.classList.contains("open")?hide():show()});
+ if(!hasExistingDrawer)toggle.addEventListener("click",function(){drawer.classList.contains("open")?hide():show()});
  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",hide)});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")hide()});
  var old=document.querySelector(".dv-admin-mobile-nav,.admin-mobile-nav");if(old)old.style.display="none";
