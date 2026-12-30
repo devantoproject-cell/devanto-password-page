@@ -1,0 +1,101 @@
+const { test, expect } = require("@playwright/test");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const adminPages = [
+ "admin.html","admin-visits.html","audit.html","catalog-admin.html",
+ "catalog-interest-requests.html","catalog-links.html","commissions.html",
+ "customer-create.html","customer.html","customers-admin.html","customers-list.html",
+ "model-add.html","model-details.html","model-edit.html","model-list.html","models.html",
+ "pricing-admin.html","returns.html","sales-orders.html","sales.html","users.html","warehouse-admin.html"
+];
+const syntaxPages = [...adminPages,"visit-sales.html"];
+
+async function installAdminSupabaseMock(page, role="admin") {
+ await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js**", route => route.fulfill({
+  status:200,contentType:"application/javascript",body:`
+  (()=> {
+   const writes=[];
+   const user={id:"00000000-0000-4000-8000-000000000001",email:"qa-admin@example.test"};
+   const roleRow={role:"${role}",is_active:true,is_deleted:false};
+   function result(table,single=false){return {data:table==="user_roles"?(single?roleRow:[roleRow]):(single?null:[]),error:null,count:0};}
+   function builder(table){
+    const q={select(){return q},eq(){return q},neq(){return q},in(){return q},is(){return q},not(){return q},gt(){return q},gte(){return q},lt(){return q},lte(){return q},like(){return q},ilike(){return q},or(){return q},filter(){return q},match(){return q},contains(){return q},order(){return q},limit(){return q},range(){return q},
+     maybeSingle(){return Promise.resolve(result(table,true))},single(){return Promise.resolve(result(table,true))},
+     insert(){writes.push({table,method:"insert"});return q},update(){writes.push({table,method:"update"});return q},upsert(){writes.push({table,method:"upsert"});return q},delete(){writes.push({table,method:"delete"});return q},
+     then(resolve,reject){return Promise.resolve(result(table,false)).then(resolve,reject)}};
+    return q;
+   }
+   window.__DEVANTO_QA__={writes};
+   window.supabase={createClient(){return {auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:{user,access_token:"mock-token"}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},from:builder,rpc:async()=>({data:[],error:null}),storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:""}}),createSignedUrl:async()=>({data:null,error:null})})}}}};
+  })();`
+ }));
+ await page.route("https://*.supabase.co/**", route => route.abort());
+}
+
+test("admin-only pages load the DEVANTO stylesheet and official logo", async ({ request }) => {
+ for(const path of adminPages){
+  const response=await request.get(path);
+  expect(response.status(),path).toBe(200);
+  const html=await response.text();
+  expect(html,path+" stylesheet").toContain("devanto-brand.css");
+  expect(html,path+" brand element").toMatch(/class=["'][^"']*\\bbrand\\b/);
+ }
+ const css=await request.get("devanto-brand.css");
+ expect(css.status()).toBe(200);
+ expect(await css.text()).toContain("--dv-teal:#12b8b0");
+ const logo=await request.get("assets/devanto-logo.webp");
+ expect(logo.status()).toBe(200);
+ expect(logo.headers()["content-type"]).toContain("image/webp");
+});
+
+test("admin pages boot without uncaught errors or automatic database writes", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ const errors=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ for(const path of adminPages){
+  errors.length=0;
+  await page.goto(path,{waitUntil:"domcontentloaded"});
+  await page.waitForTimeout(180);
+  expect(errors,"uncaught errors in "+path).toEqual([]);
+  const writes=await page.evaluate(()=>window.__DEVANTO_QA__?.writes||[]);
+  expect(writes,"automatic writes during startup of "+path).toEqual([]);
+ }
+});
+
+test("admin pages have no horizontal overflow on desktop and mobile", async ({ page, request }) => {
+ for(const path of adminPages){
+  const response=await request.get(path);
+  const html=(await response.text()).replace(/<script[\\s\\S]*?<\\/script>/gi,"");
+  await page.setContent('<base href="http://127.0.0.1:4173/">'+html,{waitUntil:"load"});
+  const size=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
+  expect(size.content,"horizontal overflow in "+path+" at "+size.viewport+"px").toBeLessThanOrEqual(size.viewport);
+ }
+});
+
+test("inline JavaScript parses on every admin page and invoice workflow", async ({ request }) => {
+ for(const path of syntaxPages){
+  const response=await request.get(path);
+  expect(response.status(),path).toBe(200);
+  const html=await response.text();
+  const scripts=[...html.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc\\s*=/i.test(m[1])&&!/\\btype\\s*=\\s*["']module["']/i.test(m[1]));
+  for(const [i,match] of scripts.entries()) expect(()=>new vm.Script(match[2],{filename:path+"#"+(i+1)}),"syntax error in "+path+" script "+(i+1)).not.toThrow();
+ }
+});
+
+test("invoice image renderer uses the approved teal identity and retains price and payment details", async ({ request }) => {
+ const response=await request.get("visit-sales.html");
+ const html=await response.text();
+ const start=html.indexOf("async function createInvoiceImage()");
+ const end=html.indexOf("async function shareInvoice()",start);
+ expect(start).toBeGreaterThanOrEqual(0);
+ const renderer=html.slice(start,end);
+ expect(renderer).toContain('const charcoal="#172326",teal="#12b8b0"');
+ expect(renderer).toContain('logo.src="assets/devanto-logo.webp"');
+ expect(renderer).toContain("السعر الأصلي");
+ expect(renderer).toContain("بعد الخصم");
+ expect(renderer).toContain("خصم معتمد على الأصناف");
+ expect(renderer).toContain("الصافي المستحق");
+ expect(renderer).toContain("تفاصيل الدفع");
+ expect(renderer).not.toContain('const navy="#10213d",gold="#c5a15a"');
+});
