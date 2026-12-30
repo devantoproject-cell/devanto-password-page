@@ -91,7 +91,7 @@ test("approved admin reference screens keep their mobile composition", async ({ 
   for(const path of screens){
     const response=await request.get(path);
     expect(response.status(),path).toBe(200);
-    const html=(await response.text()).replace(/<script[\\s\\S]*?<\\/script>/gi,"");
+    const html=(await response.text()).replace(/<script[\s\S]*?<\/script>/gi,"");
     await page.setContent('<base href="http://127.0.0.1:4173/">'+html,{waitUntil:"load"});
     await page.waitForTimeout(120);
     const brand=await page.locator(".brand").first().evaluate(el=>getComputedStyle(el,"::before").backgroundImage);
