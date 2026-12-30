@@ -226,3 +226,10 @@ th{background:#e8f7f8!important;color:#17515a!important}
  .report-filters>*{width:100%!important;min-width:0!important;margin:0!important}
 }
 @media(max-width:360px){.report-donut-layout{grid-template-columns:1fr}.report-donut{width:132px}}
+
+
+/* Home reference is intentionally a focused dashboard on phones; navigation lives in the drawer and bottom bar. */
+@media(max-width:700px){
+ body:has(#admin-sections) #admin-sections{display:none!important}
+ body:has(#admin-sections) .footer{display:none!important}
+}
