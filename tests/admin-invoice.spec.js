@@ -83,3 +83,45 @@ test("admin reference shell is applied to the four admin screens", async ({ requ
  expect(styles).toContain(".dv-admin-drawer.open");expect(styles).toContain(".dv-admin-bottom-nav");expect(styles).toContain("#metrics .metric-card:nth-child(n+5)");expect(styles).toContain(".report-bar-track");
  const js=await request.get("admin-reference.js");expect(js.status()).toBe(200);expect(await js.text()).toContain("التنقل السريع للأدمن");
 });
+
+
+test("approved admin reference screens keep their mobile composition", async ({ page, request }, testInfo) => {
+  const screens=["admin.html","customers-list.html","sales.html","commissions.html"];
+  await page.setViewportSize({width:390,height:844});
+  for(const path of screens){
+    const response=await request.get(path);
+    expect(response.status(),path).toBe(200);
+    const html=(await response.text()).replace(/<script[\\s\\S]*?<\\/script>/gi,"");
+    await page.setContent('<base href="http://127.0.0.1:4173/">'+html,{waitUntil:"load"});
+    await page.waitForTimeout(120);
+    const brand=await page.locator(".brand").first().evaluate(el=>getComputedStyle(el,"::before").backgroundImage);
+    expect(brand,path+" official logo").toContain("devanto-logo.webp");
+    if(path==="admin.html"){
+      const layout=await page.locator("#metrics").evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns,visible:[...el.querySelectorAll(".metric-card")].map(x=>getComputedStyle(x).display!=="none")}));
+      expect(layout.columns.split(" ").length).toBe(2);
+      expect(layout.visible.slice(0,4)).toEqual([true,true,true,true]);
+      expect(layout.visible.slice(4).every(x=>!x)).toBeTruthy();
+      expect(await page.locator(".home-chart").count()).toBe(1);
+    }
+    if(path==="customers-list.html"){
+      expect(await page.locator(".create-panel").evaluate(el=>getComputedStyle(el).display)).toBe("none");
+      expect(await page.locator("#search").isVisible()).toBeTruthy();
+      expect(await page.locator("#rows").count()).toBe(1);
+    }
+    if(path==="sales.html"){
+      await page.locator("#invoiceDetailModal").evaluate(el=>el.classList.add("open"));
+      const rect=await page.locator(".invoice-modal-card").boundingBox();
+      expect(rect.width).toBe(390);
+      expect(rect.height).toBeGreaterThanOrEqual(830);
+    }
+    if(path==="commissions.html"){
+      expect(await page.locator("#salesMonthlyChart").count()).toBe(1);
+      expect(await page.locator("#salesDistributionChart").count()).toBe(1);
+      expect(await page.locator(".tabs [data-tab]").count()).toBe(3);
+    }
+    if(testInfo.project.name.includes("mobile")){
+      const file=path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
+      await page.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
+    }
+  }
+});
