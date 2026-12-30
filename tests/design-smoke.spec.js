@@ -61,13 +61,13 @@ test("all application pages have unique IDs and valid local page links", async (
     const html = await response.text();
     documents.set(path, html);
 
-    const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+    const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
     const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
     expect([...new Set(duplicates)], `Duplicate element IDs in ${path}`).toEqual([]);
   }
 
   for (const [source, html] of documents) {
-    const links = [...html.matchAll(/\\bhref=["']([^"'#]+)(?:#[^"']*)?["']/g)]
+    const links = [...html.matchAll(/\bhref=["']([^"'#]+)(?:#[^"']*)?["']/g)]
       .map(match => match[1])
       .filter(href => !/^(?:https?:|mailto:|tel:|javascript:|data:)/i.test(href));
     for (const href of links) {
