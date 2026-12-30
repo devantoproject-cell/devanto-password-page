@@ -52,3 +52,43 @@ test("login screen has no horizontal overflow at the active viewport", async ({ 
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
 });
+
+test("all application pages have unique IDs and valid local page links", async ({ request }) => {
+  const documents = new Map();
+  for (const path of pages) {
+    const response = await request.get(path);
+    expect(response.status(), `Unable to inspect ${path}`).toBe(200);
+    const html = await response.text();
+    documents.set(path, html);
+
+    const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+    expect([...new Set(duplicates)], `Duplicate element IDs in ${path}`).toEqual([]);
+  }
+
+  for (const [source, html] of documents) {
+    const links = [...html.matchAll(/\\bhref=["']([^"'#]+)(?:#[^"']*)?["']/g)]
+      .map(match => match[1])
+      .filter(href => !/^(?:https?:|mailto:|tel:|javascript:|data:)/i.test(href));
+    for (const href of links) {
+      const target = new URL(href, `http://127.0.0.1:4173/${source}`);
+      const pathname = decodeURIComponent(target.pathname.split("/").pop() || "");
+      if (!pathname || !pathname.endsWith(".html")) continue;
+      expect(documents.has(pathname), `Broken local page link in ${source}: ${href}`).toBeTruthy();
+    }
+  }
+});
+
+test("every application page fits desktop and mobile viewports", async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(
+      dimensions.document,
+      `Horizontal page overflow in ${path} at ${dimensions.viewport}px`
+    ).toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
