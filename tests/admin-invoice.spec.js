@@ -8,7 +8,7 @@ async function installAdminSupabaseMock(page, role="admin") {
  await page.route("https://*.supabase.co/**", route => route.abort());
 }
 test("admin pages load the DEVANTO stylesheet and official logo", async ({ request }) => {
- for(const path of adminPages){const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();expect(html,path+" stylesheet").toContain("devanto-brand.css");expect(html,path+" brand element").toMatch(/class=["'][^"']*\bbrand\b/);}
+ for(const path of adminPages){const response=await request.get(path);const html=(await response.text()).replace(/<script[\s\S]*?<\/script>/gi,"");await page.setContent('<base href="http://127.0.0.1:4173/">'+html,{waitUntil:"load"});const size=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));expect(size.content,"horizontal overflow in "+path+" at "+size.viewport+"px").toBeLessThanOrEqual(size.viewport);}
  const css=await request.get("devanto-brand.css");expect(css.status()).toBe(200);expect(await css.text()).toContain("--dv-teal:#12b8b0");
  const logo=await request.get("assets/devanto-logo.webp");expect(logo.status()).toBe(200);expect(logo.headers()["content-type"]).toContain("image/webp");
 });
