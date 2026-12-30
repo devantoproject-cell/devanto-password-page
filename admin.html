@@ -154,7 +154,30 @@ body{background:var(--home-bg)!important;color:var(--home-ink)!important}
 @media(max-width:360px){#metrics .metric-card{min-height:88px;padding:7px!important}#metrics .klabel{font-size:8px}#metrics .number{font-size:16px}}
 @media(min-width:701px){.menu-toggle{display:none}}
 @media(prefers-reduced-motion:reduce){.admin-drawer{transition:none}}
-</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30">
+
+/* Final reference-aligned admin home layout */
+.home-chart{margin-top:18px!important;padding:17px!important;border-radius:18px!important}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.chart-head h2{margin:0;font-size:18px!important;font-weight:900}
+.chart-subtitle{margin:5px 0 0;font-size:11px;color:#718184;line-height:1.6}
+.chart-legend{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;color:#687a7d}
+.chart-legend i{width:8px;height:8px;border-radius:50%;background:#12b8b0;display:inline-block}
+.sales-chart{min-height:178px;display:flex;align-items:stretch;gap:8px;padding:12px 2px 0;border-bottom:1px solid #dce8e8;background:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,#edf3f3 43px)}
+.chart-column{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.chart-bar-area{height:128px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.chart-bar{width:min(25px,70%);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#12b8b0,#078f89);box-shadow:0 4px 10px #12b8b022}
+.chart-month{font-size:9px;color:#718184;white-space:nowrap;padding-bottom:7px}
+.chart-empty{width:100%;min-height:150px;display:grid;place-items:center;text-align:center;color:#718184;font-size:12px}
+@media(max-width:700px){
+ .top{min-height:68px!important}.wrap{max-width:480px!important;width:calc(100% - 22px)!important;margin:13px auto 22px!important}
+ .heading{display:flex!important;align-items:flex-end!important;margin:8px 2px 14px!important}.heading h1{font-size:20px!important}
+ #metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #metrics .metric-card{min-height:82px!important;display:flex!important;flex-direction:row!important;align-items:center!important;padding:10px!important;gap:8px!important;border-radius:15px!important}
+ #metrics .metric-icon{width:32px!important;height:32px!important;min-width:32px!important}#metrics .number{font-size:19px!important}
+ #metrics .klabel{font-size:10px!important}#metrics .state{font-size:8px!important}
+ .home-chart{margin-top:15px!important;padding:14px!important}.chart-head h2{font-size:16px!important}
+ .sales-chart{min-height:158px;gap:5px}.chart-bar-area{height:112px}.chart-month{font-size:8px}.modules{grid-template-columns:1fr!important}
+}</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30">
 </head>
 <body>
 <header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
@@ -164,6 +187,7 @@ body{background:var(--home-bg)!important;color:var(--home-ink)!important}
 <section class="grid" id="metrics" aria-live="polite">
 <div class="card metric-card"><span class="metric-icon">👥</span><div class="metric-info"><div class="klabel">العملاء</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">🧾</span><div class="metric-info"><div class="klabel">فواتير البيع</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💳</span><div class="metric-info"><div class="klabel">عمليات التحصيل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📍</span><div class="metric-info"><div class="klabel">الزيارات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📦</span><div class="metric-info"><div class="klabel">طلبات التحميل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">↩️</span><div class="metric-info"><div class="klabel">المرتجعات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⏳</span><div class="metric-info"><div class="klabel">تحصيلات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⌛</span><div class="metric-info"><div class="klabel">مرتجعات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💰</span><div class="metric-info"><div class="klabel">طلبات صرف العمولات</div><div class="number">—</div></div></div>
 </section>
+<section class="home-chart card" aria-labelledby="salesChartTitle"><div class="chart-head"><div><div class="welcome-kicker">أداء النشاط</div><h2 id="salesChartTitle">حركة المبيعات</h2><p class="chart-subtitle">إجمالي الفواتير الصادرة خلال آخر 6 أشهر · بيانات فعلية من Supabase</p></div><span class="chart-legend"><i></i> المبيعات</span></div><div id="salesChart" class="sales-chart" aria-live="polite"><div class="chart-empty">جارٍ تحميل حركة المبيعات...</div></div></section>
 <section class="section" id="admin-sections"><h2>أقسام لوحة الأدمن · 10 أقسام رئيسية</h2><div class="muted" style="margin:-4px 0 13px">الأقسام المعروضة تجمع الوظائف المرتبطة، مع إبقاء كل وظيفة في صفحة فرعية مستقلة.</div><div class="modules">
 <div class="module"><span class="state-tag">الرئيسية</span><b><span class="section-number">1</span>مركز المعلومات والمتابعة</b><span>المؤشرات الرئيسية والتقارير والإحصائيات والتنبيهات ومتابعة حركة العمل.</span><div class="module-links"><span class="pending">المؤشرات المباشرة بالأعلى</span><span class="pending">التقارير والتنبيهات قيد التجهيز</span></div></div>
 <div class="module"><span class="state-tag">صفحات متاحة</span><b><span class="section-number">2</span>إدارة العملاء والحسابات</b><span>بيانات العملاء والزيارات والتحصيلات والمديونيات ووعود السداد وكشف الحساب.</span><div class="module-links"><a href="./customers-admin.html">إدارة العملاء</a><a href="./visit-sales.html">الزيارات والبيع</a><a href="./sales.html">التحصيلات والمبيعات</a></div></div>
@@ -191,6 +215,21 @@ const message=document.getElementById("message"),metrics=document.getElementById
 const defs=[["العملاء","customers","👥",null,"./customers-admin.html"],["فواتير البيع","invoices","🧾",null,"./sales.html"],["عمليات التحصيل","collections","💳",null,"./sales.html"],["الزيارات","visits","📍",null,"./visit-sales.html"],["طلبات التحميل","loading_requests","📦",null,"./warehouse-admin.html"],["المرتجعات","returns","↩️",null,"./returns.html"],["تحصيلات معلّقة","collections","⏳","pending","./sales.html"],["مرتجعات معلّقة","returns","⌛","pending","./returns.html"],["طلبات صرف العمولات","commission_payouts","💰",null,"./commissions.html"]];
 function showMessage(t,error=false){message.textContent=t;message.className=error?"notice error":"notice"}
 async function countRows(table,status){let q=client.from(table).select("id",{count:"exact",head:true});if(status)q=q.eq("status",status);const {count,error}=await q;if(error)throw new Error(table+": "+error.message);return count??0;}
+async function loadSalesChart(){
+ const host=document.getElementById("salesChart");
+ try{
+  const since=new Date();since.setMonth(since.getMonth()-5);since.setDate(1);since.setHours(0,0,0,0);
+  const {data,error}=await client.from("invoices").select("total,status,created_at").eq("status","issued").gte("created_at",since.toISOString()).order("created_at",{ascending:true});
+  if(error)throw error;
+  const names=new Intl.DateTimeFormat("ar-EG",{month:"short",timeZone:"Africa/Cairo"});
+  const buckets=[];
+  for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setHours(0,0,0,0);d.setMonth(d.getMonth()-i);buckets.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:names.format(d),total:0});}
+  const byKey=new Map(buckets.map(x=>[x.key,x]));
+  (data||[]).forEach(row=>{const d=new Date(row.created_at);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(byKey.has(key))byKey.get(key).total+=Number(row.total||0);});
+  const max=Math.max(1,...buckets.map(x=>x.total));
+  host.innerHTML=buckets.map(x=>'<div class="chart-column"><div class="chart-bar-area" title="'+x.total.toLocaleString("en-US",{maximumFractionDigits:0})+' EGP"><div class="chart-bar" style="height:'+Math.max(3,Math.round(x.total/max*100))+'%"></div></div><div class="chart-month">'+x.label+'</div></div>').join("");
+ }catch(error){host.innerHTML='<div class="chart-empty">تعذر تحميل الرسم البياني حاليًا. يمكنك تحديث الصفحة للمحاولة مرة أخرى.</div>';console.warn("Sales chart unavailable",error);}
+}
 async function loadDashboard(){
  const refresh=document.getElementById("refresh");
  const originalRefreshText="تحديث البيانات";
@@ -209,7 +248,8 @@ async function loadDashboard(){
   document.getElementById("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
   const values=await Promise.all(defs.map(x=>countRows(x[1],x[3])));
   metrics.innerHTML=defs.map((x,i)=>'<a class="card metric-card metric-link" href="'+x[4]+'" aria-label="فتح '+x[0]+'"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة · فتح القسم ←</div></div></a>').join("");
-  showMessage("تم تحديث المؤشرات بنجاح. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
+  await loadSalesChart();
+  showMessage("تم تحديث المؤشرات وحركة المبيعات. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
   refreshSucceeded=true;
  }catch(err){showMessage("تعذر تحميل بعض بيانات الملخص: "+(err.message||"خطأ غير معروف"),true);}
  finally{
