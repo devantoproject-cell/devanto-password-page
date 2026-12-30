@@ -58,3 +58,17 @@ test("invoice image is generated as PNG with the teal and charcoal brand palette
  expect(result.tealStripe).toEqual([18,184,176]);
  expect(failedLogoRequests).toEqual([]);
 });
+
+test("admin sales page provides a responsive invoice detail view", async ({ request }) => {
+ const response=await request.get("sales.html");
+ expect(response.status()).toBe(200);
+ const html=await response.text();
+ expect(html).toContain('id="invoiceDetailModal"');
+ expect(html).toContain('id="invoiceDetailBody"');
+ expect(html).toContain('id="closeInvoiceDetail"');
+ expect(html).toContain('data-action="invoice-details"');
+ expect(html).toContain("async function openInvoiceDetails(invoiceId)");
+ expect(html).toContain('from("invoice_items").select("variant_id,quantity,unit_price,line_total")');
+ expect(html).toContain("cache.allocations.filter");
+ expect(html).toContain("cache.priceOverrides.filter");
+});
