@@ -115,10 +115,10 @@ test("inline JavaScript parses on every application page", async ({ request }) =
     const response = await request.get(path);
     expect(response.status(), `Unable to inspect scripts in ${path}`).toBe(200);
     const html = await response.text();
-    const scripts = [...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+    const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/i.test(match[1]));
     for (const [index, match] of scripts.entries()) {
       expect(
-        () => new vm.Script(match[1], { filename: `${path}#inline-script-${index + 1}` }),
+        () => new vm.Script(match[2], { filename: `${path}#inline-script-${index + 1}` }),
         `JavaScript syntax error in ${path}, inline script ${index + 1}`
       ).not.toThrow();
     }
