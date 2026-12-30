@@ -233,3 +233,47 @@ th{background:#e8f7f8!important;color:#17515a!important}
  body:has(#admin-sections) #admin-sections{display:none!important}
  body:has(#admin-sections) .footer{display:none!important}
 }
+
+
+/* DEVANTO final mobile visual pass: align the four admin screens to the approved teal reference */
+:root{--dv-ref-teal:#12b8b0;--dv-ref-teal-dark:#087f86;--dv-ref-ink:#172326;--dv-ref-bg:#f4f8f8;--dv-ref-line:#dce9e8}
+html[dir="rtl"] body{background:var(--dv-ref-bg)!important;color:var(--dv-ref-ink)!important}
+header.top{background:linear-gradient(112deg,#102b2b 0%,#172326 72%)!important;border-bottom:3px solid var(--dv-ref-teal)!important}
+header.top .actions button,header.top .actions a{border-radius:11px!important}
+.wrap{max-width:1180px!important}
+.card,.panel,.tablebox,.report-visual-card{box-shadow:0 7px 22px rgba(18,42,45,.055)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(18,184,176,.45)!important;outline-offset:2px!important}
+@media(max-width:700px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ /* Welcome banner is the visual anchor on the home screen */
+ body:has(#admin-sections) .heading{display:block!important;margin:8px 0 13px!important}
+ body:has(#admin-sections) .heading>div:first-child{position:relative;overflow:hidden;padding:16px 15px!important;border-radius:17px!important;background:linear-gradient(125deg,#12b8b0 0%,#087f86 100%)!important;box-shadow:0 9px 22px rgba(8,127,134,.18)!important}
+ body:has(#admin-sections) .heading>div:first-child:after{content:"";position:absolute;width:118px;height:118px;left:-28px;bottom:-70px;border:18px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
+ body:has(#admin-sections) .welcome-kicker,body:has(#admin-sections) .heading h1,body:has(#admin-sections) #today{position:relative;z-index:1;color:#fff!important}
+ body:has(#admin-sections) .welcome-kicker{font-size:10px!important;opacity:.9}
+ body:has(#admin-sections) .heading h1{font-size:20px!important;line-height:1.5!important}
+ body:has(#admin-sections) #today{font-size:10px!important;margin-top:4px!important;opacity:.9}
+ body:has(#admin-sections) #message{border:1px solid #c6eeeb!important;border-radius:13px!important}
+ body:has(#admin-sections) #metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body:has(#admin-sections) #metrics .metric-card{min-height:78px!important;padding:10px!important;border-radius:15px!important}
+ body:has(#admin-sections) #metrics .metric-card:nth-child(n+5){display:none!important}
+ body:has(#admin-sections) .home-chart{border:1px solid var(--dv-ref-line)!important;border-radius:17px!important}
+ /* Customer directory */
+ body:has(#rows) .head{margin:5px 1px 10px!important}
+ body:has(#rows) .filters input,body:has(#rows) .filters select{border:1px solid #d7e6e5!important;border-radius:12px!important;background:#fff!important}
+ body:has(#rows) .summary .pill{border-radius:13px!important;box-shadow:0 4px 14px rgba(18,42,45,.04)!important}
+ body:has(#rows) .tablebox{border-radius:15px!important;overflow:hidden!important}
+ body:has(#rows) .tablebox tbody tr{margin:7px!important;border:1px solid #e0ebea!important;border-radius:13px!important;background:#fff!important;box-shadow:0 3px 12px rgba(18,42,45,.035)!important}
+ body:has(#rows) .tablebox tbody td{padding:9px 10px!important}
+ /* Invoice list and focused detail view */
+ body:has(#invoiceDetailModal) .tabs button{border:1px solid #dce9e8!important}
+ body:has(#invoiceDetailModal) .tabs button.active{background:#087f86!important;color:#fff!important}
+ body:has(#invoiceDetailModal) .invoice-modal{z-index:10020!important;background:rgba(10,27,29,.62)!important}
+ body:has(#invoiceDetailModal) .invoice-modal-card{background:#f8fbfb!important}
+ body:has(#invoiceDetailModal) .invoice-modal-head{background:#f8fbfb!important;border-bottom:1px solid #dce9e8!important}
+ /* Reports and commissions */
+ body:has(#salesReport) .tabs button{border-radius:12px!important}
+ body:has(#salesReport) .tabs button.active{background:#087f86!important;color:#fff!important}
+ body:has(#salesReport) .section.panel{border:1px solid var(--dv-ref-line)!important;border-radius:16px!important}
+ body:has(#salesReport) .report-visual-card{box-shadow:none!important}
+}
