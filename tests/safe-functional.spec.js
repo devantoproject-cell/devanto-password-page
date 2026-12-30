@@ -91,6 +91,13 @@ async function installSafeSupabaseMock(page, roleName = "admin", options = {}) {
       `
     })
   );
+  await page.route("https://esm.sh/@supabase/supabase-js@2", route =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: 'export function createClient(){return {auth:{setSession:async()=>({data:{session:null},error:null}),updateUser:async()=>({error:null}),signOut:async()=>({error:null})}};}'
+    })
+  );
   await page.route("https://*.supabase.co/**", route => route.abort());
 }
 
