@@ -137,3 +137,23 @@ test("rep and warehouse keeper sessions initialize their intended workspaces saf
   expect(pageErrors, "JavaScript errors in the warehouse workspace").toEqual([]);
   expect(await page.evaluate(() => window.__DEVANTO_MOCK__?.writes || [])).toEqual([]);
 });
+
+
+test("mocked login routes each supported role to its correct workspace", async ({ page }) => {
+  const roleRoutes = [
+    ["admin", /\/admin\.html$/],
+    ["rep", /\/workspace\.html$/],
+    ["warehouse_keeper", /\/workspace\.html$/],
+    ["owner", /\/workspace\.html$/]
+  ];
+
+  for (const [roleName, expectedUrl] of roleRoutes) {
+    await installSafeSupabaseMock(page, roleName);
+    await page.goto("app.html", { waitUntil: "domcontentloaded" });
+    await page.getByLabel("البريد الإلكتروني").fill("qa-admin@example.test");
+    await page.getByLabel("كلمة المرور").fill("safe-test-password");
+    await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+    await expect(page).toHaveURL(expectedUrl);
+    await page.unrouteAll();
+  }
+});
