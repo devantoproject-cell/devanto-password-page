@@ -103,6 +103,7 @@ test("approved admin reference screens keep their mobile composition", async ({ 
       expect(layout.visible.slice(0,4)).toEqual([true,true,true,true]);
       expect(layout.visible.slice(4).every(x=>!x)).toBeTruthy();
       expect(await page.locator(".home-chart").count()).toBe(1);
+      expect(await page.locator("#admin-sections").evaluate(el=>getComputedStyle(el).display)).toBe("none");
     }
     if(path==="customers-list.html"){
       expect(await page.locator(".create-panel").evaluate(el=>getComputedStyle(el).display)).toBe("none");
