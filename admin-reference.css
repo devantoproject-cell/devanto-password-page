@@ -124,3 +124,22 @@ th{background:#e8f7f8!important;color:#17515a!important}
  .create-grid{grid-template-columns:1fr!important}
  .create-actions{display:grid!important;grid-template-columns:1fr!important}
 }
+
+/* Report visual summaries use the same live RPC results as their tables */
+.report-chart-title{margin:12px 0 9px!important;font-size:13px!important;color:#24464e!important}
+.report-bars{display:grid;gap:9px;padding:12px;margin:8px 0 14px;background:#f7fbfc;border:1px solid var(--dv-ref-line);border-radius:13px}
+.report-bar-row{display:grid;grid-template-columns:minmax(72px,105px) minmax(45px,1fr) auto;align-items:center;gap:8px;font-size:10px}
+.report-bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#536c74;font-weight:700}
+.report-bar-track{height:12px;border-radius:20px;background:#e4eff1;overflow:hidden}
+.report-bar-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#11c2bc,#087f86)}
+.report-bar-row b{font-size:10px;color:#173b42;white-space:nowrap}
+.report-empty{padding:14px;color:#71878d;font-size:12px;background:#f7fbfc;border-radius:12px}
+@media(max-width:700px){
+ .tablebox tbody td:nth-child(1),.tablebox tbody td:nth-child(4),.tablebox tbody td:nth-child(5),.tablebox tbody td:nth-child(6),.tablebox tbody td:nth-child(8),.tablebox tbody td:nth-child(9){display:none!important}
+ .tablebox tbody td:nth-child(2){font-size:13px!important;font-weight:900!important;color:#087f86!important}
+ .tablebox tbody td:nth-child(3),.tablebox tbody td:nth-child(7){align-self:center!important}
+ .tablebox tbody td:nth-child(2):before{content:"اسم العميل"}
+ .tablebox tbody td:nth-child(3):before{content:"رقم الهاتف"}
+ .tablebox tbody td:nth-child(7):before{content:"الحالة"}
+ .report-bar-row{grid-template-columns:75px minmax(35px,1fr) auto!important;gap:6px!important}
+}
