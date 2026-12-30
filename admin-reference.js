@@ -11,6 +11,18 @@
   ["↩","المرتجعات","./returns.html",["returns.html"]],
   ["⚙","المستخدمون والصلاحيات","./users.html",["users.html"]]
  ];
+ var nav=document.querySelector(".dv-admin-bottom-nav");
+ if(!nav){
+  nav=document.createElement("nav");nav.className="dv-admin-bottom-nav";nav.setAttribute("aria-label","التنقل السريع للأدمن");
+  [["⌂","الرئيسية","./admin.html",["admin.html"]],["♙","العملاء","./customers-list.html",["customers-list.html","customers-admin.html","customer.html","customer-create.html"]],["▤","التقارير","./commissions.html#salesReport",["commissions.html"]],["☰","المزيد","#menu",[]]].forEach(function(item){
+   var a=document.createElement("a");a.href=item[2];var icon=document.createElement("strong");icon.textContent=item[0];a.append(icon,document.createTextNode(item[1]));
+   if(item[3].indexOf(path)>=0)a.classList.add("active");
+   if(item[2]==="#menu"){a.addEventListener("click",function(e){e.preventDefault();show()})}
+   nav.appendChild(a);
+  });
+  document.body.appendChild(nav);
+ }
+
  var header=document.querySelector("header.top,.top");
  if(!header){header=document.createElement("div");header.className="dv-admin-shell-anchor";document.body.insertBefore(header,document.body.firstChild);}
  var toggle=document.getElementById("menuToggle");
@@ -40,15 +52,4 @@
  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",hide)});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")hide()});
  var old=document.querySelector(".dv-admin-mobile-nav,.admin-mobile-nav");if(old)old.style.display="none";
- var nav=document.querySelector(".dv-admin-bottom-nav");
- if(!nav){
-  nav=document.createElement("nav");nav.className="dv-admin-bottom-nav";nav.setAttribute("aria-label","التنقل السريع للأدمن");
-  [["⌂","الرئيسية","./admin.html",["admin.html"]],["♙","العملاء","./customers-list.html",["customers-list.html","customers-admin.html","customer.html","customer-create.html"]],["▤","التقارير","./commissions.html#salesReport",["commissions.html"]],["☰","المزيد","#menu",[]]].forEach(function(item){
-   var a=document.createElement("a");a.href=item[2];var icon=document.createElement("strong");icon.textContent=item[0];a.append(icon,document.createTextNode(item[1]));
-   if(item[3].indexOf(path)>=0)a.classList.add("active");
-   if(item[2]==="#menu"){a.addEventListener("click",function(e){e.preventDefault();show()})}
-   nav.appendChild(a);
-  });
-  document.body.appendChild(nav);
- }
 })();
