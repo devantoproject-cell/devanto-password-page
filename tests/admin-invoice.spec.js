@@ -132,7 +132,7 @@ test("approved admin reference screens keep their mobile composition", async ({ 
     }
     if(testInfo.project.name.includes("mobile")){
       const file=path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
-      await page.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
+      await screenPage.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
     }
     await screenPage.close();
   }
