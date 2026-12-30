@@ -26,3 +26,35 @@ test("invoice image renderer uses the approved teal identity and retains price a
  const response=await request.get("visit-sales.html");const html=await response.text();const start=html.indexOf("async function createInvoiceImage()");const end=html.indexOf("async function shareInvoice()",start);expect(start).toBeGreaterThanOrEqual(0);const renderer=html.slice(start,end);
  expect(renderer).toContain('const charcoal="#172326",teal="#12b8b0"');expect(renderer).toContain('logo.src="assets/devanto-logo.webp"');expect(renderer).toContain("السعر الأصلي");expect(renderer).toContain("بعد الخصم");expect(renderer).toContain("خصم معتمد على الأصناف");expect(renderer).toContain("الصافي المستحق");expect(renderer).toContain("تفاصيل الدفع");expect(renderer).not.toContain('const navy="#10213d",gold="#c5a15a"');
 });
+
+test("invoice image is generated as PNG with the teal and charcoal brand palette", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ const failedLogoRequests=[];
+ page.on("requestfailed",request=>{if(request.url().includes("devanto-logo.webp"))failedLogoRequests.push(request.url());});
+ await page.goto("visit-sales.html",{waitUntil:"domcontentloaded"});
+ const result=await page.evaluate(async()=>{
+  invoiceSnapshot={
+   items:[{group:{model:{model_name:"هودي"},colors:["أبيض"],items:[{variant_id:"qa-v1",variant:{size:"L"},basePrice:{cash_price:500}}]},quantity:1}],
+   invoiceItems:[{variant_id:"qa-v1",unit_price:450}],
+   payments:[{method:"cash",amount:450}],
+   subtotal:450,discount:0,net:450
+  };
+  approvedDiscountRequests=[];
+  customer={name:"عميل اختبار"};
+  invoiceNumber="QA-INV-001";
+  invoiceId="qa-invoice-id";
+  const image=await createInvoiceImage();
+  const bitmap=await createImageBitmap(image.blob);
+  const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;
+  const context=canvas.getContext("2d");context.drawImage(bitmap,0,0);
+  const pixel=(x,y)=>Array.from(context.getImageData(x,y,1,1).data).slice(0,3);
+  return {type:image.blob.type,size:image.blob.size,name:image.file.name,width:bitmap.width,height:bitmap.height,header:pixel(50,30),tealStripe:pixel(500,269)};
+ });
+ expect(result.type).toBe("image/png");
+ expect(result.size).toBeGreaterThan(1000);
+ expect(result.name).toBe("DEVANTO-invoice.png");
+ expect(result.width).toBe(1000);
+ expect(result.header).toEqual([23,35,38]);
+ expect(result.tealStripe).toEqual([18,184,176]);
+ expect(failedLogoRequests).toEqual([]);
+});
