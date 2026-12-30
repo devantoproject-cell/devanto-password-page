@@ -49,3 +49,78 @@ th{background:#e8f7f8!important;color:#17515a!important}
  .dv-admin-bottom-nav a.active{color:#079b95!important}
 }
 @media(prefers-reduced-motion:reduce){.admin-drawer,.dv-admin-drawer{transition:none!important}}
+
+/* Reference composition: compact, card-first Arabic admin screens */
+.heading{position:relative!important;display:block!important;padding:19px 18px!important;margin:8px 0 14px!important;border-radius:18px!important;background:linear-gradient(125deg,#08b9b2 0%,#087e88 100%)!important;color:#fff!important;box-shadow:0 9px 22px rgba(8,126,136,.18)!important}
+.heading:after{content:"♙";position:absolute;left:17px;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-size:29px;color:#fff}
+.heading .welcome-kicker,.heading h1,.heading .muted,.heading-note{color:#fff!important}
+.heading .welcome-kicker{font-weight:800!important;opacity:.88}
+.heading h1{font-size:20px!important;margin:4px 0!important}
+.heading-note{font-size:11px!important;opacity:.9}
+#message{border-radius:12px!important}
+#metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#metrics .metric-card{min-height:82px!important;padding:12px!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;border-radius:14px!important;background:linear-gradient(180deg,#fff,#f6fbfc)!important}
+#metrics .metric-icon{width:31px!important;height:31px!important;min-width:31px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:#e1f8f6!important;color:#078f91!important;font-size:17px!important}
+#metrics .number{font-size:19px!important;color:#172326!important}
+#metrics .state{display:none!important}
+.home-chart{margin-top:13px!important;padding:15px!important}
+.home-chart h2{font-size:16px!important;margin:3px 0!important}
+.chart-subtitle{font-size:10px!important}
+.sales-chart{min-height:150px!important;display:flex!important;align-items:flex-end!important;gap:10px!important;padding:12px 6px 4px!important;border-bottom:1px solid #dce8ee!important}
+.chart-column{flex:1!important;min-width:0!important}
+.chart-bar-area{height:115px!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;background:repeating-linear-gradient(to top,#edf4f6 0,#edf4f6 1px,transparent 1px,transparent 28px)!important;border-radius:7px 7px 0 0!important}
+.chart-bar{width:min(70%,32px)!important;background:linear-gradient(180deg,#19c5c0,#07888e)!important;border-radius:6px 6px 0 0!important}
+.chart-month{text-align:center!important;font-size:10px!important;color:#5b727b!important;margin-top:6px!important}
+.section#admin-sections{margin-top:18px!important}
+.section#admin-sections .modules{gap:9px!important}
+.section#admin-sections .module{border-radius:14px!important;padding:13px!important}
+.top .brand{font-weight:900!important;letter-spacing:0!important}
+.admin-drawer .drawer-head button{background:#e7f8f7!important;color:#087f86!important;font-size:24px!important;width:38px!important;height:38px!important;padding:0!important}
+.admin-drawer{z-index:10020!important}
+.drawer-backdrop{z-index:10019!important}
+@media(max-width:700px){
+ #metrics .metric-card:nth-child(n+5){display:none!important}
+ .heading{min-height:94px!important;padding:16px 15px!important}
+ .heading:after{left:14px!important;width:49px!important;height:49px!important}
+ .heading h1{font-size:17px!important}
+ .heading-note{max-width:78%!important}
+ .home-chart{padding:12px!important}
+ .chart-head{gap:8px!important}
+ .chart-legend{font-size:10px!important}
+ .section#admin-sections>h2{font-size:15px!important}
+ /* Customer directory: turn wide data rows into readable mobile cards */
+ .tablebox{border:0!important;background:transparent!important;overflow:visible!important}
+ .tablebox table{display:block!important;min-width:0!important;width:100%!important}
+ .tablebox thead{display:none!important}
+ .tablebox tbody{display:grid!important;gap:10px!important}
+ .tablebox tbody tr{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px 10px!important;padding:12px!important;border:1px solid var(--dv-ref-line)!important;border-radius:15px!important;background:#fff!important;box-shadow:var(--dv-ref-shadow)!important}
+ .tablebox tbody td{display:block!important;min-width:0!important;padding:5px 2px!important;border:0!important;font-size:11px!important;overflow-wrap:anywhere!important}
+ .tablebox tbody td:before{display:block!important;margin-bottom:3px!important;color:#789098!important;font-size:9px!important;font-weight:800!important}
+ .tablebox tbody td:nth-child(1):before{content:"كود العميل"}
+ .tablebox tbody td:nth-child(2):before{content:"اسم العميل"}
+ .tablebox tbody td:nth-child(3):before{content:"الهاتف"}
+ .tablebox tbody td:nth-child(4):before{content:"المحافظة"}
+ .tablebox tbody td:nth-child(5):before{content:"المركز"}
+ .tablebox tbody td:nth-child(6):before{content:"الرصيد الافتتاحي"}
+ .tablebox tbody td:nth-child(7):before{content:"الحالة"}
+ .tablebox tbody td:nth-child(8):before{content:"الائتمان"}
+ .tablebox tbody td:nth-child(9):before{content:"المندوب"}
+ .tablebox tbody td:nth-child(10){grid-column:1/-1}
+ .tablebox tbody td:nth-child(10):before{content:"إجراءات العميل"}
+ .row-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important;gap:6px!important}
+ .row-actions button,.row-actions select{width:100%!important;max-width:none!important;min-height:36px!important;font-size:10px!important}
+ .filters{display:grid!important;grid-template-columns:1fr 110px!important;gap:7px!important}
+ .filters input,.filters select{min-width:0!important;width:100%!important;font-size:12px!important}
+ .summary{gap:6px!important}
+ .pill{flex:1!important;padding:9px!important;font-size:10px!important}
+ /* Invoice and report pages */
+ .tabs{display:grid!important;grid-auto-columns:max-content!important;grid-auto-flow:column!important;overflow-x:auto!important;white-space:nowrap!important;gap:6px!important}
+ .tabs button{padding:9px 12px!important;font-size:11px!important}
+ .panel{padding:12px!important;margin:10px 0!important}
+ .panel h2{font-size:15px!important}
+ #invoiceDetailModal .invoice-modal-card{width:calc(100% - 18px)!important;max-height:88vh!important;border-radius:17px!important}
+ #invoiceDetailBody table{min-width:450px!important}
+ #metrics.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .create-grid{grid-template-columns:1fr!important}
+ .create-actions{display:grid!important;grid-template-columns:1fr!important}
+}
