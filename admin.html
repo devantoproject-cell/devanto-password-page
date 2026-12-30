@@ -74,12 +74,92 @@ body{background:#f4f8f8;color:#172326}
 }
 @media(min-width:701px){.admin-mobile-nav{display:none}}
 
+
+/* Admin home reference rebuild: mobile dashboard composition */
+:root{--home-teal:#12b8b0;--home-ink:#172326;--home-deep:#102b2b;--home-bg:#f4f8f8}
+body{background:var(--home-bg)!important;color:var(--home-ink)!important}
+.top{min-height:86px;background:var(--home-deep)!important;border-bottom:3px solid var(--home-teal)!important;padding:10px 16px!important;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px #0b29251c}
+.top-brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.top .brand{min-width:0}
+.top .who{font-size:12px!important;color:#d4eeee!important;margin:0;overflow-wrap:anywhere}
+.menu-toggle{width:42px;height:42px;min-width:42px;border-radius:12px!important;background:#244544!important;color:white!important;font-size:21px;padding:0!important;border:1px solid #416764!important}
+.top .actions{gap:7px;flex-wrap:nowrap}
+.top .actions button{white-space:nowrap}
+.wrap{max-width:1180px!important;margin:22px auto!important}
+.heading{align-items:center;margin:8px 0 18px}
+.welcome-kicker{font-size:11px;font-weight:800;letter-spacing:.4px;color:#078f89;margin-bottom:4px}
+.heading h1{font-size:25px!important;font-weight:900;letter-spacing:-.4px;margin:0}
+.heading-note{font-size:12px;color:#718184}
+#message{border-radius:14px!important;padding:11px 14px;margin-bottom:16px}
+#metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important}
+#metrics .metric-card{min-height:92px;padding:13px!important;border:1px solid #dce9e8!important;border-radius:16px!important;box-shadow:0 6px 18px #183c3c0a!important}
+#metrics .metric-icon{width:38px;height:38px;min-width:38px;border-radius:12px;background:#e3f8f6!important;color:#078f89!important;font-size:19px}
+#metrics .klabel{font-size:11px;color:#647779;line-height:1.5}
+#metrics .number{font-size:22px;color:#087f7a!important;font-weight:900}
+#metrics .state{font-size:9px}
+.section{margin-top:22px}
+.section h2{font-size:18px!important;font-weight:900}
+.modules{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.module{border:1px solid #dce9e8!important;border-radius:16px!important;box-shadow:0 6px 20px #183c3c0a!important;min-height:128px;padding:16px!important}
+.module b{font-size:15px!important;font-weight:900}
+.module .section-number{background:#e2f8f6!important;color:#078f89!important}
+.module .module-links a{background:#e5f8f7!important;color:#087f7a!important}
+.module .state-tag{background:#e5f8f7!important;color:#087f7a!important}
+.notice{background:#e5f8f7!important;color:#155c5a!important;border:1px solid #c6eeeb!important}
+.admin-mobile-nav{display:none}
+.admin-drawer{position:fixed;z-index:1002;top:0;right:0;bottom:0;width:min(82vw,340px);padding:18px 14px;background:#fff;box-shadow:-12px 0 34px #102b2b22;transform:translateX(110%);transition:transform .22s ease;overflow:auto}
+.admin-drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 15px;margin-bottom:8px;border-bottom:1px solid #e2eceb;color:#172326}
+.drawer-head b{font-size:17px}
+.drawer-head button{font-size:24px;padding:2px 10px!important;background:#eef6f5!important;color:#172326!important}
+.admin-drawer>a{display:block;padding:12px 10px;margin:4px 0;border-radius:11px;text-decoration:none;color:#26383b!important;font-weight:700;font-size:13px}
+.admin-drawer>a:hover{background:#e5f8f7}
+.drawer-backdrop{display:none;position:fixed;inset:0;z-index:1001;background:#0d2020a3}
+.drawer-backdrop.show{display:block}
+@media(max-width:700px){
+ .top{position:sticky!important;top:0;z-index:1000;min-height:70px;padding:8px 10px!important;gap:8px}
+ .top .brand:before{width:46px!important;height:46px!important;flex-basis:46px!important}
+ .top .who{font-size:10px!important;max-width:180px}
+ .top .actions{gap:5px}
+ .top .actions button{font-size:10px!important;padding:7px 8px!important;min-height:36px!important}
+ .menu-toggle{width:36px;height:36px;min-width:36px}
+ .wrap{width:calc(100% - 22px)!important;margin:13px auto 20px!important}
+ .heading{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+ .heading h1{font-size:20px!important}
+ .heading-note{display:none}
+ #message{font-size:11px!important;margin:10px 0 13px;padding:9px 11px}
+ #metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ #metrics .metric-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:94px;padding:9px!important}
+ #metrics .metric-icon{width:29px;height:29px;min-width:29px;font-size:15px;border-radius:9px}
+ #metrics .klabel{font-size:9px;line-height:1.4}
+ #metrics .number{font-size:18px;margin-top:1px}
+ #metrics .state{font-size:8px}
+ .section{margin-top:18px}
+ .section h2{font-size:16px!important;margin-bottom:10px}
+ .section>.muted{font-size:10px!important;line-height:1.6}
+ .modules{grid-template-columns:1fr!important;gap:8px!important}
+ .module{min-height:0;padding:12px!important;border-radius:14px!important}
+ .module b{font-size:13px!important}
+ .module>span:not(.state-tag){font-size:10px;line-height:1.7}
+ .module .module-links{margin-top:8px;gap:6px}
+ .module .module-links a,.module .module-links .pending{font-size:9px;padding:6px 8px}
+ .module .state-tag{font-size:8px;top:8px;left:8px}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+ .admin-mobile-nav{position:fixed;z-index:999;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #dce8e8;box-shadow:0 -7px 24px #122a2d12;backdrop-filter:blur(14px)}
+ .admin-mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;text-decoration:none;color:#687a7d;font-size:10px;font-weight:800}
+ .admin-mobile-nav a strong{font-size:19px;line-height:1.1}
+ .admin-mobile-nav a.active{color:#079b95}
+ .footer{padding-bottom:10px}
+}
+@media(max-width:360px){#metrics .metric-card{min-height:88px;padding:7px!important}#metrics .klabel{font-size:8px}#metrics .number{font-size:16px}}
+@media(min-width:701px){.menu-toggle{display:none}}
+@media(prefers-reduced-motion:reduce){.admin-drawer{transition:none}}
 </style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30">
 </head>
 <body>
-<header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">تحديث البيانات</button><button class="danger" id="logout">تسجيل الخروج</button></div></header>
+<header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
 <main class="wrap">
-<div class="heading"><div><h1>لوحة مسؤول النظام</h1><div class="muted" id="today"></div></div><div class="muted">ملخص مباشر من قاعدة بيانات DEVANTO</div></div>
+<div class="heading"><div><div class="welcome-kicker">مساحة الإدارة</div><h1>مرحبًا بك في DEVANTO</h1><div class="muted" id="today"></div></div><div class="heading-note">نظرة عامة على أداء النظام وحركة العمل</div></div>
 <div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب وتحميل الملخص...</div>
 <section class="grid" id="metrics" aria-live="polite">
 <div class="card metric-card"><span class="metric-icon">👥</span><div class="metric-info"><div class="klabel">العملاء</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">🧾</span><div class="metric-info"><div class="klabel">فواتير البيع</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💳</span><div class="metric-info"><div class="klabel">عمليات التحصيل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📍</span><div class="metric-info"><div class="klabel">الزيارات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📦</span><div class="metric-info"><div class="klabel">طلبات التحميل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">↩️</span><div class="metric-info"><div class="klabel">المرتجعات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⏳</span><div class="metric-info"><div class="klabel">تحصيلات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⌛</span><div class="metric-info"><div class="klabel">مرتجعات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💰</span><div class="metric-info"><div class="klabel">طلبات صرف العمولات</div><div class="number">—</div></div></div>
@@ -96,13 +176,13 @@ body{background:#f4f8f8;color:#172326}
 <a class="module" href="./returns.html" style="text-decoration:none;color:inherit;display:block"><b><span class="section-number">9</span>المرتجعات والتسويات</b><span>مراجعة المرتجعات وفروق الجرد والعجز والزيادة واعتماد التسويات.</span><div class="module-links"><span>فتح المرتجعات والتسويات ←</span></div></a>
 <div class="module"><b><span class="section-number">10</span>إدارة النظام والصلاحيات</b><span>المستخدمون والأدوار والصلاحيات وسجل الأمان والمراجعة.</span><div class="module-links"><a href="./users.html">المستخدمون والصلاحيات</a><a href="./audit.html">سجل المراجعة</a></div></div>
 </div></section>
-<nav class="admin-mobile-nav" aria-label="التنقل السريع للأدمن">
+<nav class="admin-mobile-nav" aria-label="التنقل الرئيسي للأدمن">
 <a class="active" href="./admin.html"><strong>⌂</strong>الرئيسية</a>
-<a href="./customers-admin.html"><strong>♙</strong>العملاء</a>
-<a href="./sales.html"><strong>▤</strong>المبيعات</a>
-<a href="./warehouse-admin.html"><strong>▦</strong>المخازن</a>
-<a href="#admin-sections"><strong>☰</strong>الأقسام</a>
+<a href="#admin-sections"><strong>▤</strong>التقارير</a>
+<a href="#message"><strong>♢</strong>التنبيهات</a>
+<a href="./users.html"><strong>⚙</strong>الإعدادات</a>
 </nav>
+<aside class="admin-drawer" id="adminDrawer" aria-label="أقسام لوحة الأدمن"><div class="drawer-head"><b>أقسام DEVANTO</b><button id="closeDrawer" aria-label="إغلاق القائمة">×</button></div><a href="./admin.html">الرئيسية ومركز المتابعة</a><a href="./customers-admin.html">العملاء والحسابات</a><a href="./models.html">إدارة الموديلات</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./pricing-admin.html">الأسعار والخصومات</a><a href="./sales.html">إدارة المبيعات</a><a href="./commissions.html">إدارة العمولات</a><a href="./warehouse-admin.html">المخزون والتوزيع</a><a href="./returns.html">المرتجعات والتسويات</a><a href="./users.html">النظام والصلاحيات</a></aside><div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="footer">DEVANTO — لوحة مسؤول النظام · صلاحيات القراءة محكومة بسياسات Supabase RLS</div>
 </main>
 <script>
@@ -144,6 +224,13 @@ async function loadDashboard(){
   }
  }
 }
+const drawer=document.getElementById("adminDrawer"),backdrop=document.getElementById("drawerBackdrop");
+function openDrawer(){drawer.classList.add("open");backdrop.classList.add("show");}
+function closeDrawer(){drawer.classList.remove("open");backdrop.classList.remove("show");}
+document.getElementById("menuToggle").addEventListener("click",openDrawer);
+document.getElementById("closeDrawer").addEventListener("click",closeDrawer);
+backdrop.addEventListener("click",closeDrawer);
+drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer));
 document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 loadDashboard();
