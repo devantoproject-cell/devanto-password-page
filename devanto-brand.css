@@ -1,0 +1,64 @@
+/* DEVANTO unified visual system — 2026 brand */
+:root{
+ --dv-teal:#12b8b0;--dv-teal-strong:#079b95;--dv-teal-soft:#e5f8f7;
+ --dv-ink:#172326;--dv-ink-2:#26383b;--dv-bg:#f4f8f8;--dv-surface:#fff;
+ --dv-line:#dce8e8;--dv-muted:#687a7d;--dv-danger:#b93838;--dv-warning:#a66b12;
+ --dv-radius:16px;--dv-shadow:0 10px 30px rgba(18,42,45,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--dv-bg)!important;color:var(--dv-ink)!important;font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+.top,header.top,.app-header,.page-header{
+ background:var(--dv-ink)!important;color:#fff!important;border-bottom:3px solid var(--dv-teal);
+ box-shadow:0 5px 22px rgba(12,30,32,.12)
+}
+.brand{display:inline-flex;align-items:center;gap:10px;color:#fff!important;font-weight:900;letter-spacing:.4px}
+.brand:before{content:"D";display:inline-grid;place-items:center;width:35px;height:35px;border-radius:11px;
+ background:var(--dv-teal);color:#102326;font-size:22px;font-weight:900;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.who,.sub{color:#c4eeee!important}
+.wrap{width:min(100% - 28px,1200px)!important;margin:24px auto!important}
+.panel,.card,.box,.section,.stat,.module,.tile,.modal-content{
+ background:var(--dv-surface)!important;border:1px solid var(--dv-line)!important;
+ border-radius:var(--dv-radius)!important;box-shadow:var(--dv-shadow)
+}
+.panel,.card{padding:clamp(15px,2.2vw,24px)}
+h1,h2,h3{color:var(--dv-ink)!important;line-height:1.35}
+.top h1,.top h2,.top h3,header h1,header h2,header h3{color:#fff!important}
+p,.muted,.hint,.help,.description{color:var(--dv-muted)}
+button,.btn,.back,a.button,input[type=button],input[type=submit]{
+ border:1px solid transparent!important;border-radius:11px!important;padding:10px 15px!important;
+ background:var(--dv-teal-strong)!important;color:#062b2b!important;font-weight:800!important;
+ box-shadow:0 3px 9px rgba(7,155,149,.12);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+button:hover,.btn:hover,.back:hover,a.button:hover,input[type=button]:hover,input[type=submit]:hover{
+ filter:brightness(.96);transform:translateY(-1px);box-shadow:0 6px 14px rgba(7,155,149,.2)
+}
+button:disabled,input:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.danger,.danger,.btn-danger{background:var(--dv-danger)!important;color:#fff!important}
+button.light,.light,.muted-btn{background:#e8f1f1!important;color:var(--dv-ink)!important;border-color:var(--dv-line)!important}
+input,select,textarea{
+ max-width:100%;border:1px solid #cbdada!important;border-radius:10px!important;
+ background:#fff!important;color:var(--dv-ink)!important;padding:11px 12px!important;font:inherit;
+}
+input:focus,select:focus,textarea:focus{outline:0!important;border-color:var(--dv-teal-strong)!important;box-shadow:0 0 0 3px rgba(18,184,176,.16)!important}
+label{color:var(--dv-ink-2);font-weight:700}
+table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--dv-line);border-radius:13px;background:#fff}
+th{background:#e9f7f6!important;color:#173638!important;font-weight:800}
+td,th{padding:11px 12px;border-bottom:1px solid var(--dv-line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#f7fbfb}
+.notice,.success,.info{background:var(--dv-teal-soft)!important;color:#155c5a!important;border:1px solid #c6eeeb}
+.error,.alert-error{background:#fff0f0!important;color:#a52d2d!important;border:1px solid #f0cccc}
+.warning{background:#fff7e8!important;color:#80520d!important;border:1px solid #f1dfbd}
+.actions,.toolbar,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+a{color:var(--dv-teal-strong)}
+hr{border:0;border-top:1px solid var(--dv-line)}
+img{max-width:100%}
+@media(max-width:700px){
+ .wrap{width:min(100% - 20px,1200px)!important;margin:15px auto!important}
+ .top{padding:14px!important;align-items:flex-start;gap:10px}
+ .panel,.card{padding:14px!important;border-radius:13px!important}
+ table{display:block;overflow-x:auto;white-space:nowrap}
+ button,.btn,.back,a.button{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
