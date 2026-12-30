@@ -277,3 +277,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  body:has(#salesReport) .section.panel{border:1px solid var(--dv-ref-line)!important;border-radius:16px!important}
  body:has(#salesReport) .report-visual-card{box-shadow:none!important}
 }
+
+/* Header fit on the customer directory: preserve the add-customer action without collisions */
+@media(max-width:700px){
+ body:has(#rows) header.top{gap:6px!important}
+ body:has(#rows) header.top>div:first-of-type{flex:1 1 auto!important;min-width:0!important}
+ body:has(#rows) header.top .sub{display:none!important}
+ body:has(#rows) header.top .actions{gap:4px!important;flex:0 0 auto!important}
+ body:has(#rows) header.top .actions a.back:first-child{display:none!important}
+ body:has(#rows) header.top .actions a.back:nth-child(2){width:36px!important;min-width:36px!important;height:35px!important;padding:0!important;display:grid!important;place-items:center!important;font-size:0!important}
+ body:has(#rows) header.top .actions a.back:nth-child(2):after{content:"+";font-size:23px!important;line-height:1!important}
+ body:has(#rows) header.top .actions button{font-size:0!important;width:35px!important;min-width:35px!important;padding:0!important}
+ body:has(#rows) header.top .actions #refresh:after{content:"↻";font-size:19px!important}
+ body:has(#rows) header.top .actions #logout:after{content:"×";font-size:21px!important}
+}
