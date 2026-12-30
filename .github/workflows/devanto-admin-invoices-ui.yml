@@ -2,7 +2,7 @@ name: DEVANTO admin and invoice UI checks
 on:
   push:
     branches:
-      - design/devanto-admin-invoices-only-2026
+      - design/admin-home-dashboard-2026
   pull_request:
     branches:
       - main
