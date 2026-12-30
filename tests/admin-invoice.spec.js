@@ -7,7 +7,7 @@ async function installAdminSupabaseMock(page, role="admin") {
   const writes=[];
   const user={id:"00000000-0000-4000-8000-000000000001",email:"qa-admin@example.test"};
   const rep={id:"00000000-0000-4000-8000-000000000002",email:"qa-rep@example.test",role:"rep",is_active:true,is_deleted:false};
-  const roleRow={role:${JSON.stringify(role)},is_active:true,is_deleted:false};
+  const roleRow={user_id:user.id,role:${JSON.stringify(role)},is_active:true,is_deleted:false};
   const customerId="qa-customer-001",invoiceId="qa-invoice-001",variantId="qa-variant-001";
   const fixtures={
    user_roles:[roleRow],
