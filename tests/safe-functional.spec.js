@@ -30,6 +30,7 @@ async function installSafeSupabaseMock(page) {
       body: `
         (() => {
           const calls = { reads: [], rpc: [], writes: [] };
+          const mutatingRpc = new Set(["record_customer_visit","admin_create_catalog","convert_catalog_interest_to_sales_order","admin_assign_catalog_interest_request","review_catalog_interest_request","admin_create_customer_with_opening_balance","admin_update_customer_field","request_sales_discount","admin_update_product_model_prices","admin_delete_product_model","admin_deactivate_customer_model_price","admin_decide_sales_discount","admin_update_customer_model_prices","approve_return","reject_return","prepare_loading_request","record_loading_preparation","approve_loading_readiness","create_inventory_count","create_vehicle_inventory_count","record_inventory_count_item","submit_inventory_count","create_customer_return","inspect_return_item","reject_loading_request","confirm_loading_receipt","create_and_submit_loading_request","admin_create_factory_return_request"]);
           const user = { id: "00000000-0000-4000-8000-000000000001", email: "qa-admin@example.test" };
           const role = { role: "admin", is_active: true, is_deleted: false };
           function result(table, single) {
@@ -71,6 +72,7 @@ async function installSafeSupabaseMock(page) {
                 from(table) { return builder(table); },
                 rpc(name, args) {
                   calls.rpc.push({ name });
+                  if (mutatingRpc.has(name)) calls.writes.push({ table: "rpc", method: name });
                   return Promise.resolve({ data: [], error: null });
                 },
                 storage: { from() { return {
