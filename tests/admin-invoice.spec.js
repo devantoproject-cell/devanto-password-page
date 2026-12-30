@@ -3,7 +3,58 @@ const vm = require("node:vm");
 const adminPages = ["admin.html","admin-visits.html","audit.html","catalog-admin.html","catalog-interest-requests.html","catalog-links.html","commissions.html","customer-create.html","customer.html","customers-admin.html","customers-list.html","model-add.html","model-details.html","model-edit.html","model-list.html","models.html","pricing-admin.html","returns.html","sales-orders.html","sales.html","users.html","warehouse-admin.html"];
 const syntaxPages = [...adminPages,"visit-sales.html"];
 async function installAdminSupabaseMock(page, role="admin") {
- const body = "(()=>{const writes=[];const user={id:'00000000-0000-4000-8000-000000000001',email:'qa-admin@example.test'};const roleRow={role:"+JSON.stringify(role)+",is_active:true,is_deleted:false};function result(table,single=false){return {data:table==='user_roles'?(single?roleRow:[roleRow]):(single?null:[]),error:null,count:0};}function builder(table){const q={select(){return q},eq(){return q},neq(){return q},in(){return q},is(){return q},not(){return q},gt(){return q},gte(){return q},lt(){return q},lte(){return q},like(){return q},ilike(){return q},or(){return q},filter(){return q},match(){return q},contains(){return q},order(){return q},limit(){return q},range(){return q},maybeSingle(){return Promise.resolve(result(table,true))},single(){return Promise.resolve(result(table,true))},insert(){writes.push({table,method:'insert'});return q},update(){writes.push({table,method:'update'});return q},upsert(){writes.push({table,method:'upsert'});return q},delete(){writes.push({table,method:'delete'});return q},then(resolve,reject){return Promise.resolve(result(table,false)).then(resolve,reject)}};return q;}window.__DEVANTO_QA__={writes};window.supabase={createClient(){return {auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:{user,access_token:'mock-token'}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},from:builder,rpc:async()=>({data:[],error:null}),functions:{invoke:async()=>({data:{users:[]},error:null})},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:''}}),createSignedUrl:async()=>({data:null,error:null})})}}}}})();";
+ const body = `(()=> {
+  const writes=[];
+  const user={id:"00000000-0000-4000-8000-000000000001",email:"qa-admin@example.test"};
+  const rep={id:"00000000-0000-4000-8000-000000000002",email:"qa-rep@example.test",role:"rep",is_active:true,is_deleted:false};
+  const roleRow={role:${JSON.stringify(role)},is_active:true,is_deleted:false};
+  const customerId="qa-customer-001",invoiceId="qa-invoice-001",variantId="qa-variant-001";
+  const fixtures={
+   user_roles:[roleRow],
+   customers:[{id:customerId,customer_code:"CUS-QA-001",name:"عميل اختبار DEVANTO",phone:"01000000001",governorate:"المنيا",center:"مغاغة",address:"عنوان تجريبي",opening_balance:250,opening_balance_date:"2026-12-01",credit_hold:false,status:"active",created_at:"2026-12-20T10:00:00Z"}],
+   customer_assignments:[{customer_id:customerId,rep_user_id:rep.id,assigned_at:"2026-12-20T10:00:00Z",ended_at:null}],
+   customer_opening_balance_log:[],
+   product_models:[{id:"qa-model-001",model_name:"هودي اختبار",model_code:"HD-QA"}],
+   product_variants:[{id:variantId,color:"أبيض",size:"L",product_models:{model_name:"هودي اختبار",model_code:"HD-QA"}}],
+   invoices:[{id:invoiceId,invoice_number:"INV-QA-001",customer_id:customerId,total:900,subtotal:1000,discount_amount:100,payment_method:"cash",status:"issued",created_at:new Date().toISOString(),cancelled_at:null,cancellation_reason:null,visit_id:null}],
+   invoice_items:[{invoice_id:invoiceId,variant_id:variantId,quantity:2,unit_price:450,line_total:900}],
+   invoice_payment_allocations:[{invoice_id:invoiceId,method:"cash",amount:900,wallet_name:null}],
+   invoice_item_price_overrides:[{invoice_id:invoiceId,variant_id:variantId,base_unit_price:500,entered_unit_price:450,created_at:new Date().toISOString()}],
+   collections:[{id:"qa-collection-001",customer_id:customerId,invoice_id:invoiceId,amount:300,method:"cash",wallet_name:null,status:"confirmed",created_at:new Date().toISOString(),confirmed_at:new Date().toISOString(),review_reason:null}],
+   sales_discount_requests:[],customer_debt_deferral_requests:[],customer_payment_promises:[],product_model_price_change_log:[],
+   commission_rate_rules:[{rate_percent:1,effective_from:"2026-12-29",effective_to:null,reason:"اختبار"}],
+   commission_accruals:[{id:"qa-accrual-001",rep_user_id:rep.id,collection_amount:300,rate_percent:1,commission_amount:3,confirmed_at:new Date().toISOString(),period_month:"2026-12",payout_id:null}],
+   commission_payouts:[],commission_reversals:[],rep_collection_targets:[]
+  };
+  function builder(table){
+   let rows=(fixtures[table]||[]).slice(),head=false;
+   const q={
+    select(_columns,opts){head=!!opts?.head;return q},
+    eq(k,v){rows=rows.filter(x=>String(x?.[k])===String(v));return q},
+    neq(k,v){rows=rows.filter(x=>String(x?.[k])!==String(v));return q},
+    is(k,v){rows=rows.filter(x=>x?.[k]===v);return q},
+    in(k,vs){rows=rows.filter(x=>vs.includes(x?.[k]));return q},
+    gte(k,v){rows=rows.filter(x=>String(x?.[k]??"")>=String(v));return q},
+    gt(k,v){rows=rows.filter(x=>Number(x?.[k])>Number(v));return q},
+    lte(k,v){rows=rows.filter(x=>String(x?.[k]??"")<=String(v));return q},
+    lt(k,v){rows=rows.filter(x=>Number(x?.[k])<Number(v));return q},
+    order(){return q},limit(n){rows=rows.slice(0,n);return q},range(a,b){const data=head?[]:rows.slice(a,b+1);return Promise.resolve({data,error:null,count:rows.length})},
+    maybeSingle(){return Promise.resolve({data:rows[0]||null,error:null})},
+    single(){return Promise.resolve({data:rows[0]||null,error:null})},
+    insert(){writes.push({table,method:"insert"});return q},update(){writes.push({table,method:"update"});return q},upsert(){writes.push({table,method:"upsert"});return q},delete(){writes.push({table,method:"delete"});return q},
+    then(resolve,reject){return Promise.resolve({data:head?null:rows,error:null,count:rows.length}).then(resolve,reject)}
+   };return q;
+  }
+  const sales=[{rep_email:rep.email,issued_invoice_count:1,gross_sales:1000,approved_return_amount:100,net_sales:900,rep_rank:1,target_amount:500,recorded_amount:300,confirmed_amount:300,pending_handover_amount:0,cash_amount:300,bank_transfer_amount:0,mobile_wallet_amount:0,instapay_amount:0,achievement_percent:60,broken_promises_count:0,broken_promises_amount:0}];
+  window.__DEVANTO_QA__={writes,fixtures};
+  window.supabase={createClient(){return {
+   auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:{user,access_token:"mock-token"}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},
+   from:builder,
+   rpc:async(name)=>({data:name==="get_sales_performance_report"||name==="get_customer_collection_report"?sales:[],error:null}),
+   functions:{invoke:async()=>({data:{users:[rep]},error:null})},
+   storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:""}}),createSignedUrl:async()=>({data:null,error:null})})}
+  }}};
+ })();`;
  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js**", route => route.fulfill({status:200,contentType:"application/javascript",body}));
  await page.route("https://*.supabase.co/**", route => route.abort());
 }
@@ -94,7 +145,11 @@ test("approved admin reference screens render real mobile screenshots", async ({
     await screenPage.goto("http://127.0.0.1:4173/"+path,{waitUntil:"domcontentloaded"});
     await screenPage.locator("body").waitFor({state:"visible"});
     await screenPage.waitForFunction(()=>document.fonts.status==="loaded");
-    await screenPage.waitForTimeout(350);
+    await screenPage.waitForFunction(()=>document.fonts.status==="loaded");
+    if(path==="admin.html") await screenPage.waitForFunction(()=>document.querySelector("#metrics .metric-card") && document.querySelector("#message")?.textContent.includes("تم تحديث المؤشرات"));
+    if(path==="customers-list.html") await screenPage.waitForFunction(()=>document.querySelectorAll("#rows .customer-link").length>0 && document.querySelector("#message")?.textContent.includes("تم تحميل العملاء"));
+    if(path==="sales.html") await screenPage.waitForFunction(()=>document.querySelector("#invoiceRows button[data-action='invoice-details']"));
+    if(path==="commissions.html") await screenPage.waitForFunction(()=>document.querySelector("#message")?.textContent.includes("تم تحميل بيانات العمولات"));
     expect(await screenPage.locator("body").innerText(),path+" visible page content").not.toBe("");
     expect(await screenPage.locator("body").innerText(),path+" no broken Edge Function mock").not.toContain("Cannot read properties of undefined");
     expect(await screenPage.locator(".brand").first().isVisible(),path+" visible brand").toBeTruthy();
@@ -104,23 +159,34 @@ test("approved admin reference screens render real mobile screenshots", async ({
       expect(layout.columns.split(" ").length).toBe(2);
       expect(layout.visible.slice(0,4)).toEqual([true,true,true,true]);
       expect(layout.visible.slice(4).every(x=>!x)).toBeTruthy();
-      expect(await screenPage.locator(".home-chart").count()).toBe(1);
+      expect(await screenPage.locator("#salesChart .chart-column").count()).toBe(6);
     }
     if(path==="customers-list.html"){
       expect(await screenPage.locator("#search").isVisible()).toBeTruthy();
+      await expect(screenPage.locator("#rows .customer-link")).toContainText("عميل اختبار DEVANTO");
+      await expect(screenPage.locator("#rows .status.active")).toContainText("نشط");
+      await screenPage.locator("#search").fill("CUS-QA-001");
+      await expect(screenPage.locator("#rows .customer-link")).toHaveCount(1);
+      await screenPage.locator("#search").fill("لا يوجد عميل");
+      await expect(screenPage.locator("#rows")).toContainText("لا توجد نتائج مطابقة");
+      await screenPage.locator("#search").fill("");
       expect(await screenPage.locator(".create-panel").evaluate(el=>getComputedStyle(el).display)).toBe("none");
     }
     if(path==="sales.html"){
-      await screenPage.locator("#invoiceDetailBody").evaluate(el=>{el.innerHTML='<div class="invoice-detail-grid"><div class="invoice-detail-cell"><b>رقم الفاتورة</b>INV-QA-001</div><div class="invoice-detail-cell"><b>العميل</b>عميل اختبار</div></div><h3>الأصناف</h3><div class="invoice-total net"><span>صافي الفاتورة</span><b>900 ج.م</b></div>';});
-      await screenPage.locator("#invoiceDetailModal").evaluate(el=>el.classList.add("open"));
+      await screenPage.locator("#invoiceRows button[data-action='invoice-details']").click();
+      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("هودي اختبار");
+      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("900");
+      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("الخصم المعتمد");
+      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("تفصيل الدفع");
+      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("نقدي");
       expect(await screenPage.locator(".invoice-modal-card").isVisible()).toBeTruthy();
     }
     if(path==="commissions.html"){
-      await screenPage.locator("#commissions").evaluate(el=>el.classList.remove("active"));
-      await screenPage.locator("#salesReport").evaluate(el=>el.classList.add("active"));
-      await screenPage.locator(".tabs [data-tab='salesReport']").evaluate(el=>el.classList.add("active"));
-      await screenPage.locator("#salesMonthlyChart").evaluate(el=>{el.innerHTML='<div class="report-month-bars">'+[35,62,48,82,68,100].map((h,i)=>'<div class="report-month-item"><div class="report-month-track"><i style="height:'+h+'%"></i></div><b>'+['يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][i]+'</b></div>').join('')+'</div>';});
-      await screenPage.locator("#salesDistributionChart").evaluate(el=>{el.innerHTML='<div class="report-donut" style="background:conic-gradient(#12b8b0 0 42%,#087f86 42% 73%,#6bc9c2 73% 100%)"><span>صافي المبيعات</span></div>';});
+      await screenPage.locator(".tabs [data-tab='salesReport']").click();
+      await expect(screenPage.locator("#salesRows")).toContainText("qa-rep@example.test");
+      await expect(screenPage.locator("#salesMonthlyChart .report-month-item")).toHaveCount(6);
+      await expect(screenPage.locator("#salesDistributionChart .report-donut")).toBeVisible();
+      await expect(screenPage.locator("#salesRows")).toContainText("900");
     }
     const file=path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
     const shot=await screenPage.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
