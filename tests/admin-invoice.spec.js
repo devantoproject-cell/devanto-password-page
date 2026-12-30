@@ -91,9 +91,10 @@ test("approved admin reference screens keep their mobile composition", async ({ 
   for(const path of screens){
     const response=await request.get(path);
     expect(response.status(),path).toBe(200);
-    const html=(await response.text()).replace(/<script[\s\S]*?<\/script>/gi,"");
+    const html=(await response.text()).replace(/<script(?![^>]*src=["']admin-reference\\.js)[^>]*>[\\s\\S]*?<\\/script>/gi,"");
     await page.setContent('<base href="http://127.0.0.1:4173/">'+html,{waitUntil:"load"});
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(160);
+    expect(await page.locator(".dv-admin-bottom-nav").count(),path+" shared mobile navigation").toBe(1);
     const brand=await page.locator(".brand").first().evaluate(el=>getComputedStyle(el,"::before").backgroundImage);
     expect(brand,path+" official logo").toContain("devanto-logo.webp");
     if(path==="admin.html"){
@@ -106,9 +107,11 @@ test("approved admin reference screens keep their mobile composition", async ({ 
     if(path==="customers-list.html"){
       expect(await page.locator(".create-panel").evaluate(el=>getComputedStyle(el).display)).toBe("none");
       expect(await page.locator("#search").isVisible()).toBeTruthy();
-      expect(await page.locator("#rows").count()).toBe(1);
+      await page.locator("#rows").evaluate(el=>{el.innerHTML='<tr><td>CU-QA-01</td><td><a class="customer-link">عميل اختبار</a></td><td>01000000000</td><td>المنيا</td><td>مركز الاختبار</td><td>0 ج.م</td><td><span class="status">نشط</span></td><td>طبيعي</td><td>مندوب اختبار</td><td><div class="row-actions"><button>إسناد</button><button>خطة التحصيل</button></div></td></tr>';});
+      expect(await page.locator("#rows tr").count()).toBe(1);
     }
     if(path==="sales.html"){
+      await page.locator("#invoiceDetailBody").evaluate(el=>{el.innerHTML='<div class="invoice-detail-grid"><div class="invoice-detail-cell"><b>رقم الفاتورة</b>INV-QA-001</div><div class="invoice-detail-cell"><b>العميل</b>عميل اختبار</div><div class="invoice-detail-cell"><b>التاريخ</b>30/12/2026</div><div class="invoice-detail-cell"><b>الحالة</b>صادرة</div></div><h3>الأصناف</h3><table class="invoice-items"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر القطعة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>هودي أبيض · L</td><td>2</td><td>450 ج.م</td><td>900 ج.م</td></tr></tbody></table><h3>ملخص الفاتورة</h3><div class="invoice-total"><span>قبل الخصم</span><b>1,000 ج.م</b></div><div class="invoice-total"><span>الخصم المعتمد</span><b>100 ج.م</b></div><div class="invoice-total net"><span>صافي الفاتورة</span><b>900 ج.م</b></div><h3>تفصيل الدفع</h3><div class="invoice-total"><span>نقدي</span><b>900 ج.م</b></div>';});
       await page.locator("#invoiceDetailModal").evaluate(el=>el.classList.add("open"));
       const rect=await page.locator(".invoice-modal-card").boundingBox();
       expect(rect.width).toBe(390);
@@ -118,6 +121,11 @@ test("approved admin reference screens keep their mobile composition", async ({ 
       expect(await page.locator("#salesMonthlyChart").count()).toBe(1);
       expect(await page.locator("#salesDistributionChart").count()).toBe(1);
       expect(await page.locator(".tabs [data-tab]").count()).toBe(3);
+      await page.locator("#commissions").evaluate(el=>el.classList.remove("active"));
+      await page.locator("#salesReport").evaluate(el=>el.classList.add("active"));
+      await page.locator(".tabs [data-tab='salesReport']").evaluate(el=>el.classList.add("active"));
+      await page.locator("#salesMonthlyChart").evaluate(el=>{el.innerHTML='<div class="report-month-bars">'+[35,62,48,82,68,100].map((h,i)=>'<div class="report-month-item"><div class="report-month-value">'+(h*1000).toLocaleString('en-US')+' ج.م</div><div class="report-month-track"><i style="height:'+h+'%"></i></div><b>'+['يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][i]+'</b></div>').join('')+'</div>';});
+      await page.locator("#salesDistributionChart").evaluate(el=>{el.innerHTML='<div class="report-donut-layout"><div class="report-donut" style="background:conic-gradient(#12b8b0 0 42%,#087f86 42% 73%,#6bc9c2 73% 100%)"><span><b>146,000 ج.م</b><small>صافي المبيعات</small></span></div><ul class="report-donut-legend"><li><i style="background:#12b8b0"></i><span>مندوب أول</span><b>61,320 ج.م</b></li><li><i style="background:#087f86"></i><span>مندوب ثانٍ</span><b>45,260 ج.م</b></li><li><i style="background:#6bc9c2"></i><span>مندوب ثالث</span><b>39,420 ج.م</b></li></ul></div>';});
     }
     if(testInfo.project.name.includes("mobile")){
       const file=path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
