@@ -84,8 +84,7 @@ test("every application page fits desktop and mobile viewports", async ({ page, 
     const response = await request.get(path);
     expect(response.status(), `Unable to load ${path}`).toBe(200);
     const html = (await response.text())
-      .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, "")
-      .replace(/<script\\b[^>]*\\/\\s*>/gi, "");
+      .replace(/<script[\s\S]*?<\/script>/gi, "");
     await page.setContent(
       `<base href="http://127.0.0.1:4173/">${html}`,
       { waitUntil: "load" }
