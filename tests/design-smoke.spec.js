@@ -100,3 +100,12 @@ test("every application page fits desktop and mobile viewports", async ({ page, 
     ).toBeLessThanOrEqual(dimensions.viewport);
   }
 });
+
+test("login form validates missing credentials without contacting Supabase", async ({ page }) => {
+  await page.goto("app.html", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await expect(page.getByRole("status")).toContainText("اكتب البريد الإلكتروني وكلمة المرور أولاً.");
+
+  await page.getByRole("button", { name: /نسيت كلمة المرور/ }).click();
+  await expect(page.getByRole("status")).toContainText("اكتب البريد الإلكتروني أولاً");
+});
