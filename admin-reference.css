@@ -1144,3 +1144,23 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
   body:has(.tiles) .tile{min-height:132px!important}
   body:has(.tiles) .footer{margin-top:18px!important}
 }
+
+
+/* Final vertical composition after inspecting the latest 13 mobile screenshots. */
+@media(max-width:700px){
+  body:has(.choices) main.wrap{
+    min-height:calc(100svh - 250px)!important;
+    display:flex!important;align-items:stretch!important;
+  }
+  body:has(.choices) main.wrap>.panel{
+    flex:1 1 auto!important;min-height:calc(100svh - 330px)!important;
+    justify-content:flex-start!important;
+  }
+  body:has(.tiles) main.wrap{
+    min-height:calc(100svh - 250px)!important;
+    display:flex!important;flex-direction:column!important;
+  }
+  body:has(.tiles) main.wrap>.footer{
+    margin-top:auto!important;padding-top:22px!important;
+  }
+}
