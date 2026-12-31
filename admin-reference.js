@@ -3,13 +3,18 @@
  if(window.__DEVANTO_ADMIN_SHELL__)return;window.__DEVANTO_ADMIN_SHELL__=true;
  var path=(location.pathname.split("/").pop()||"admin.html").toLowerCase();
  var links=[
-  ["⌂","الرئيسية","./admin.html",["admin.html"]],
-  ["♙","العملاء","./customers-list.html",["customers-list.html","customers-admin.html","customer.html","customer-create.html"]],
-  ["▤","المبيعات والفواتير","./sales.html",["sales.html","sales-orders.html","visit-sales.html","admin-visits.html"]],
-  ["▥","التقارير والعمولات","./commissions.html",["commissions.html"]],
-  ["▦","المخازن والتوزيع","./warehouse-admin.html",["warehouse-admin.html"]],
-  ["↩","المرتجعات","./returns.html",["returns.html"]],
-  ["⚙","المستخدمون والصلاحيات","./users.html",["users.html"]]
+  ["⌂","1. الرئيسية ومركز المتابعة","./admin.html",["admin.html"]],
+  ["♙","2. العملاء والحسابات","./customers-admin.html",["customers-admin.html","customers-list.html","customer.html","customer-create.html"]],
+  ["◷","3. الزيارات والبيع","./visit-sales.html",["visit-sales.html","admin-visits.html"]],
+  ["▣","4. إدارة الموديلات","./models.html",["models.html","model-list.html","model-add.html","model-edit.html","model-details.html"]],
+  ["▤","5. إدارة الكتالوج","./catalog-admin.html",["catalog-admin.html","catalog-links.html","catalog-interest-requests.html"]],
+  ["٪","6. الأسعار والخصومات","./pricing-admin.html",["pricing-admin.html"]],
+  ["▧","7. المبيعات والفواتير","./sales.html",["sales.html","sales-orders.html"]],
+  ["♧","8. العمولات والتقارير","./commissions.html#salesReport",["commissions.html"]],
+  ["▦","9. المخازن والتوزيع","./warehouse-admin.html",["warehouse-admin.html"]],
+  ["↩","10. المرتجعات والتسويات","./returns.html",["returns.html"]],
+  ["⚙","المستخدمون والصلاحيات","./users.html",["users.html"]],
+  ["☷","سجل المراجعة","./audit.html",["audit.html"]]
  ];
  var nav=document.querySelector(".dv-admin-bottom-nav");
  if(!nav){
