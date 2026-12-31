@@ -76,4 +76,6 @@
   });
  }
  var old=document.querySelector(".admin-mobile-nav");if(old)old.style.display="none";
+  /* Load the optional admin productivity layer after the shared navigation shell. */
+  if(!document.querySelector('script[data-devanto-enhancements]')){var featureScript=document.createElement('script');featureScript.src='./admin-enhancements.js?v=2026-12-31';featureScript.async=false;featureScript.dataset.devantoEnhancements='true';document.body.appendChild(featureScript);}
 })();
