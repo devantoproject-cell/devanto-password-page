@@ -177,13 +177,15 @@ test("approved admin reference screens render real mobile screenshots", async ({
     }
     if(path==="sales.html"){
       await screenPage.locator("#invoiceRows button[data-action='invoice-details']").click();
-      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("هودي اختبار");
-      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("900");
-      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("الخصم المعتمد");
-      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("تفصيل الدفع");
-      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("نقدي");
-      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("500");
-      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("450");
+      const invoiceText=await screenPage.locator("#invoiceDetailBody").innerText();
+      const normalizedInvoiceText=invoiceText.replace(/[٠-٩]/g,digit=>String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+      expect(normalizedInvoiceText).toContain("هودي اختبار");
+      expect(normalizedInvoiceText).toContain("900");
+      expect(normalizedInvoiceText).toContain("الخصم المعتمد");
+      expect(normalizedInvoiceText).toContain("تفصيل الدفع");
+      expect(normalizedInvoiceText).toContain("نقدي");
+      expect(normalizedInvoiceText).toContain("500");
+      expect(normalizedInvoiceText).toContain("450");
       expect(await screenPage.locator(".invoice-modal-card").isVisible()).toBeTruthy();
     }
     if(path==="commissions.html"){
