@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const vm = require("node:vm");
+const fs = require("node:fs");
 const adminPages = ["admin.html","admin-visits.html","audit.html","catalog-admin.html","catalog-interest-requests.html","catalog-links.html","commissions.html","customer-create.html","customer.html","customers-admin.html","customers-list.html","model-add.html","model-details.html","model-edit.html","model-list.html","models.html","pricing-admin.html","returns.html","sales-orders.html","sales.html","users.html","warehouse-admin.html"];
 const syntaxPages = [...adminPages,"visit-sales.html"];
 async function installAdminSupabaseMock(page, role="admin") {
@@ -76,7 +77,7 @@ test("inline JavaScript parses on every admin page and invoice workflow", async 
 });
 test("invoice image renderer uses the approved navy and gold identity with logo watermark and retains price and payment details", async ({ request }) => {
  const response=await request.get("visit-sales.html");const html=await response.text();const start=html.indexOf("async function createInvoiceImage()");const end=html.indexOf("async function shareInvoice()",start);expect(start).toBeGreaterThanOrEqual(0);const renderer=html.slice(start,end);
- expect(renderer).toContain('const navy="#14243d",navyDeep="#0e1b30",gold="#c5a15a"');expect(renderer).toContain('logo.src="assets/devanto-logo.webp"');expect(renderer).toContain("السعر الأصلي");expect(renderer).toContain("بعد الخصم");expect(renderer).toContain("خصم معتمد على الأصناف");expect(renderer).toContain("الصافي المستحق");expect(renderer).toContain("تفاصيل الدفع");expect(renderer).toContain("DEVANTO-invoice.png");
+ expect(renderer).toContain('const navy="#14243d",navyDeep="#0e1b30",gold="#c5a15a"');expect(renderer).toContain('officialLogo.src="assets/devanto-logo.webp"');expect(renderer).toContain("drawContain(officialLogo,82,52,170,170)");expect(renderer).toContain("الهاتف: ");expect(renderer).toContain("العنوان: ");expect(renderer).toContain("السعر الأصلي");expect(renderer).toContain("بعد الخصم");expect(renderer).toContain("خصم معتمد على الأصناف");expect(renderer).toContain("الصافي المستحق");expect(renderer).toContain("تفاصيل الدفع");expect(renderer).toContain("DEVANTO-invoice.png");
 });
 
 test("invoice image is generated as PNG with the navy and gold brand palette", async ({ page }) => {
@@ -95,20 +96,23 @@ test("invoice image is generated as PNG with the navy and gold brand palette", a
   customer={name:"عميل اختبار"};
   invoiceNumber="QA-INV-001";
   invoiceId="qa-invoice-id";
+  customer={name:"عميل اختبار",phone:"01000000000",address:"المنيا - مصر"};
   const image=await createInvoiceImage();
   const bitmap=await createImageBitmap(image.blob);
   const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;
   const context=canvas.getContext("2d");context.drawImage(bitmap,0,0);
   const pixel=(x,y)=>Array.from(context.getImageData(x,y,1,1).data).slice(0,3);
-  return {type:image.blob.type,size:image.blob.size,name:image.file.name,width:bitmap.width,height:bitmap.height,header:pixel(50,30),tealStripe:pixel(500,269)};
+  return {type:image.blob.type,size:image.blob.size,name:image.file.name,width:bitmap.width,height:bitmap.height,header:pixel(50,30),goldStripe:pixel(500,269),preview:canvas.toDataURL("image/png")};
  });
  expect(result.type).toBe("image/png");
  expect(result.size).toBeGreaterThan(1000);
  expect(result.name).toBe("DEVANTO-invoice.png");
  expect(result.width).toBe(1000);
  expect(result.header).toEqual([14,27,48]);
- expect(result.tealStripe).toEqual([197,161,90]);
+ expect(result.goldStripe).toEqual([197,161,90]);
+ expect(result.height).toBeGreaterThan(900);
  expect(failedLogoRequests).toEqual([]);
+ fs.writeFileSync("test-results/actual-invoice-preview.png",Buffer.from(result.preview.split(",")[1],"base64"));
 });
 
 test("admin sales page provides a responsive invoice detail view", async ({ request }) => {
