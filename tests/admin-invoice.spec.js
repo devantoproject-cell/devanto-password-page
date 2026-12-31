@@ -74,12 +74,12 @@ test("admin pages have no horizontal overflow on desktop and mobile", async ({ p
 test("inline JavaScript parses on every admin page and invoice workflow", async ({ request }) => {
  for(const path of syntaxPages){const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/i.test(m[1])&&!/\btype\s*=\s*["']module["']/i.test(m[1]));for(const [i,match] of scripts.entries())expect(()=>new vm.Script(match[2],{filename:path+"#"+(i+1)}),"syntax error in "+path+" script "+(i+1)).not.toThrow();}
 });
-test("invoice image renderer uses the approved teal identity and retains price and payment details", async ({ request }) => {
+test("invoice image renderer uses the approved navy and gold identity with logo watermark and retains price and payment details", async ({ request }) => {
  const response=await request.get("visit-sales.html");const html=await response.text();const start=html.indexOf("async function createInvoiceImage()");const end=html.indexOf("async function shareInvoice()",start);expect(start).toBeGreaterThanOrEqual(0);const renderer=html.slice(start,end);
- expect(renderer).toContain('const charcoal="#172326",teal="#12b8b0"');expect(renderer).toContain('logo.src="assets/devanto-logo.webp"');expect(renderer).toContain("السعر الأصلي");expect(renderer).toContain("بعد الخصم");expect(renderer).toContain("خصم معتمد على الأصناف");expect(renderer).toContain("الصافي المستحق");expect(renderer).toContain("تفاصيل الدفع");expect(renderer).not.toContain('const navy="#10213d",gold="#c5a15a"');
+ expect(renderer).toContain('const navy="#14243d",navyDeep="#0e1b30",gold="#c5a15a"');expect(renderer).toContain('logo.src="assets/devanto-logo.webp"');expect(renderer).toContain("السعر الأصلي");expect(renderer).toContain("بعد الخصم");expect(renderer).toContain("خصم معتمد على الأصناف");expect(renderer).toContain("الصافي المستحق");expect(renderer).toContain("تفاصيل الدفع");expect(renderer).toContain("DEVANTO-invoice.png");
 });
 
-test("invoice image is generated as PNG with the teal and charcoal brand palette", async ({ page }) => {
+test("invoice image is generated as PNG with the navy and gold brand palette", async ({ page }) => {
  await installAdminSupabaseMock(page,"admin");
  const failedLogoRequests=[];
  page.on("requestfailed",request=>{if(request.url().includes("devanto-logo.webp"))failedLogoRequests.push(request.url());});
@@ -106,8 +106,8 @@ test("invoice image is generated as PNG with the teal and charcoal brand palette
  expect(result.size).toBeGreaterThan(1000);
  expect(result.name).toBe("DEVANTO-invoice.png");
  expect(result.width).toBe(1000);
- expect(result.header).toEqual([23,35,38]);
- expect(result.tealStripe).toEqual([18,184,176]);
+ expect(result.header).toEqual([14,27,48]);
+ expect(result.tealStripe).toEqual([197,161,90]);
  expect(failedLogoRequests).toEqual([]);
 });
 
