@@ -750,13 +750,9 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
     font-size:12px!important;line-height:1.65!important;text-align:right!important;
     margin-top:2px!important;
   }
-  body:has(.choice-create) .choice:after{
-    content:"←"!important;grid-column:3!important;grid-row:1!important;
-    justify-self:center!important;align-self:center!important;
-    display:flex!important;align-items:center!important;justify-content:center!important;
-    width:36px!important;height:36px!important;border-radius:12px!important;
-    background:rgba(255,255,255,.17)!important;color:#fff!important;font-size:20px!important;
-  }
+  body:has(.choice-create) .choice:after{display:none!important;content:none!important}
+  body:has(.choice-create) .choice{grid-template-columns:42px minmax(0,1fr)!important;padding:17px 16px!important}
+  body:has(.choice-create) .choice>span:not(.choice-icon){grid-column:2!important;grid-row:2!important}
   body:has(.tiles) main.wrap{min-height:calc(100svh - 300px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
   body:has(.tiles) main.wrap>.tiles{width:100%!important}
   body:has(#returns) #returns>.notice:not(.error){margin:12px 0!important}
