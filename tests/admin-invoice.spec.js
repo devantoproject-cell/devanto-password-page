@@ -118,6 +118,7 @@ test("admin sales page provides a responsive invoice detail view", async ({ requ
  expect(html).toContain('id="invoiceDetailBody"');
  expect(html).toContain('id="closeInvoiceDetail"');
  expect(html).toContain('data-action="invoice-details"');
+ expect(html).toContain('$("invoiceRows").innerHTML=table');
  expect(html).toContain("async function openInvoiceDetails(invoiceId)");
  expect(html).toContain('from("invoice_items").select("variant_id,quantity,unit_price,line_total")');
  expect(html).toContain("cache.allocations.filter");
