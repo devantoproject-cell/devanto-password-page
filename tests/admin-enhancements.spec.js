@@ -2,6 +2,7 @@ const { test, expect } = require("@playwright/test");
 
 test.describe("DEVANTO admin productivity layer", () => {
   test.beforeEach(async ({ page }) => {
+    await page.goto("/");
     await page.setContent('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body><header class="top"><strong>DEVANTO</strong></header><main><section><h2>بيانات تجريبية</h2><table><thead><tr><th>العميل</th><th>الرصيد</th></tr></thead><tbody><tr><td>عميل تجريبي</td><td>100</td></tr></tbody></table></section></main></body></html>');
     await page.addScriptTag({ path: "admin-enhancements.js" });
   });
