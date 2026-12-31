@@ -129,8 +129,8 @@ test("the shared reference shell is loaded across all ten admin sections", async
  const sectionPages=["admin.html","customers-admin.html","models.html","catalog-admin.html","pricing-admin.html","sales.html","commissions.html","warehouse-admin.html","returns.html","users.html","customers-list.html"];
  for (const path of sectionPages) {
   const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();
-  expect(html,path+" reference stylesheet").toMatch(/admin-reference\\.css\\?v=/);
-  expect(html,path+" shared navigation script").toMatch(/admin-reference\\.js\\?v=/);
+  expect(html,path+" reference stylesheet").toContain("admin-reference.css?v=");
+  expect(html,path+" shared navigation script").toContain("admin-reference.js?v=");
  }
  const css=await request.get("admin-reference.css");expect(css.status()).toBe(200);const styles=await css.text();
  expect(styles).toContain(".dv-admin-drawer.open");expect(styles).toContain(".dv-admin-bottom-nav");expect(styles).toContain("#metrics .metric-card:nth-child(n+5)");expect(styles).toContain(".report-bar-track");expect(styles).toContain('background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")');
@@ -142,6 +142,7 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
+ await page.waitForFunction(()=>document.querySelectorAll("#adminDrawer a").length===10 && document.querySelector("#adminDrawer a")?.textContent.includes("1. مركز المعلومات والمتابعة"));
  await page.locator("#menuToggle").click();
  const labels=await page.locator("#adminDrawer a").allTextContents();
  expect(labels).toEqual([
