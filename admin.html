@@ -180,7 +180,7 @@ body{background:var(--home-bg)!important;color:var(--home-ink)!important}
 }/* Inline fallback for the DEVANTO watermark on the admin home */
 body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover,min(62vw,340px)!important;background-attachment:fixed!important}
 @media(max-width:700px){body{background-position:center center,center 52%!important;background-size:cover,min(76vw,280px)!important}}
-</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30-admin-final"><link rel="stylesheet" href="admin-reference.css?v=2026-12-30-reference-shell">
+</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30-admin-final"><link rel="stylesheet" href="admin-reference.css?v=2026-12-31-final-ui-1">
 <style id="devanto-admin-watermark-final">
 /* Applied after shared stylesheets so the dashboard watermark cannot be reset by a background shorthand. */
 body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover,min(62vw,340px)!important;background-attachment:fixed!important}
@@ -282,4 +282,4 @@ drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer))
 document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 loadDashboard();
-</script><script src="admin-reference.js?v=2026-12-31-final-fix-1"></script></body></html>
+</script><script src="admin-reference.js?v=2026-12-31-final-ui-1"></script></body></html>
