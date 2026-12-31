@@ -238,7 +238,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
     // Keep fixed navigation from covering lower content in full-page review captures.
     await screenPage.addStyleTag({content:".dv-admin-bottom-nav{position:static!important;inset:auto!important;}body{padding-bottom:0!important;}"});
     const file=path==="commissions.html"?"reports":path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
-    const shot=await screenPage.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
+    const shot=path==="sales.html"?await screenPage.locator(".invoice-modal-card").screenshot({path:"test-results/reference-mobile-"+file+".png"}):await screenPage.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
     expect(shot.byteLength,path+" screenshot bytes").toBeGreaterThan(10000);
     const sampledColors=await screenPage.evaluate(async dataUrl=>{const img=new Image();img.src=dataUrl;await img.decode();const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);const colors=new Set();for(let y=0;y<12;y++)for(let x=0;x<12;x++){const px=ctx.getImageData(Math.floor((x+.5)*canvas.width/12),Math.floor((y+.5)*canvas.height/12),1,1).data;colors.add(px[0]+","+px[1]+","+px[2]);}return colors.size;}, "data:image/png;base64,"+shot.toString("base64"));
     expect(sampledColors,path+" screenshot must contain rendered UI, not a blank page").toBeGreaterThanOrEqual(8);
