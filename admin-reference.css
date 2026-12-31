@@ -581,26 +581,26 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
     min-height:calc(100dvh - 148px)!important;
     display:flex!important;
     flex-direction:column!important;
-    justify-content:center!important;
+    justify-content:flex-start!important;
     gap:12px!important;
-    padding-top:12px!important;
+    padding-top:30px!important;
     padding-bottom:18px!important;
   }
   body:has(.tiles) main.wrap>.head{margin:0 2px 2px!important}
   body:has(.tiles) main.wrap>#message{margin:0!important}
   body:has(.tiles) main.wrap>.tiles{margin:0!important;gap:12px!important}
   body:has(.tiles) main.wrap>.footer{margin-top:12px!important;padding:10px 8px!important}
-  body:has(.choices) main.wrap{
+  body:has(.choices) .wrap{
     min-height:calc(100dvh - 148px)!important;
+    margin:18px auto!important;
     display:flex!important;
-    align-items:stretch!important;
+    align-items:flex-start!important;
     justify-content:center!important;
-    padding-top:12px!important;
+    padding-top:18px!important;
     padding-bottom:18px!important;
   }
-  body:has(.choices) main.wrap>.panel{
+  body:has(.choices) .wrap>.panel{
     width:100%!important;
-    align-self:center!important;
     margin:0!important;
   }
   body:has(.choices) .choice{min-height:118px!important}
