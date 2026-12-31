@@ -254,3 +254,21 @@ test("approved admin reference screens render real mobile screenshots", async ({
     await screenPage.close();
   }
 });
+
+
+test("the official DEVANTO logo watermark is present behind all admin screens", async ({ request }) => {
+ const cssResponse=await request.get("admin-reference.css");
+ expect(cssResponse.status()).toBe(200);
+ const css=await cssResponse.text();
+ expect(css).toContain("body::before");
+ expect(css).toContain('background-image:url("assets/devanto-logo.webp")');
+ expect(css).toContain("opacity:.045");
+ expect(css).toContain("pointer-events:none");
+ for(const path of adminPages){
+  const response=await request.get(path);
+  const html=await response.text();
+  expect(html,path+" shared watermark stylesheet").toContain("admin-reference.css?v=");
+ }
+ const logo=await request.get("assets/devanto-logo.webp");
+ expect(logo.status()).toBe(200);
+});
