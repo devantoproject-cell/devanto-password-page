@@ -818,3 +818,98 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
   body:has(#rows) .tablebox th{background:#e8f7f8!important;color:#17515a!important}
   body:has(#rows) .tablebox td{vertical-align:middle!important}
 }
+
+
+/* Final unified mobile composition pass — shared by all ten admin sections. */
+@media(max-width:700px){
+  html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+  body{background:linear-gradient(180deg,#eef6fa 0%,#f8fbfd 45%,#eef5f8 100%)!important;padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  header.top{
+    position:sticky!important;top:0!important;z-index:10010!important;
+    min-height:62px!important;height:auto!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    padding:6px 10px!important;gap:8px!important;
+    background:linear-gradient(105deg,#087f86 0%,#075b67 100%)!important;
+    border-bottom:3px solid #12b8b0!important;
+  }
+  header.top .top-brand,header.top>div:first-of-type{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:0!important;min-width:0!important;
+  }
+  header.top .brand,header.top .top-brand .brand{
+    min-width:48px!important;min-height:48px!important;width:48px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  }
+  header.top .brand:before,header.top .top-brand .brand:before{
+    width:46px!important;height:46px!important;flex-basis:46px!important;
+    background-size:contain!important;
+  }
+  header.top .who,header.top .sub,header.top .top-brand .who,header.top .top-brand .sub{
+    display:none!important;
+  }
+  header.top .menu-toggle,header.top .dv-admin-menu-toggle{
+    order:-1!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+    border-radius:12px!important;background:rgba(255,255,255,.14)!important;
+  }
+  header.top .actions{display:flex!important;align-items:center!important;gap:5px!important;margin-inline-start:auto!important}
+  header.top .actions button,header.top .actions .back,header.top>.muted-btn{
+    min-height:36px!important;padding:7px 9px!important;font-size:10px!important;
+    white-space:nowrap!important;border-radius:11px!important;
+  }
+  main.wrap,.wrap{
+    width:calc(100% - 22px)!important;max-width:560px!important;
+    margin:12px auto 20px!important;padding-left:0!important;padding-right:0!important;
+  }
+  main.wrap>.heading,.heading{
+    margin:8px 0 12px!important;padding:15px 15px!important;
+    min-height:88px!important;border-radius:18px!important;
+    box-shadow:0 7px 18px rgba(8,126,136,.15)!important;
+  }
+  main.wrap>.heading h1,.heading h1{font-size:18px!important;line-height:1.45!important}
+  main.wrap>.heading .heading-note,.heading .heading-note{font-size:10px!important;line-height:1.6!important}
+  main.wrap>.head,.wrap>.head{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;margin:7px 2px 12px!important}
+  main.wrap>.head h1,.wrap>.head h1{font-size:20px!important;line-height:1.45!important;margin:0!important}
+  .panel,.card,.module,.metric-card,.section,.tablebox,.home-chart{
+    border-radius:16px!important;
+    box-shadow:0 5px 16px rgba(18,48,58,.055)!important;
+  }
+  .panel,.card,.section{padding:13px!important}
+  .panel h2,.card h2,.section h2{font-size:15px!important;line-height:1.5!important}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{
+    min-height:43px!important;max-width:100%!important;border-radius:11px!important;
+    font-size:12px!important;
+  }
+  button,.btn,.back,a.button,input[type=button],input[type=submit]{
+    min-height:38px!important;border-radius:11px!important;font-size:11px!important;
+  }
+  .tabs{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;gap:7px!important;overflow:visible!important;
+    white-space:normal!important;
+  }
+  .tabs>*{min-width:0!important;width:100%!important}
+  .tabs button{min-height:42px!important;padding:8px 6px!important;white-space:normal!important;line-height:1.4!important;font-size:10px!important}
+  .grid,.cards,.stats,.metrics,.formgrid,.fieldgrid{min-width:0!important}
+  .tablewrap,.table-box,.table-scroll{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important}
+  .tablewrap table,.table-box table,.table-scroll table{font-size:10px!important}
+  .tablewrap th,.tablewrap td,.table-box th,.table-box td{padding:9px 7px!important;white-space:nowrap!important}
+  .dv-admin-bottom-nav{
+    min-height:62px!important;padding:6px 7px calc(6px + env(safe-area-inset-bottom))!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    background:rgba(255,255,255,.98)!important;border-top:1px solid #d8e7ed!important;
+    box-shadow:0 -5px 18px rgba(18,48,58,.09)!important;
+  }
+  .dv-admin-bottom-nav a{min-height:48px!important;font-size:9px!important;gap:3px!important}
+  .dv-admin-bottom-nav a strong{font-size:18px!important}
+  .dv-admin-bottom-nav a.active{color:#079b95!important}
+  .admin-mobile-nav{min-height:62px!important}
+  .admin-mobile-nav a{min-height:48px!important}
+  .admin-mobile-nav a strong{font-size:18px!important}
+  /* Keep empty states intentional rather than leaving oversized blank panels. */
+  .empty,.empty-state,.emptyState,.no-data{
+    min-height:100px!important;padding:20px 12px!important;border-radius:15px!important;
+  }
+}
+@media(min-width:701px){
+  main.wrap,.wrap{max-width:1200px!important}
+}
