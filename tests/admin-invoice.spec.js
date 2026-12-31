@@ -263,6 +263,8 @@ test("the official DEVANTO logo watermark is present behind all admin screens", 
  expect(css).toContain("body::before");
  expect(css).toContain('background-image:url("assets/devanto-logo.webp")');
  expect(css).toContain("opacity:.045");
+ expect(css).toContain("opacity:.02!important");
+ expect(css).toContain("body:has(.tiles) .tiles");
  expect(css).toContain("pointer-events:none");
  for(const path of adminPages){
   const response=await request.get(path);
