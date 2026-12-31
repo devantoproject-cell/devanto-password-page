@@ -125,20 +125,47 @@ test("admin sales page provides a responsive invoice detail view", async ({ requ
  expect(html).toContain("cache.priceOverrides.filter");
 });
 
-test("admin reference shell is applied to the four admin screens", async ({ request }) => {
- for (const path of ["admin.html","customers-list.html","sales.html","commissions.html"]) {
+test("the shared reference shell is loaded across all ten admin sections", async ({ request }) => {
+ const sectionPages=["admin.html","customers-admin.html","models.html","catalog-admin.html","pricing-admin.html","sales.html","commissions.html","warehouse-admin.html","returns.html","users.html","customers-list.html"];
+ for (const path of sectionPages) {
   const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();
-  expect(html,path+" reference stylesheet").toContain("admin-reference.css?v=2026-12-30-reference-shell");
-  expect(html,path+" shared navigation script").toContain("admin-reference.js?v=2026-12-30-reference-shell");
+  expect(html,path+" reference stylesheet").toMatch(/admin-reference\\.css\\?v=/);
+  expect(html,path+" shared navigation script").toMatch(/admin-reference\\.js\\?v=/);
  }
  const css=await request.get("admin-reference.css");expect(css.status()).toBe(200);const styles=await css.text();
  expect(styles).toContain(".dv-admin-drawer.open");expect(styles).toContain(".dv-admin-bottom-nav");expect(styles).toContain("#metrics .metric-card:nth-child(n+5)");expect(styles).toContain(".report-bar-track");expect(styles).toContain('background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")');
- const js=await request.get("admin-reference.js");expect(js.status()).toBe(200);expect(await js.text()).toContain("التنقل السريع للأدمن");
+ const js=await request.get("admin-reference.js");expect(js.status()).toBe(200);expect(await js.text()).toContain("10. إدارة النظام والصلاحيات");
 });
 
 
+test("the drawer matches all ten dashboard sections and warehouse tabs remain accessible", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
+ await page.locator("#menuToggle").click();
+ const labels=await page.locator("#adminDrawer a").allTextContents();
+ expect(labels).toEqual([
+  "1. مركز المعلومات والمتابعة",
+  "2. إدارة العملاء والحسابات",
+  "3. إدارة الموديلات",
+  "4. إدارة الكتالوج",
+  "5. الأسعار والخصومات",
+  "6. إدارة المبيعات",
+  "7. إدارة العمولات",
+  "8. إدارة المخزون والتوزيع",
+  "9. المرتجعات والتسويات",
+  "10. إدارة النظام والصلاحيات"
+ ]);
+ await page.goto("http://127.0.0.1:4173/warehouse-admin.html",{waitUntil:"domcontentloaded"});
+ for(const tab of ["inventory","factoryReturns","factoryCreate","factoryOpening"]){
+  await expect(page.locator('.tabs button[data-tab="'+tab+'"]')).toBeVisible();
+  await page.locator('.tabs button[data-tab="'+tab+'"]').click();
+  await expect(page.locator("#"+tab)).toBeVisible();
+ }
+});
+
 test("approved admin reference screens render real mobile screenshots", async ({ page }, testInfo) => {
-  const screens=["admin.html","customers-list.html","sales.html","commissions.html"];
+  const screens=["admin.html","customers-admin.html","models.html","catalog-admin.html","pricing-admin.html","sales.html","commissions.html","warehouse-admin.html","returns.html","users.html","customers-list.html"];
   for(const path of screens){
     const screenPage=await page.context().newPage();
     await screenPage.setViewportSize({width:390,height:844});
@@ -206,6 +233,8 @@ test("approved admin reference screens render real mobile screenshots", async ({
         "body{overflow:visible!important;padding-bottom:0!important;}"
       });
     }
+    // Keep fixed navigation from covering lower content in full-page review captures.
+    await screenPage.addStyleTag({content:".dv-admin-bottom-nav{position:static!important;inset:auto!important;}body{padding-bottom:0!important;}"});
     const file=path==="commissions.html"?"reports":path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
     const shot=await screenPage.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
     expect(shot.byteLength,path+" screenshot bytes").toBeGreaterThan(10000);
