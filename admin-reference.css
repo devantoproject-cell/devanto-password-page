@@ -313,3 +313,5 @@ body.report-mode .tabs [data-tab="commissions"]{display:none!important}
 
 /* Remove commission-only KPIs from the reports screen; keep the report itself in focus. */
 body.report-mode #message,body.report-mode #metrics{display:none!important}
+
+@media(max-width:700px){header.top .actions a.link{display:none!important}}
