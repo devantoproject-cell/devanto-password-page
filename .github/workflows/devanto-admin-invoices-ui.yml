@@ -55,6 +55,7 @@ jobs:
           name: devanto-admin-mobile-reference-screenshots
           path: |
             test-results/reference-mobile-*.png
+            test-results/actual-invoice-preview.png
             test-results/**/trace.zip
           if-no-files-found: ignore
           retention-days: 7
