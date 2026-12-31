@@ -195,7 +195,18 @@ test("approved admin reference screens render real mobile screenshots", async ({
       await expect(screenPage.locator("#salesDistributionChart .report-donut")).toBeVisible();
       await expect(screenPage.locator("#salesRows")).toContainText("900");
     }
-    const file=path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
+    // Capture the invoice detail as a true full-screen mobile view. Playwright's
+    // fullPage capture otherwise treats the fixed modal as viewport-relative and
+    // leaves a large empty area above it in the generated review artifact.
+    if(path==="sales.html"){
+      await screenPage.addStyleTag({content:
+        "#invoiceDetailModal{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;min-height:100vh!important;height:auto!important;align-items:flex-start!important;padding:0!important;background:#f4f8f8!important;}" +
+        "#invoiceDetailModal .invoice-modal-card{width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;border-radius:0!important;box-shadow:none!important;}" +
+        "#invoiceDetailModal .invoice-modal-head{position:static!important;top:auto!important;}" +
+        "body{overflow:visible!important;padding-bottom:0!important;}"
+      });
+    }
+    const file=path==="commissions.html"?"reports":path.replace(".html","").replace(/[^a-z0-9-]/gi,"-");
     const shot=await screenPage.screenshot({path:"test-results/reference-mobile-"+file+".png",fullPage:true});
     expect(shot.byteLength,path+" screenshot bytes").toBeGreaterThan(10000);
     const sampledColors=await screenPage.evaluate(async dataUrl=>{const img=new Image();img.src=dataUrl;await img.decode();const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);const colors=new Set();for(let y=0;y<12;y++)for(let x=0;x<12;x++){const px=ctx.getImageData(Math.floor((x+.5)*canvas.width/12),Math.floor((y+.5)*canvas.height/12),1,1).data;colors.add(px[0]+","+px[1]+","+px[2]);}return colors.size;}, "data:image/png;base64,"+shot.toString("base64"));
