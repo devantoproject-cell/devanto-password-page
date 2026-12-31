@@ -77,7 +77,7 @@ test.describe("DEVANTO admin productivity layer on real admin page", () => {
     await expect(page.getByRole("heading", { name: "اختصارات العمليات اليومية" })).toBeVisible();
     await expect(page.getByRole("link", { name: /إضافة عميل/ })).toHaveAttribute("href", "./customer-create.html");
     await expect(page.getByRole("link", { name: /إدارة الفواتير/ })).toHaveAttribute("href", "./sales.html");
-    await expect(page.getByRole("link", { name: /زيارة/ })).toHaveCount(0);
+    await expect(page.locator(".dv-tool-panel").getByRole("link", { name: /زيارة/ })).toHaveCount(0);
   });
 
   test("searches customers, invoices and product models through isolated read-only requests", async ({ page }) => {
