@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - design/admin-home-dashboard-2026
+      - 'feat/devanto-admin-enhancements-*'
   pull_request:
     branches:
       - main
@@ -24,6 +25,7 @@ on:
       - "devanto-brand.css"
       - "admin-reference.css"
       - "admin-reference.js"
+      - "admin-enhancements.js"
       - "assets/**"
       - "tests/**"
       - "playwright.config.js"
