@@ -131,7 +131,7 @@ test("admin reference shell is applied to the four admin screens", async ({ requ
   expect(html,path+" shared navigation script").toContain("admin-reference.js?v=2026-12-30-reference-shell");
  }
  const css=await request.get("admin-reference.css");expect(css.status()).toBe(200);const styles=await css.text();
- expect(styles).toContain(".dv-admin-drawer.open");expect(styles).toContain(".dv-admin-bottom-nav");expect(styles).toContain("#metrics .metric-card:nth-child(n+5)");expect(styles).toContain(".report-bar-track");
+ expect(styles).toContain(".dv-admin-drawer.open");expect(styles).toContain(".dv-admin-bottom-nav");expect(styles).toContain("#metrics .metric-card:nth-child(n+5)");expect(styles).toContain(".report-bar-track");expect(styles).toContain('background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")');
  const js=await request.get("admin-reference.js");expect(js.status()).toBe(200);expect(await js.text()).toContain("التنقل السريع للأدمن");
 });
 
@@ -153,6 +153,8 @@ test("approved admin reference screens render real mobile screenshots", async ({
     expect(await screenPage.locator("body").innerText(),path+" visible page content").not.toBe("");
     expect(await screenPage.locator("body").innerText(),path+" no broken Edge Function mock").not.toContain("Cannot read properties of undefined");
     expect(await screenPage.locator(".brand").first().isVisible(),path+" visible brand").toBeTruthy();
+    const watermark=await screenPage.locator("body").evaluate(el=>getComputedStyle(el).backgroundImage);
+    expect(watermark,path+" DEVANTO watermark").toContain("assets/devanto-logo.webp");
     expect(await screenPage.locator(".dv-admin-bottom-nav").count(),path+" shared mobile navigation").toBe(1);
     if(path==="admin.html"){
       const layout=await screenPage.locator("#metrics").evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns,visible:[...el.querySelectorAll(".metric-card")].map(x=>getComputedStyle(x).display!=="none")}));
@@ -179,6 +181,8 @@ test("approved admin reference screens render real mobile screenshots", async ({
       await expect(screenPage.locator("#invoiceDetailBody")).toContainText("الخصم المعتمد");
       await expect(screenPage.locator("#invoiceDetailBody")).toContainText("تفصيل الدفع");
       await expect(screenPage.locator("#invoiceDetailBody")).toContainText("نقدي");
+      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("500");
+      await expect(screenPage.locator("#invoiceDetailBody")).toContainText("450");
       expect(await screenPage.locator(".invoice-modal-card").isVisible()).toBeTruthy();
     }
     if(path==="commissions.html"){
