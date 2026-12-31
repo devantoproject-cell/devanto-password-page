@@ -3,18 +3,16 @@
  if(window.__DEVANTO_ADMIN_SHELL__)return;window.__DEVANTO_ADMIN_SHELL__=true;
  var path=(location.pathname.split("/").pop()||"admin.html").toLowerCase();
  var links=[
-  ["⌂","1. الرئيسية ومركز المتابعة","./admin.html",["admin.html"]],
-  ["♙","2. العملاء والحسابات","./customers-admin.html",["customers-admin.html","customers-list.html","customer.html","customer-create.html"]],
-  ["◷","3. الزيارات والبيع","./visit-sales.html",["visit-sales.html","admin-visits.html"]],
-  ["▣","4. إدارة الموديلات","./models.html",["models.html","model-list.html","model-add.html","model-edit.html","model-details.html"]],
-  ["▤","5. إدارة الكتالوج","./catalog-admin.html",["catalog-admin.html","catalog-links.html","catalog-interest-requests.html"]],
-  ["٪","6. الأسعار والخصومات","./pricing-admin.html",["pricing-admin.html"]],
-  ["▧","7. المبيعات والفواتير","./sales.html",["sales.html","sales-orders.html"]],
-  ["♧","8. العمولات والتقارير","./commissions.html#salesReport",["commissions.html"]],
-  ["▦","9. المخازن والتوزيع","./warehouse-admin.html",["warehouse-admin.html"]],
-  ["↩","10. المرتجعات والتسويات","./returns.html",["returns.html"]],
-  ["⚙","المستخدمون والصلاحيات","./users.html",["users.html"]],
-  ["☷","سجل المراجعة","./audit.html",["audit.html"]]
+  ["⌂","1. مركز المعلومات والمتابعة","./admin.html",["admin.html"]],
+  ["♙","2. إدارة العملاء والحسابات","./customers-admin.html",["customers-admin.html","customers-list.html","customer.html","customer-create.html","admin-visits.html","visit-sales.html"]],
+  ["▣","3. إدارة الموديلات","./models.html",["models.html","model-list.html","model-add.html","model-edit.html","model-details.html"]],
+  ["▤","4. إدارة الكتالوج","./catalog-admin.html",["catalog-admin.html","catalog-links.html","catalog-interest-requests.html"]],
+  ["٪","5. الأسعار والخصومات","./pricing-admin.html",["pricing-admin.html"]],
+  ["▧","6. إدارة المبيعات","./sales.html",["sales.html","sales-orders.html"]],
+  ["♧","7. إدارة العمولات","./commissions.html",["commissions.html"]],
+  ["▦","8. إدارة المخزون والتوزيع","./warehouse-admin.html",["warehouse-admin.html"]],
+  ["↩","9. المرتجعات والتسويات","./returns.html",["returns.html"]],
+  ["⚙","10. إدارة النظام والصلاحيات","./users.html",["users.html","audit.html"]]
  ];
  var nav=document.querySelector(".dv-admin-bottom-nav");
  if(!nav){
@@ -49,7 +47,12 @@
   close.addEventListener("click",hide);backdrop.addEventListener("click",hide);
  }else{
   backdrop=backdrop||document.getElementById("drawerBackdrop");
-  drawer.querySelectorAll("a").forEach(function(a){var target=(a.getAttribute("href")||"").split("/").pop().split("#")[0];if(target===path)a.setAttribute("aria-current","page")});
+  drawer.querySelectorAll("a").forEach(function(a){a.remove()});
+  links.forEach(function(item){
+   var a=document.createElement("a");a.href=item[2];a.textContent=item[1];
+   if(item[3].indexOf(path)>=0)a.setAttribute("aria-current","page");
+   drawer.appendChild(a);
+  });
  }
  function show(){drawer.classList.add("open");if(backdrop)backdrop.classList.add("show");toggle.setAttribute("aria-expanded","true")}
  function hide(){drawer.classList.remove("open");if(backdrop)backdrop.classList.remove("show");toggle.setAttribute("aria-expanded","false")}
