@@ -315,3 +315,25 @@ body.report-mode .tabs [data-tab="commissions"]{display:none!important}
 body.report-mode #message,body.report-mode #metrics{display:none!important}
 
 @media(max-width:700px){header.top .actions a.link{display:none!important}}
+
+
+/* DEVANTO official logo watermark — subtle, fixed behind every admin screen */
+body{isolation:isolate!important}
+body::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:0;
+ pointer-events:none;
+ opacity:.045;
+ background-image:url("assets/devanto-logo.webp");
+ background-repeat:no-repeat;
+ background-position:center 56%;
+ background-size:min(58vw,340px);
+}
+@media(max-width:700px){
+ body::before{background-size:min(68vw,270px);background-position:center 53%;opacity:.04}
+}
+@media print{
+ body::before{position:fixed;opacity:.055}
+}
