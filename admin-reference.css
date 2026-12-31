@@ -982,3 +982,78 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
     color:#078c87!important;font-size:20px!important;
   }
 }
+
+
+/* Screenshot-driven final refinements for the 95% visual target. */
+@media(max-width:700px){
+  /* The actual shared navigation class used by the ten admin pages. */
+  .dv-admin-mobile-nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+    z-index:10020!important;width:100%!important;min-height:68px!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:2px!important;padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.98)!important;
+    border-top:1px solid #d7e7eb!important;
+    box-shadow:0 -5px 18px rgba(16,55,65,.09)!important;
+    backdrop-filter:blur(12px)!important;
+  }
+  .dv-admin-mobile-nav a{
+    min-width:0!important;min-height:49px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    gap:3px!important;padding:3px 1px!important;
+    border-radius:11px!important;text-align:center!important;
+    color:#647b82!important;font-size:9px!important;
+    line-height:1.25!important;white-space:nowrap!important;
+  }
+  .dv-admin-mobile-nav a strong{font-size:18px!important;line-height:1.1!important}
+  .dv-admin-mobile-nav a.active{color:#078f91!important;background:#e8f8f7!important}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+
+  /* Returns: place the empty-state directly below the permission notice. */
+  body:has(#returns) main.wrap{
+    min-height:0!important;display:block!important;
+    padding-bottom:18px!important;
+  }
+  body:has(#returns) #returns{
+    display:block!important;min-height:0!important;height:auto!important;
+    margin:12px 0 0!important;padding:0!important;
+  }
+  body:has(#returns) #returns>.notice:not(.error){
+    min-height:142px!important;height:auto!important;margin:0!important;
+    padding:20px 15px!important;
+  }
+
+  /* Catalog: clearer section rhythm and fields; keep the long form scrollable. */
+  body:has(#catalogList) .wrap{
+    width:calc(100% - 22px)!important;margin:12px auto 24px!important;
+  }
+  body:has(#catalogList) .wrap>.head{margin:8px 2px 12px!important}
+  body:has(#catalogList) .panel{
+    margin:12px 0!important;padding:14px!important;
+    border-radius:17px!important;border-color:#d8e8ec!important;
+  }
+  body:has(#catalogList) .panel h2{
+    margin-bottom:13px!important;font-size:15px!important;
+    padding-inline-start:10px!important;border-inline-start:4px solid #10aaa5!important;
+  }
+  body:has(#catalogList) .field{gap:7px!important;margin-bottom:3px!important}
+  body:has(#catalogList) .field label{font-size:11px!important}
+  body:has(#catalogList) .field input,
+  body:has(#catalogList) .field select,
+  body:has(#catalogList) .field textarea{
+    min-height:46px!important;padding:11px 12px!important;
+    border-radius:12px!important;font-size:12px!important;
+  }
+  body:has(#catalogList) .actions-row{gap:7px!important}
+  body:has(#catalogList) .actions-row button{width:100%!important;min-height:44px!important}
+
+  /* Users: reduce the long-form visual weight while retaining all controls. */
+  body:has(#recoveryResult) .card{
+    margin:12px 0!important;padding:14px!important;border-radius:17px!important;
+  }
+  body:has(#recoveryResult) .card h1,
+  body:has(#recoveryResult) .card h2{font-size:17px!important;line-height:1.5!important}
+  body:has(#recoveryResult) .card input,
+  body:has(#recoveryResult) .card select{min-height:44px!important}
+}
