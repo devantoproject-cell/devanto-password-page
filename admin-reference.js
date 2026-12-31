@@ -59,5 +59,21 @@
  if(!hasExistingDrawer)toggle.addEventListener("click",function(){drawer.classList.contains("open")?hide():show()});
  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",hide)});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")hide()});
- var old=document.querySelector(".dv-admin-mobile-nav,.admin-mobile-nav");if(old)old.style.display="none";
+ /* Ensure exactly one bottom-nav destination is active on every admin route. */
+ var mobileNav=document.querySelector(".dv-admin-mobile-nav");
+ if(mobileNav){
+  var routeGroups={
+   "admin.html":"home",
+   "customers-admin.html":"customers","customers-list.html":"customers","customer.html":"customers","customer-create.html":"customers","admin-visits.html":"customers","visit-sales.html":"sales",
+   "sales.html":"sales","sales-orders.html":"sales",
+   "warehouse-admin.html":"warehouse","returns.html":"warehouse"
+  };
+  var group=routeGroups[path]||"sections";
+  var hrefs={home:"./admin.html",customers:"./customers-admin.html",sales:"./sales.html",warehouse:"./warehouse-admin.html",sections:"./admin.html#admin-sections"};
+  mobileNav.querySelectorAll("a").forEach(function(a){
+   a.classList.remove("active");
+   if(a.getAttribute("href")===hrefs[group])a.classList.add("active");
+  });
+ }
+ var old=document.querySelector(".admin-mobile-nav");if(old)old.style.display="none";
 })();
