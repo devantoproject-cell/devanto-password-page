@@ -704,9 +704,9 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
 @media(max-width:700px){
   body:has(.choice-create) main.wrap{
     width:calc(100% - 28px)!important;
-    min-height:calc(100svh - 300px)!important;
+    min-height:0!important;
     display:flex!important;
-    align-items:center!important;
+    align-items:flex-start!important;
     padding:18px 0 26px!important;
   }
   body:has(.choice-create) main.wrap>.panel{
@@ -753,7 +753,7 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
   body:has(.choice-create) .choice:after{display:none!important;content:none!important}
   body:has(.choice-create) .choice{grid-template-columns:42px minmax(0,1fr)!important;padding:17px 16px!important}
   body:has(.choice-create) .choice>span:not(.choice-icon){grid-column:2!important;grid-row:2!important}
-  body:has(.tiles) main.wrap{min-height:calc(100svh - 300px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+  body:has(.tiles) main.wrap{min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;padding-top:18px!important}
   body:has(.tiles) main.wrap>.tiles{width:100%!important}
   body:has(#returns) #returns>.notice:not(.error){margin:12px 0!important}
 }
