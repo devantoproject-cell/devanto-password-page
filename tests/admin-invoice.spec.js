@@ -180,6 +180,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
     if(path==="customers-list.html") await screenPage.waitForFunction(()=>document.querySelectorAll("#rows .customer-link").length>0 && document.querySelector("#message")?.textContent.includes("تم تحميل العملاء"));
     if(path==="sales.html") await screenPage.waitForFunction(()=>document.querySelector("#invoiceRows button[data-action='invoice-details']"));
     if(path==="commissions.html") await screenPage.waitForFunction(()=>document.querySelector("#message")?.textContent.includes("تم تحميل بيانات العمولات"));
+    if(path==="returns.html") await screenPage.waitForFunction(()=>!document.querySelector("#message")?.textContent.includes("جارٍ التحقق"));
     expect(await screenPage.locator("body").innerText(),path+" visible page content").not.toBe("");
     expect(await screenPage.locator("body").innerText(),path+" no broken Edge Function mock").not.toContain("Cannot read properties of undefined");
     expect(await screenPage.locator("body").innerText(),path+" no unsupported mock filters").not.toContain("not is not a function");
