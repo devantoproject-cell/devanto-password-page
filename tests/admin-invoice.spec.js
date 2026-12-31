@@ -219,6 +219,8 @@ test("approved admin reference screens render real mobile screenshots", async ({
       expect(await screenPage.locator(".invoice-modal-card").isVisible()).toBeTruthy();
     }
     if(path==="commissions.html"){
+      const commissionShot=await screenPage.screenshot({path:"test-results/reference-mobile-commissions.png"});
+      expect(commissionShot.byteLength,"commissions section screenshot bytes").toBeGreaterThan(10000);
       await screenPage.locator(".tabs [data-tab='salesReport']").click();
       await expect(screenPage.locator("#salesRows")).toContainText("qa-rep@example.test");
       await expect(screenPage.locator("#salesMonthlyChart .report-month-item")).toHaveCount(6);
