@@ -480,6 +480,7 @@ async function createInvoiceImage(){
  const round=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}};
  const write=(value,x,y,size=22,color=ink,bold=false,align="right")=>{ctx.font=(bold?"bold ":"")+size+"px Tahoma,Arial";ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(String(value??""),x,y);};
  const moneyText=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" EGP";
+ const drawContain=(img,x,y,w,h)=>{const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);};
  ctx.fillStyle=paper;ctx.fillRect(0,0,width,height);
  round(24,24,width-48,height-48,28,"#ffffff",goldLight);
  let officialLogo=null;
@@ -495,7 +496,7 @@ async function createInvoiceImage(){
  ctx.fillStyle=gold;ctx.fillRect(24,266,width-48,7);
  // Square logo artwork is rendered proportionally in a dedicated light panel.
  round(72,42,190,190,18,"#ffffff",gold);
- if(officialLogo)ctx.drawImage(officialLogo,82,52,170,170);
+ if(officialLogo)drawContain(officialLogo,82,52,170,170);
  else write("DEVANTO",167,137,28,navy,true,"center");
  write("فاتورة مبيعات",width-pad-20,91,32,"#ffffff",true);
  ctx.fillStyle=gold;ctx.fillRect(width-pad-220,119,200,5);
@@ -550,7 +551,7 @@ async function createInvoiceImage(){
  ctx.fillStyle=gold;ctx.fillRect(24,footerY,width-48,4);
  if(officialLogo){
   round(width-pad-76,footerY+7,70,68,8,"#ffffff",gold);
-  ctx.drawImage(officialLogo,width-pad-73,footerY+10,64,62);
+  drawContain(officialLogo,width-pad-73,footerY+10,64,62);
  }
  write("DEVANTO · شكرًا لتعاملكم معنا",width/2-30,footerY+43,16,"#ffffff",true,"center");
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
