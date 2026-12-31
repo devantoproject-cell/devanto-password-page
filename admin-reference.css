@@ -757,3 +757,64 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
   body:has(.tiles) main.wrap>.tiles{width:100%!important}
   body:has(#returns) #returns>.notice:not(.error){margin:12px 0!important}
 }
+
+
+/* Precision pass against the approved four-screen mobile reference. */
+@media(max-width:700px){
+  /* Dashboard: calmer KPI tiles, tighter 2x2 rhythm and reference-like chart. */
+  body:has(#salesChart) #metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+    margin:14px 0 18px!important;
+  }
+  body:has(#salesChart) #metrics .metric-card{
+    min-width:0!important;min-height:88px!important;
+    padding:12px 11px!important;gap:9px!important;
+    border-radius:16px!important;
+    background:linear-gradient(155deg,#fff 0%,#f5fbfc 100%)!important;
+    border:1px solid #d6e7ed!important;
+    box-shadow:0 4px 14px rgba(15,69,80,.055)!important;
+  }
+  body:has(#salesChart) #metrics .metric-icon{
+    width:37px!important;height:37px!important;min-width:37px!important;
+    border-radius:12px!important;background:#e0f7f6!important;
+    filter:grayscale(1) sepia(.55) saturate(2.3) hue-rotate(128deg)!important;
+  }
+  body:has(#salesChart) #metrics .klabel{font-size:10px!important;line-height:1.5!important;color:#547078!important}
+  body:has(#salesChart) #metrics .number{font-size:20px!important;color:#087f86!important}
+  body:has(#salesChart) #metrics .state{font-size:9px!important;line-height:1.4!important}
+  body:has(#salesChart) .home-chart{
+    margin:14px 0 20px!important;padding:15px 13px!important;
+    border-radius:19px!important;border-color:#d7e7ed!important;
+  }
+  body:has(#salesChart) .chart-head{align-items:center!important;margin-bottom:12px!important}
+  body:has(#salesChart) .chart-head h2{font-size:17px!important}
+  body:has(#salesChart) .sales-chart{min-height:185px!important;gap:7px!important}
+  body:has(#salesChart) .chart-bar-area{height:132px!important}
+  body:has(#salesChart) .chart-bar{width:min(29px,72%)!important;border-radius:7px 7px 2px 2px!important}
+  body:has(#salesChart) .chart-month{font-size:9px!important;color:#61777d!important}
+
+  /* Customer list: align search, filters and customer cards with the reference. */
+  body:has(#rows) .wrap{margin:14px auto 78px!important;padding:0 12px!important}
+  body:has(#rows) .head{display:block!important;margin:4px 2px 12px!important}
+  body:has(#rows) .head h1{font-size:22px!important;line-height:1.45!important}
+  body:has(#rows) .head .muted{font-size:11px!important;line-height:1.7!important}
+  body:has(#rows) #message{margin:12px 0!important;padding:12px 13px!important;font-size:12px!important}
+  body:has(#rows) .filters{display:grid!important;grid-template-columns:minmax(0,1fr) 116px!important;gap:8px!important;margin:13px 0!important}
+  body:has(#rows) .filters input,body:has(#rows) .filters select{
+    min-width:0!important;width:100%!important;min-height:48px!important;
+    padding:10px!important;border:1px solid #d6e5e7!important;
+    border-radius:14px!important;font-size:12px!important;
+  }
+  body:has(#rows) .summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:12px 0!important}
+  body:has(#rows) .summary .pill{
+    min-width:0!important;padding:12px 10px!important;border-radius:15px!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:6px!important;font-size:11px!important;
+  }
+  body:has(#rows) .summary .pill b{font-size:20px!important;color:#087f86!important}
+  body:has(#rows) .tablebox{border:1px solid #d8e7e9!important;border-radius:18px!important;box-shadow:0 5px 18px rgba(15,69,80,.05)!important}
+  body:has(#rows) .tablebox table{min-width:850px!important}
+  body:has(#rows) .tablebox th{background:#e8f7f8!important;color:#17515a!important}
+  body:has(#rows) .tablebox td{vertical-align:middle!important}
+}
