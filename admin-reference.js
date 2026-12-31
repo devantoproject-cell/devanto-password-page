@@ -57,4 +57,36 @@
  if(path!=="visit-sales.html"&&!document.querySelector("script[data-devanto-enhancements]")){
   var featureScript=document.createElement("script");featureScript.src="./admin-enhancements.js?v=2026-12-31-final-fix-1";featureScript.async=false;featureScript.dataset.devantoEnhancements="true";document.body.appendChild(featureScript);
  }
+ /* Final UI-only normalization: English numerals and private header identity. */
+ (function(){
+  var digitMap={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
+  var digits=/[٠-٩۰-۹]/g,email=/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig;
+  function normalize(node){
+   if(!node||node.nodeType!==3)return;
+   var value=node.nodeValue||"",next=value.replace(digits,function(ch){return digitMap[ch]||ch;});
+   var parent=node.parentElement,headerIdentity=parent&&parent.closest(".who,.sub,#identity");
+   if(headerIdentity)next=next.replace(email,"").replace(/\s*[·•|–—-]\s*$/,"").replace(/\s{2,}/g," ").trim();
+   if(next!==value)node.nodeValue=next;
+  }
+  function scan(root){
+   if(!root)return;
+   if(root.nodeType===3){normalize(root);return;}
+   var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),node;
+   while((node=walker.nextNode())){var p=node.parentElement;if(p&&!p.closest("script,style,textarea,input,select,option"))normalize(node);}
+  }
+  scan(document.body);
+  if(window.MutationObserver&&document.body){
+   var observer=new MutationObserver(function(records){
+    records.forEach(function(record){
+     if(record.type==="characterData")normalize(record.target);
+     else record.addedNodes.forEach(function(node){scan(node);});
+    });
+   });
+   observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  document.querySelectorAll("#colors input[name='color'],#colors #otherToggle").forEach(function(input){
+   var label=input.closest("label.choice");if(label)label.classList.add("dv-color-choice");
+  });
+ })();
+
 })();
