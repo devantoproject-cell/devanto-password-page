@@ -33,6 +33,7 @@ async function installAdminSupabaseMock(page, role="admin") {
     eq(k,v){rows=rows.filter(x=>String(x?.[k])===String(v));return q},
     neq(k,v){rows=rows.filter(x=>String(x?.[k])!==String(v));return q},
     is(k,v){rows=rows.filter(x=>x?.[k]===v);return q},
+    not(k,op,v){if(op==="is")rows=rows.filter(x=>x?.[k]!==v);else if(op==="eq")rows=rows.filter(x=>String(x?.[k])!==String(v));else if(op==="neq")rows=rows.filter(x=>String(x?.[k])===String(v));return q},
     in(k,vs){rows=rows.filter(x=>vs.includes(x?.[k]));return q},
     gte(k,v){rows=rows.filter(x=>String(x?.[k]??"")>=String(v));return q},
     gt(k,v){rows=rows.filter(x=>Number(x?.[k])>Number(v));return q},
@@ -181,6 +182,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
     if(path==="commissions.html") await screenPage.waitForFunction(()=>document.querySelector("#message")?.textContent.includes("تم تحميل بيانات العمولات"));
     expect(await screenPage.locator("body").innerText(),path+" visible page content").not.toBe("");
     expect(await screenPage.locator("body").innerText(),path+" no broken Edge Function mock").not.toContain("Cannot read properties of undefined");
+    expect(await screenPage.locator("body").innerText(),path+" no unsupported mock filters").not.toContain("not is not a function");
     expect(await screenPage.locator(".brand").first().isVisible(),path+" visible brand").toBeTruthy();
     const watermark=await screenPage.locator("body").evaluate(el=>getComputedStyle(el,"::before").backgroundImage);
     expect(watermark,path+" DEVANTO watermark pseudo-element").toContain("assets/devanto-logo.webp");
