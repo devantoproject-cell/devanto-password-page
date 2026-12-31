@@ -5,6 +5,7 @@ on:
       - design/admin-home-dashboard-2026
       - 'feat/devanto-admin-enhancements-*'
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
     branches:
       - main
     paths:
