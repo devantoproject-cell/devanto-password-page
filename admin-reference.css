@@ -1096,3 +1096,22 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
   body:has(.tiles) .tile{min-height:132px!important;padding:16px 14px!important}
   body:has(.tiles) .footer{padding:16px 8px 8px!important}
 }
+
+
+/* Balance short admin action pages against the full mobile viewport. */
+@media(max-width:700px){
+  body:has(.choices) main.wrap>.panel{
+    min-height:54svh!important;
+    display:flex!important;flex-direction:column!important;
+    justify-content:center!important;
+    padding-top:22px!important;padding-bottom:22px!important;
+  }
+  body:has(.choices) .choices{gap:15px!important;margin-top:22px!important}
+  body:has(.choices) .choice{min-height:146px!important}
+  body:has(.tiles) .tiles{
+    min-height:48svh!important;
+    align-content:center!important;
+    gap:15px!important;padding-bottom:12px!important;
+  }
+  body:has(.tiles) .tile{min-height:146px!important}
+}
