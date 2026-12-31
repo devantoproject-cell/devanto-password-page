@@ -14,15 +14,29 @@
 <button id="submit" type="button" onclick="loginNow()">تسجيل الدخول</button><button class="reset" id="resetButton" type="button" onclick="forgotPassword()">نسيت كلمة المرور؟ إرسال رابط تعيين جديد</button></form>
 <div id="msg" class="msg" role="status" aria-live="polite"></div><div class="foot">DEVANTO — نظام إدارة التشغيل</div></main>
 <script>
-const form=document.getElementById("login"),btn=document.getElementById("submit"),msg=document.getElementById("msg");
-function show(text,ok=false){msg.textContent=text;msg.className=ok?"msg ok":"msg"}
+const btn=document.getElementById("submit"),msg=document.getElementById("msg");
+const SUPABASE_URL="https://zigmswmjgfriacjgafiu.supabase.co";
+const SUPABASE_KEY="sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC";
+function show(text,ok=false){msg.textContent=text;msg.className=ok?"msg ok":"msg";}
+function createDevantoClient(){
+ const timedFetch=async(input,init={})=>{
+  const controller=new AbortController();
+  const externalSignal=init.signal;
+  const abortFromCaller=()=>controller.abort();
+  if(externalSignal){if(externalSignal.aborted)controller.abort();else externalSignal.addEventListener("abort",abortFromCaller,{once:true});}
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{return await fetch(input,{...init,signal:controller.signal});}
+  catch(error){if(controller.signal.aborted)throw new Error("انتهت مهلة الاتصال بخدمة DEVANTO بعد 15 ثانية. تحقق من الإنترنت وحاول مرة أخرى.");throw error;}
+  finally{clearTimeout(timeout);if(externalSignal)externalSignal.removeEventListener("abort",abortFromCaller);}
+ };
+ return window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:timedFetch}});
+}
 window.forgotPassword=async function(){
  const email=document.getElementById("email").value.trim();
  if(!email){show("اكتب البريد الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.");return;}
- const resetButton=document.getElementById("resetButton");
- resetButton.disabled=true;
+ const resetButton=document.getElementById("resetButton");resetButton.disabled=true;
  try{
-  const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+  const client=createDevantoClient();
   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://devantoproject-cell.github.io/devanto-password-page/activate.html"});
   if(error)throw error;
   show("لو البريد مسجل، هيوصلك رابط آمن لإعادة تعيين كلمة المرور. افتح أحدث رسالة واضغط الرابط مرة واحدة.",true);
@@ -31,13 +45,12 @@ window.forgotPassword=async function(){
 };
 window.loginNow=async function(){
  if(btn.disabled)return;
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+ const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
  if(!email||!password){show("اكتب البريد الإلكتروني وكلمة المرور أولاً.");return;}
  if(!window.supabase||!window.supabase.createClient){show("خدمة تسجيل الدخول لم تُحمّل. افتح الصفحة مع اتصال إنترنت.");return;}
  btn.disabled=true;show("جارٍ التحقق من بيانات الدخول...",true);
  try{
-  const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
+  const client=createDevantoClient();
   const {data,error}=await client.auth.signInWithPassword({email,password});
   if(error)throw new Error("فشل تسجيل الدخول: "+error.message);
   if(!data.user)throw new Error("لم يرجع نظام الدخول بيانات الحساب.");
