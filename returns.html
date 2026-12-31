@@ -28,6 +28,7 @@ async function load(){
   const {data:profile,error:profileError}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
   if(profileError||!profile||profile.role!=="admin"||profile.is_active!==true||profile.is_deleted===true)throw new Error("هذه الصفحة مخصصة لحساب الإدارة النشط فقط.");
   $("identity").textContent="مسؤول النظام · "+(user.email||"");
+  msg("تم التحقق من صلاحيات الإدارة.");
   await renderReturns();
  }catch(e){msg(e.message||"تعذر تحميل الصفحة.",true);$("returns").innerHTML="";}
  finally{$("refresh").disabled=false;}
