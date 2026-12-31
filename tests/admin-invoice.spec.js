@@ -222,6 +222,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
       await expect(screenPage.locator("#salesMonthlyChart .report-month-item")).toHaveCount(6);
       await expect(screenPage.locator("#salesDistributionChart .report-donut")).toBeVisible();
       await expect(screenPage.locator("#salesRows")).toContainText("900");
+      await expect(screenPage.locator('.tabs button[data-tab="commissions"]')).toBeHidden();
     }
     // Capture the invoice detail as a true full-screen mobile view. Playwright's
     // fullPage capture otherwise treats the fixed modal as viewport-relative and
@@ -241,6 +242,13 @@ test("approved admin reference screens render real mobile screenshots", async ({
     expect(shot.byteLength,path+" screenshot bytes").toBeGreaterThan(10000);
     const sampledColors=await screenPage.evaluate(async dataUrl=>{const img=new Image();img.src=dataUrl;await img.decode();const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);const colors=new Set();for(let y=0;y<12;y++)for(let x=0;x<12;x++){const px=ctx.getImageData(Math.floor((x+.5)*canvas.width/12),Math.floor((y+.5)*canvas.height/12),1,1).data;colors.add(px[0]+","+px[1]+","+px[2]);}return colors.size;}, "data:image/png;base64,"+shot.toString("base64"));
     expect(sampledColors,path+" screenshot must contain rendered UI, not a blank page").toBeGreaterThanOrEqual(8);
+    if(path==="commissions.html"){
+      await screenPage.locator('.tabs [data-tab="customersReport"]').click();
+      await expect(screenPage.locator("#customerRows")).toContainText("عميل اختبار DEVANTO");
+      await expect(screenPage.locator("#customerMetrics")).toContainText("إجمالي العملاء");
+      const customerReportShot=await screenPage.screenshot({path:"test-results/reference-mobile-customers-report.png",fullPage:true});
+      expect(customerReportShot.byteLength).toBeGreaterThan(10000);
+    }
     await screenPage.close();
   }
 });
