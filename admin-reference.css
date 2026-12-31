@@ -310,3 +310,6 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 body.report-mode .tabs [data-tab="commissions"]{display:none!important}
 .customer-report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 @media(max-width:700px){.customer-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-report-metrics .card{margin:0;padding:11px!important}.customer-report-metrics .metric{font-size:19px!important}}
+
+/* Remove commission-only KPIs from the reports screen; keep the report itself in focus. */
+body.report-mode #message,body.report-mode #metrics{display:none!important}
