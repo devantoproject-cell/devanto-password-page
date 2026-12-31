@@ -9,10 +9,11 @@
  var $=function(s,root){return (root||document).querySelector(s)};
  var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
  var css=[
- ".dv-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-inline-start:auto}",
- ".dv-tools button{min-height:36px!important;padding:7px 10px!important;border-radius:10px!important;font-size:11px!important}",
- ".dv-tool-btn{background:#e3f8f6!important;color:#087f7a!important;border:1px solid #c7eeeb!important}",
- ".dv-tool-panel{position:fixed;z-index:10030;top:82px;inset-inline-start:14px;width:min(420px,calc(100vw - 28px));max-height:min(72dvh,620px);overflow:auto;background:#fff;color:#172326;border:1px solid #dce8e8;border-radius:17px;box-shadow:0 18px 50px #102b2b2b;padding:14px;display:none}",
+ ".dv-tools-bar{width:min(1200px,calc(100% - 28px));margin:10px auto 0;padding:8px 10px;background:#fff;border:1px solid #dce8e8;border-radius:15px;box-shadow:0 5px 18px rgba(16,43,43,.06)}",
+  ".dv-tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:7px;width:100%}",
+ ".dv-tools button,.dv-tools a{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:40px!important;padding:7px 6px!important;border-radius:10px!important;font-size:11px!important;font-weight:800;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+ ".dv-tool-btn,.dv-tool-link{background:#e3f8f6!important;color:#087f7a!important;border:1px solid #c7eeeb!important}",
+ ".dv-tool-panel{position:fixed;z-index:10030;top:132px;inset-inline-start:14px;width:min(420px,calc(100vw - 28px));max-height:min(72dvh,620px);overflow:auto;background:#fff;color:#172326;border:1px solid #dce8e8;border-radius:17px;box-shadow:0 18px 50px #102b2b2b;padding:14px;display:none}",
  ".dv-tool-panel.open{display:block}.dv-tool-panel h3{margin:0 0 10px;font-size:15px}.dv-tool-panel input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cddfdf;border-radius:11px;font:inherit;font-size:14px}",
  ".dv-tool-results{display:grid;gap:7px;margin-top:10px}.dv-tool-result{display:block;padding:10px;border:1px solid #e1eceb;border-radius:11px;text-decoration:none;color:#172326;background:#f8fbfb}.dv-tool-result b{display:block;font-size:12px}.dv-tool-result small{display:block;color:#687a7d;margin-top:4px;font-size:10px}",
  ".dv-tool-empty{padding:14px;text-align:center;color:#718184;font-size:12px}.dv-notice-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid #edf2f2;font-size:12px}.dv-notice-count{min-width:30px;text-align:center;border-radius:20px;padding:4px 8px;background:#e5f8f7;color:#087f7a;font-weight:900}",
@@ -23,15 +24,17 @@
  "body.dv-dark-mode .muted,body.dv-dark-mode .sub,body.dv-dark-mode .who,body.dv-dark-mode .klabel,body.dv-dark-mode .state,body.dv-dark-mode .chart-subtitle,body.dv-dark-mode small{color:#a7bbbd!important}",
  "body.dv-dark-mode input,body.dv-dark-mode select,body.dv-dark-mode textarea{background:#122126!important;color:#e8f3f3!important;border-color:#355057!important}body.dv-dark-mode th{background:#20343a!important;color:#d9e8e8!important}body.dv-dark-mode td{border-color:#2b4247!important}",
  "body.dv-dark-mode .top,body.dv-dark-mode header{background:#0a171b!important;color:#e4eeee!important}body.dv-dark-mode .dv-tool-result{background:#20343a;color:#e4eeee;border-color:#355057}body.dv-dark-mode a{color:#73d5ce}",
- "@media(max-width:700px){.dv-tools{gap:4px}.dv-tools button{padding:7px 8px!important;font-size:10px!important}.dv-tool-panel{top:72px;inset-inline-start:10px;width:calc(100vw - 20px)}}",
- "@media print{.dv-tools,.dv-tool-panel,.dv-tools-backdrop,.dv-admin-mobile-nav,.dv-admin-bottom-nav,.dv-admin-drawer,.dv-admin-backdrop,button,.actions{display:none!important}body{background:#fff!important;color:#000!important}table{min-width:0!important;white-space:normal!important}}",
+ "body.dv-dark-mode .dv-tools-bar{background:#18272b!important;border-color:#2b4247!important}body.dv-dark-mode .dv-tools .dv-tool-btn,body.dv-dark-mode .dv-tools .dv-tool-link{background:#203b3f!important;color:#a5efea!important;border-color:#35595b!important}",
+ "@media(max-width:700px){.dv-tools-bar{width:calc(100% - 20px);margin:8px auto 0;padding:7px;background:#fff;border-radius:13px}.dv-tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dv-tools button,.dv-tools a{min-height:38px!important;padding:6px 3px!important;font-size:10px!important;white-space:normal;line-height:1.25;text-align:center}.dv-tool-panel{top:126px;inset-inline-start:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 145px)}}",
+ "@media print{.dv-tools-bar,.dv-tools,.dv-tool-panel,.dv-tools-backdrop,.dv-admin-mobile-nav,.dv-admin-bottom-nav,.dv-admin-drawer,.dv-admin-backdrop,button,.actions{display:none!important}body{background:#fff!important;color:#000!important}table{min-width:0!important;white-space:normal!important}}",
  ].join("\n");
  var style=document.createElement("style");style.textContent=css;document.head.appendChild(style);
  var backdrop=document.createElement("div");backdrop.className="dv-tools-backdrop";document.body.appendChild(backdrop);
  var header=$("header.top,.top");if(!header)return;
- var tools=document.createElement("div");tools.className="dv-tools";tools.setAttribute("aria-label","أدوات DEVANTO السريعة");
- tools.innerHTML='<button type="button" class="dv-tool-btn" data-open="search">⌕ بحث شامل</button><button type="button" class="dv-tool-btn" data-open="notifications">♧ الإشعارات</button><button type="button" class="dv-tool-btn" data-open="quick">＋ اختصارات</button><button type="button" class="dv-tool-btn" data-theme aria-label="تبديل الوضع الليلي">◐</button><button type="button" class="dv-tool-btn" data-export>Excel/CSV</button><button type="button" class="dv-tool-btn" data-print>طباعة/PDF</button>';
- header.appendChild(tools);
+  var toolsBar=document.createElement("div");toolsBar.className="dv-tools-bar";toolsBar.setAttribute("role","region");toolsBar.setAttribute("aria-label","أدوات الإدارة السريعة");
+  var tools=document.createElement("div");tools.className="dv-tools";tools.setAttribute("aria-label","أدوات DEVANTO السريعة");
+  tools.innerHTML='<button type="button" class="dv-tool-btn" data-open="search" aria-label="بحث شامل">⌕ البحث</button><button type="button" class="dv-tool-btn" data-open="notifications" aria-label="الإشعارات">♧ التنبيهات</button><button type="button" class="dv-tool-btn" data-open="quick">＋ اختصارات</button><button type="button" class="dv-tool-btn" data-theme aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">◐ الوضع الليلي</button><a class="dv-tool-link" href="./commissions.html#salesReport">▤ التقارير</a><button type="button" class="dv-tool-btn" data-export>Excel/CSV</button><button type="button" class="dv-tool-btn" data-print>طباعة/PDF</button>';
+  toolsBar.appendChild(tools);header.insertAdjacentElement("afterend",toolsBar);
  var panel=document.createElement("section");panel.className="dv-tool-panel";panel.setAttribute("aria-live","polite");document.body.appendChild(panel);
  var close=function(){panel.classList.remove("open");backdrop.classList.remove("open")},open=function(){panel.classList.add("open");backdrop.classList.add("open")};
  backdrop.addEventListener("click",close);document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
