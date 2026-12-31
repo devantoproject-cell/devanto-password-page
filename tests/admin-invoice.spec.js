@@ -154,8 +154,8 @@ test("approved admin reference screens render real mobile screenshots", async ({
     expect(await screenPage.locator("body").innerText(),path+" visible page content").not.toBe("");
     expect(await screenPage.locator("body").innerText(),path+" no broken Edge Function mock").not.toContain("Cannot read properties of undefined");
     expect(await screenPage.locator(".brand").first().isVisible(),path+" visible brand").toBeTruthy();
-    const watermark=await screenPage.locator("body").evaluate(el=>getComputedStyle(el).backgroundImage);
-    expect(watermark,path+" DEVANTO watermark").toContain("assets/devanto-logo.webp");
+    const watermark=await screenPage.locator("body").evaluate(el=>getComputedStyle(el,"::before").backgroundImage);
+    expect(watermark,path+" DEVANTO watermark pseudo-element").toContain("assets/devanto-logo.webp");
     expect(await screenPage.locator(".dv-admin-bottom-nav").count(),path+" shared mobile navigation").toBe(1);
     if(path==="admin.html"){
       const layout=await screenPage.locator("#metrics").evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns,visible:[...el.querySelectorAll(".metric-card")].map(x=>getComputedStyle(x).display!=="none")}));
