@@ -487,7 +487,7 @@ async function createInvoiceImage(){
  try{officialLogo=new Image();officialLogo.src="assets/devanto-logo.webp";await officialLogo.decode();}catch{officialLogo=null;}
  // The watermark uses the original logo without recoloring or stretching it.
  if(officialLogo){
-  ctx.save();ctx.globalAlpha=.045;
+  ctx.save();ctx.globalAlpha=.028;
   const wmSize=390;
   ctx.drawImage(officialLogo,(width-wmSize)/2,(height-wmSize)/2,wmSize,wmSize);
   ctx.restore();
@@ -550,8 +550,8 @@ async function createInvoiceImage(){
  ctx.fillStyle=navyDeep;ctx.fillRect(24,footerY,width-48,80);
  ctx.fillStyle=gold;ctx.fillRect(24,footerY,width-48,4);
  if(officialLogo){
-  round(width-pad-76,footerY+7,70,68,8,"#ffffff",gold);
-  drawContain(officialLogo,width-pad-73,footerY+10,64,62);
+  round(width-pad-94,footerY+7,88,68,8,"#ffffff",gold);
+  drawContain(officialLogo,width-pad-90,footerY+10,80,62);
  }
  write("DEVANTO · شكرًا لتعاملكم معنا",width/2-30,footerY+43,16,"#ffffff",true,"center");
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
