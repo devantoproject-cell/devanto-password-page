@@ -293,8 +293,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 
 
-/* DEVANTO watermark — subtle, centered, and never blocks interaction */
-body{position:relative!important;isolation:isolate!important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:url("assets/devanto-logo.webp");background-repeat:no-repeat;background-position:center center;background-size:min(62vw,340px);opacity:.055}
-@media(max-width:700px){body::before{background-size:min(76vw,280px);background-position:center 52%}}
-@media(prefers-reduced-transparency:reduce){body::before{opacity:.035}}
+/* DEVANTO watermark — blended into the page background without covering controls */
+body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover,min(62vw,340px)!important;background-attachment:fixed!important}
+@media(max-width:700px){body{background-position:center center,center 52%!important;background-size:cover,min(76vw,280px)!important}}
+@media(prefers-reduced-transparency:reduce){body{background-image:linear-gradient(rgba(244,248,248,.965),rgba(244,248,248,.965)),url("assets/devanto-logo.webp")!important}}
