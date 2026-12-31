@@ -473,12 +473,12 @@ async function createInvoiceImage(){
  const tableTop=450;
  const tableBottom=tableTop+58+lineRows.length*rowHeight;
  const summaryTop=tableBottom+34;
- const paymentTop=summaryTop+245;
+ const paymentTop=summaryTop+280;
  const height=paymentTop+Math.max(1,paymentRows.length)*48+175;
  canvas.width=width;canvas.height=height;
  const navy="#14243d",navyDeep="#0e1b30",gold="#c5a15a",goldLight="#eadbb8",ink="#263244",muted="#697586",paper="#fffdf8",pale="#f7f3e9",line="#e7dcc5";
  const round=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}};
- const write=(value,x,y,size=22,color=ink,bold=false,align="right")=>{ctx.font=(bold?"bold ":"")+size+"px Tahoma,Arial";ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(String(value??""),x,y);};
+ const write=(value,x,y,size=22,color=ink,bold=false,align="right",maxWidth)=>{ctx.font=(bold?"bold ":"")+size+"px Tahoma,Arial";ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(String(value??""),x,y,maxWidth);};
  const moneyText=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" EGP";
  const drawContain=(img,x,y,w,h)=>{const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);};
  ctx.fillStyle=paper;ctx.fillRect(0,0,width,height);
@@ -519,7 +519,7 @@ async function createInvoiceImage(){
  lineRows.forEach((row,index)=>{
   const y=tableTop+58+index*rowHeight;
   if(index%2===0)round(pad,y,width-pad*2,rowHeight,7,"#fbfaf6",null);
-  write(row.name,col.product,y+rowHeight/2,15,ink,true);
+  write(row.name,col.product,y+rowHeight/2,15,ink,true,"right",250);
   write(row.quantity,col.qty,y+rowHeight/2,16,ink,false);
   write(moneyText(row.original),col.original,y+rowHeight/2,14,muted,false);
   write(moneyText(row.unitPrice),col.after,y+rowHeight/2,14,row.discount>0?"#9a7636":ink,true);
@@ -528,7 +528,7 @@ async function createInvoiceImage(){
  });
  const manualDiscount=Number(invoiceSnapshot.discount||0),net=Number(invoiceSnapshot.net||0);
  const originalSubtotal=Number(invoiceSnapshot.subtotal||0)+approvedDiscountTotal;
- round(pad,summaryTop,width-pad*2,214,18,pale,goldLight);
+ round(pad,summaryTop,width-pad*2,250,18,pale,goldLight);
  write("ملخص الحساب",width-pad-22,summaryTop+34,19,navy,true);
  write("إجمالي الأصناف قبل الخصومات",width-pad-22,summaryTop+78,16,muted);
  write(moneyText(originalSubtotal),pad+22,summaryTop+78,17,ink,true,"left");
