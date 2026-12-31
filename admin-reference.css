@@ -645,3 +645,56 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
     line-height:1.8!important;
   }
 }
+
+
+/* Final ten-section consistency pass: balanced mobile rhythm, readable controls and data cards. */
+@media(max-width:700px){
+  body:has(#saveCatalog) .head{display:flex!important;align-items:flex-start!important;flex-direction:column!important;gap:5px!important;margin:5px 1px 12px!important}
+  body:has(#saveCatalog) .head h1{font-size:19px!important;line-height:1.5!important}
+  body:has(#saveCatalog) .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:10px 0!important}
+  body:has(#saveCatalog) .stat{min-width:0!important;padding:12px 10px!important;border-radius:14px!important}
+  body:has(#saveCatalog) .stat b{font-size:19px!important;line-height:1.35!important}
+  body:has(#saveCatalog) .panel{padding:13px!important;margin:10px 0!important}
+  body:has(#saveCatalog) .panel h2{font-size:15px!important;line-height:1.5!important}
+  body:has(#saveCatalog) .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#saveCatalog) .model{min-width:0!important;gap:7px!important;border-radius:12px!important;overflow:hidden!important}
+  body:has(#saveCatalog) .model>div{min-width:0!important;overflow-wrap:anywhere!important}
+  body:has(#saveCatalog) .model img{flex:0 0 38px!important;object-fit:cover!important;border-radius:8px!important}
+  body:has(#baseRows) .wrap{margin-top:10px!important}
+  body:has(#baseRows) .back{margin-bottom:9px!important}
+  body:has(#baseRows) .tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:7px!important}
+  body:has(#baseRows) .tabs button{min-height:45px!important;font-size:11px!important;font-weight:800!important}
+  body:has(#baseRows) .section.panel{padding:13px!important;border-radius:15px!important}
+  body:has(#baseRows) .fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#baseRows) .fieldgrid .field{min-width:0!important}
+  body:has(#baseRows) .fieldgrid input,body:has(#baseRows) .fieldgrid select{min-height:43px!important;min-width:0!important;font-size:12px!important}
+  body:has(#commissionRate) .wrap,body:has(#salesReport) .wrap{margin-top:10px!important}
+  body:has(#commissionRate) .grid#metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#commissionRate) #metrics .card{min-width:0!important;margin:0!important;padding:11px!important;border-radius:14px!important}
+  body:has(#commissionRate) #metrics .metric{font-size:19px!important;overflow-wrap:anywhere!important}
+  body:has(#commissionRate) .tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;overflow:visible!important}
+  body:has(#commissionRate) .tabs button{min-width:0!important;min-height:43px!important;padding:8px 6px!important;font-size:10px!important;white-space:normal!important}
+  body:has(#commissionRate) .panel,body:has(#commissionRate) .card{margin:9px 0!important;padding:12px!important}
+  body:has(#commissionRate) .report-visual-card{min-width:0!important}
+  body:has(#commissionRate) .tablewrap,body:has(#baseRows) .tablewrap{border:1px solid #e1ebee!important;border-radius:12px!important;background:#fff!important}
+  body:has(#commissionRate) table,body:has(#baseRows) table{font-size:10px!important}
+  body:has(#metrics) #loading .panel,body:has(#metrics) #stock .panel,body:has(#metrics) #inventory .panel,body:has(#metrics) #factoryReturns .panel{padding:13px!important}
+  body:has(#loading) .tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;overflow:visible!important}
+  body:has(#loading) .tabs button{min-width:0!important;min-height:43px!important;padding:8px 6px!important;font-size:10px!important;white-space:normal!important}
+  body:has(#loading) #metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#loading) #metrics .card{min-width:0!important;margin:0!important;padding:11px!important}
+  body:has(#loading) #metrics .metric{font-size:19px!important}
+  body:has(#loading) .formgrid{grid-template-columns:1fr!important;gap:8px!important}
+  body:has(#loading) .formgrid input,body:has(#loading) .formgrid select,body:has(#loading) .formgrid textarea{min-height:43px!important}
+  body:has(#inviteForm) .wrap{margin-top:10px!important}
+  body:has(#inviteForm) .card{border-radius:15px!important}
+  body:has(#inviteForm) .card h1,body:has(#inviteForm) .card h2{line-height:1.5!important}
+  body:has(#inviteForm) .tablewrap{border:1px solid #e1ebee!important;background:#fff!important}
+  body:has(#inviteForm) table{min-width:540px!important;font-size:10px!important}
+  body:has(#inviteForm) td,body:has(#inviteForm) th{padding:10px 8px!important}
+}
+@media(min-width:701px){
+  body:has(#saveCatalog) .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  body:has(#baseRows) .fieldgrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+  body:has(#commissionRate) #metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
