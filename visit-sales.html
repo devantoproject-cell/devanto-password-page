@@ -470,10 +470,11 @@ async function createInvoiceImage(){
    lineRows.push({name:[group.group.model.model_name,group.group.colors?.join("، "),item.variant.size].filter(Boolean).join(" · "),quantity:group.quantity,original,unitPrice,total:unitPrice*group.quantity,discount});
   }
  }
- const tableTop=360,tableBottom=tableTop+54+lineRows.length*rowHeight;
- const summaryTop=tableBottom+42;
+ const tableTop=450;
+ const tableBottom=tableTop+58+lineRows.length*rowHeight;
+ const summaryTop=tableBottom+34;
  const paymentTop=summaryTop+245;
- const height=paymentTop+Math.max(1,paymentRows.length)*48+150;
+ const height=paymentTop+Math.max(1,paymentRows.length)*48+175;
  canvas.width=width;canvas.height=height;
  const navy="#14243d",navyDeep="#0e1b30",gold="#c5a15a",goldLight="#eadbb8",ink="#263244",muted="#697586",paper="#fffdf8",pale="#f7f3e9",line="#e7dcc5";
  const round=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}};
@@ -481,36 +482,41 @@ async function createInvoiceImage(){
  const moneyText=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" EGP";
  ctx.fillStyle=paper;ctx.fillRect(0,0,width,height);
  round(24,24,width-48,height-48,28,"#ffffff",goldLight);
- // A quiet official-logo watermark sits beneath the invoice content.
- try{
-  const watermark=new Image();watermark.src="assets/devanto-logo.webp";await watermark.decode();
-  ctx.save();ctx.globalAlpha=.055;
-  const wmWidth=430,wmHeight=205;
-  ctx.drawImage(watermark,(width-wmWidth)/2,(height-wmHeight)/2,wmWidth,wmHeight);
+ let officialLogo=null;
+ try{officialLogo=new Image();officialLogo.src="assets/devanto-logo.webp";await officialLogo.decode();}catch{officialLogo=null;}
+ // The watermark uses the original logo without recoloring or stretching it.
+ if(officialLogo){
+  ctx.save();ctx.globalAlpha=.045;
+  const wmSize=390;
+  ctx.drawImage(officialLogo,(width-wmSize)/2,(height-wmSize)/2,wmSize,wmSize);
   ctx.restore();
- }catch{}
+ }
  round(24,24,width-48,260,28,navyDeep,null);
  ctx.fillStyle=gold;ctx.fillRect(24,266,width-48,7);
- // Keep the official logo on a light panel so its original colors remain legible.
- round(width-pad-250,38,226,116,16,"#ffffff",gold);
- try{const logo=new Image();logo.src="assets/devanto-logo.webp";await logo.decode();ctx.drawImage(logo,width-pad-238,45,202,100);}
- catch{write("DEVANTO",width-pad-22,96,40,navy,true);}
- write("فاتورة بيع",width-pad-20,184,31,gold,true);
- write("نشكركم على ثقتكم",width-pad-20,226,18,"#f2ead8",false);
- write("رقم الفاتورة: "+(invoiceNumber||invoiceId||"—"),pad,100,19,"#ffffff",true,"left");
- write("التاريخ: "+new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",dateStyle:"medium",timeStyle:"short"}).format(new Date()),pad,142,16,"#e5e9ef",false,"left");
- round(pad,300,width-pad*2,84,16,pale,goldLight);
- write("بيانات العميل",width-pad-20,326,16,navy,true);
- write("الاسم: "+(customer?.name||"—"),width-pad-20,360,20,navyDeep,true);
+ // Square logo artwork is rendered proportionally in a dedicated light panel.
+ round(72,42,190,190,18,"#ffffff",gold);
+ if(officialLogo)ctx.drawImage(officialLogo,82,52,170,170);
+ else write("DEVANTO",167,137,28,navy,true,"center");
+ write("فاتورة مبيعات",width-pad-20,91,32,"#ffffff",true);
+ ctx.fillStyle=gold;ctx.fillRect(width-pad-220,119,200,5);
+ write("رقم الفاتورة: "+(invoiceNumber||invoiceId||"—"),width-pad-20,164,17,"#e5e9ef",true);
+ write("التاريخ: "+new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",dateStyle:"medium",timeStyle:"short"}).format(new Date()),width-pad-20,199,15,"#e5e9ef",false);
+ write("المندوب: "+(user?.email||"—"),width-pad-20,231,14,"#e5e9ef",false);
+ // Customer details are shown only when the live customer record supplies them.
+ round(pad,300,width-pad*2,126,16,pale,goldLight);
+ write("بيانات العميل",width-pad-20,326,17,navy,true);
+ write("الاسم: "+(customer?.name||"—"),width-pad-20,358,18,navyDeep,true);
+ write("الهاتف: "+(customer?.phone||customerPhone||"—"),width-pad-20,390,16,ink,false);
+ write("العنوان: "+(customer?.address||customer?.governorate||"—"),width-pad-20,414,15,ink,false);
  const col={product:width-pad-20,qty:600,original:450,after:280,total:pad+12};
- round(pad,tableTop,width-pad*2,54,12,navy);
- write("الصنف",col.product,tableTop+27,17,"#ffffff",true);
- write("الكمية",col.qty,tableTop+27,16,"#ffffff",true);
- write("السعر الأصلي",col.original,tableTop+27,16,"#ffffff",true);
- write("بعد الخصم",col.after,tableTop+27,16,goldLight,true);
- write("الإجمالي",col.total,tableTop+27,16,"#ffffff",true,"left");
+ round(pad,tableTop,width-pad*2,58,12,navy);
+ write("الصنف",col.product,tableTop+29,17,goldLight,true);
+ write("الكمية",col.qty,tableTop+29,16,goldLight,true);
+ write("السعر الأصلي",col.original,tableTop+29,16,goldLight,true);
+ write("بعد الخصم",col.after,tableTop+29,16,goldLight,true);
+ write("الإجمالي",col.total,tableTop+29,16,goldLight,true,"left");
  lineRows.forEach((row,index)=>{
-  const y=tableTop+54+index*rowHeight;
+  const y=tableTop+58+index*rowHeight;
   if(index%2===0)round(pad,y,width-pad*2,rowHeight,7,"#fbfaf6",null);
   write(row.name,col.product,y+rowHeight/2,15,ink,true);
   write(row.quantity,col.qty,y+rowHeight/2,16,ink,false);
@@ -539,9 +545,14 @@ async function createInvoiceImage(){
   write(label+(p.wallet_name?" · "+p.wallet_name:""),width-pad,paymentTop+60+index*48,16,ink);
   write(moneyText(p.amount),pad,paymentTop+60+index*48,16,navy,true,"left");
  });
- const footerY=height-74;ctx.fillStyle=navyDeep;ctx.fillRect(24,footerY,width-48,50);
+ const footerY=height-104;
+ ctx.fillStyle=navyDeep;ctx.fillRect(24,footerY,width-48,80);
  ctx.fillStyle=gold;ctx.fillRect(24,footerY,width-48,4);
- write("DEVANTO · شكرًا لتعاملكم معنا",width/2,footerY+27,16,"#ffffff",true,"center");
+ if(officialLogo){
+  round(width-pad-76,footerY+7,70,68,8,"#ffffff",gold);
+  ctx.drawImage(officialLogo,width-pad-73,footerY+10,64,62);
+ }
+ write("DEVANTO · شكرًا لتعاملكم معنا",width/2-30,footerY+43,16,"#ffffff",true,"center");
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!blob)throw new Error("تعذر إنشاء صورة الفاتورة.");
  return {blob,file:new File([blob],"DEVANTO-invoice.png",{type:"image/png"})};
