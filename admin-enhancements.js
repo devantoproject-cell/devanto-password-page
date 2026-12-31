@@ -24,7 +24,7 @@
  "body.dv-dark-mode input,body.dv-dark-mode select,body.dv-dark-mode textarea{background:#122126!important;color:#e8f3f3!important;border-color:#355057!important}body.dv-dark-mode th{background:#20343a!important;color:#d9e8e8!important}body.dv-dark-mode td{border-color:#2b4247!important}",
  "body.dv-dark-mode .top,body.dv-dark-mode header{background:#0a171b!important;color:#e4eeee!important}body.dv-dark-mode .dv-tool-result{background:#20343a;color:#e4eeee;border-color:#355057}body.dv-dark-mode a{color:#73d5ce}",
  "@media(max-width:700px){.dv-tools{gap:4px}.dv-tools button{padding:7px 8px!important;font-size:10px!important}.dv-tool-panel{top:72px;inset-inline-start:10px;width:calc(100vw - 20px)}}",
- "@media print{.dv-tools,.dv-tool-panel,.dv-tools-backdrop,.dv-admin-mobile-nav,.dv-admin-bottom-nav,.dv-admin-drawer,.dv-admin-backdrop{display:none!important}body{background:#fff!important;color:#000!important}table{min-width:0!important;white-space:normal!important}}"
+ "@media print{.dv-tools,.dv-tool-panel,.dv-tools-backdrop,.dv-admin-mobile-nav,.dv-admin-bottom-nav,.dv-admin-drawer,.dv-admin-backdrop,button,.actions{display:none!important}body{background:#fff!important;color:#000!important}table{min-width:0!important;white-space:normal!important}}",
  ].join("\n");
  var style=document.createElement("style");style.textContent=css;document.head.appendChild(style);
  var backdrop=document.createElement("div");backdrop.className="dv-tools-backdrop";document.body.appendChild(backdrop);
