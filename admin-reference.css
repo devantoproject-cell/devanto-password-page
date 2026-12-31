@@ -1,0 +1,1166 @@
+/* DEVANTO admin reference shell — shared UI only */
+:root{--dv-ref-teal:#12b8b0;--dv-ref-teal-dark:#087f86;--dv-ref-ink:#172326;--dv-ref-bg:#f3f8fb;--dv-ref-line:#dce8ee;--dv-ref-muted:#667b83;--dv-ref-shadow:0 8px 24px rgba(18,48,58,.08)}
+html[dir="rtl"] body{background:var(--dv-ref-bg)!important;color:var(--dv-ref-ink)!important;font-family:Tahoma,Arial,sans-serif!important}
+body>.top,body>header.top,header.top{min-height:76px!important;padding:10px 16px!important;background:linear-gradient(110deg,#087f86,#102f3a)!important;color:#fff!important;border:0!important;border-bottom:4px solid var(--dv-ref-teal)!important;box-shadow:0 5px 18px rgba(13,53,63,.15)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:nowrap!important}
+header.top>div:first-of-type,.top-brand{display:flex;align-items:center;gap:12px;min-width:0}
+header.top .brand,.top .brand{font-size:0!important;display:inline-flex!important;align-items:center;min-height:52px!important;min-width:58px!important}
+header.top .brand:before,.top .brand:before{content:""!important;display:block!important;width:58px!important;height:58px!important;flex:0 0 58px!important;background:url("assets/devanto-logo.webp") center/contain no-repeat!important}
+header.top .who,header.top .sub,.top .who,.top .sub{font-size:11px!important;color:#e4fbfa!important;line-height:1.5!important;margin:0!important;max-width:260px}
+header.top .actions,.top .actions{display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:nowrap!important}
+header.top button,header.top .back,.top button,.top .back{min-height:40px!important;border-radius:12px!important;font-weight:800!important}
+header.top .menu-toggle,.dv-admin-menu-toggle{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;padding:0!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:13px!important;background:rgba(255,255,255,.13)!important;color:#fff!important;font-size:21px!important;box-shadow:none!important}
+.wrap{width:min(100% - 28px,1200px)!important;margin:20px auto!important}
+h1,h2,h3{color:var(--dv-ref-ink)!important;font-weight:900!important}
+.card,.panel,.module,.metric-card,.modal-content{border:1px solid var(--dv-ref-line)!important;border-radius:17px!important;box-shadow:var(--dv-ref-shadow)!important;background:#fff!important}
+button,.btn,.back,a.button,input[type=button],input[type=submit]{border-radius:12px!important;font-weight:800!important}
+.notice{border-radius:14px!important;line-height:1.75!important}
+.tabs{gap:7px!important}
+.tabs button{border-radius:11px!important}
+table{border-radius:14px!important;overflow:hidden}
+th{background:#e8f7f8!important;color:#17515a!important}
+.admin-drawer,.dv-admin-drawer{position:fixed!important;z-index:10020!important;top:0!important;right:0!important;bottom:0!important;width:min(84vw,350px)!important;padding:18px 14px!important;background:#fff!important;border-left:4px solid var(--dv-ref-teal)!important;box-shadow:-14px 0 38px rgba(11,39,48,.2)!important;overflow:auto!important;transform:translateX(110%)!important;transition:transform .24s ease!important}
+.admin-drawer.open,.dv-admin-drawer.open{transform:translateX(0)!important}
+.admin-drawer .drawer-head,.dv-admin-drawer .drawer-head{position:sticky;top:-18px;z-index:2;background:#fff!important;padding:10px 4px 15px!important;border-bottom:1px solid var(--dv-ref-line)!important}
+.admin-drawer .drawer-head b,.dv-admin-drawer .drawer-head b{font-size:18px!important;color:var(--dv-ref-ink)!important}
+.admin-drawer>a,.dv-admin-drawer>a{display:flex!important;align-items:center!important;gap:10px!important;margin:5px 0!important;padding:12px 13px!important;border:1px solid transparent!important;border-radius:12px!important;background:#f5f9fb!important;color:#23424a!important;font-size:13px!important;font-weight:800!important;text-decoration:none!important}
+.admin-drawer>a:hover,.admin-drawer>a[aria-current="page"],.dv-admin-drawer>a:hover,.dv-admin-drawer>a[aria-current="page"]{background:#e3f8f7!important;border-color:#b9eeeb!important;color:#087f86!important}
+.drawer-backdrop,.dv-admin-backdrop{display:none;position:fixed!important;inset:0!important;z-index:10019!important;background:rgba(8,28,35,.48)!important;backdrop-filter:blur(2px)}
+.drawer-backdrop.show,.dv-admin-backdrop.show{display:block!important}
+.dv-admin-bottom-nav{display:none}
+.admin-mobile-nav,.dv-admin-mobile-nav{display:none!important}
+@media(max-width:700px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ header.top{position:sticky!important;top:0!important;z-index:10010!important;min-height:66px!important;padding:7px 10px!important;gap:7px!important}
+ header.top .brand:before{width:47px!important;height:47px!important;flex-basis:47px!important}
+ header.top .who,header.top .sub{font-size:9px!important;max-width:145px!important}
+ header.top .actions{gap:4px!important}
+ header.top .actions button,header.top .actions .back{font-size:10px!important;padding:7px 8px!important;min-height:35px!important}
+ header.top .menu-toggle,.dv-admin-menu-toggle{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:18px!important}
+ .wrap{width:calc(100% - 20px)!important;margin:12px auto 18px!important}
+ .grid#metrics,#metrics.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #metrics .card,#metrics .metric-card{min-width:0!important;padding:10px!important}
+ .panel,.card{border-radius:14px!important}
+ .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;padding-bottom:4px!important}
+ .tabs>*{flex:0 0 auto!important}
+ .tablewrap{max-width:100%!important;overflow-x:auto!important}
+ .dv-admin-bottom-nav{position:fixed!important;z-index:10005!important;inset:auto 0 0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.97)!important;border-top:1px solid var(--dv-ref-line)!important;box-shadow:0 -7px 22px rgba(18,48,58,.11)!important;backdrop-filter:blur(14px)!important}
+ .dv-admin-bottom-nav a{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-height:48px!important;color:#647b83!important;text-decoration:none!important;font-size:9px!important;font-weight:900!important}
+ .dv-admin-bottom-nav a strong{font-size:19px!important;line-height:1.15!important}
+ .dv-admin-bottom-nav a.active{color:#079b95!important}
+}
+@media(prefers-reduced-motion:reduce){.admin-drawer,.dv-admin-drawer{transition:none!important}}
+
+/* Reference composition: compact, card-first Arabic admin screens */
+.heading{position:relative!important;display:block!important;padding:19px 18px!important;margin:8px 0 14px!important;border-radius:18px!important;background:linear-gradient(125deg,#08b9b2 0%,#087e88 100%)!important;color:#fff!important;box-shadow:0 9px 22px rgba(8,126,136,.18)!important}
+.heading:after{content:"♙";position:absolute;left:17px;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-size:29px;color:#fff}
+.heading .welcome-kicker,.heading h1,.heading .muted,.heading-note{color:#fff!important}
+.heading .welcome-kicker{font-weight:800!important;opacity:.88}
+.heading h1{font-size:20px!important;margin:4px 0!important}
+.heading-note{font-size:11px!important;opacity:.9}
+#message{border-radius:12px!important}
+#metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#metrics .metric-card{min-height:82px!important;padding:12px!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;border-radius:14px!important;background:linear-gradient(180deg,#fff,#f6fbfc)!important}
+#metrics .metric-icon{width:31px!important;height:31px!important;min-width:31px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:#e1f8f6!important;color:#078f91!important;font-size:17px!important}
+#metrics .number{font-size:19px!important;color:#172326!important}
+#metrics .state{display:none!important}
+.home-chart{margin-top:13px!important;padding:15px!important}
+.home-chart h2{font-size:16px!important;margin:3px 0!important}
+.chart-subtitle{font-size:10px!important}
+.sales-chart{min-height:150px!important;display:flex!important;align-items:flex-end!important;gap:10px!important;padding:12px 6px 4px!important;border-bottom:1px solid #dce8ee!important}
+.chart-column{flex:1!important;min-width:0!important}
+.chart-bar-area{height:115px!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;background:repeating-linear-gradient(to top,#edf4f6 0,#edf4f6 1px,transparent 1px,transparent 28px)!important;border-radius:7px 7px 0 0!important}
+.chart-bar{width:min(70%,32px)!important;background:linear-gradient(180deg,#19c5c0,#07888e)!important;border-radius:6px 6px 0 0!important}
+.chart-month{text-align:center!important;font-size:10px!important;color:#5b727b!important;margin-top:6px!important}
+.section#admin-sections{margin-top:18px!important}
+.section#admin-sections .modules{gap:9px!important}
+.section#admin-sections .module{border-radius:14px!important;padding:13px!important}
+.top .brand{font-weight:900!important;letter-spacing:0!important}
+.admin-drawer .drawer-head button{background:#e7f8f7!important;color:#087f86!important;font-size:24px!important;width:38px!important;height:38px!important;padding:0!important}
+.admin-drawer{z-index:10020!important}
+.drawer-backdrop{z-index:10019!important}
+@media(max-width:700px){
+ #metrics .metric-card:nth-child(n+5){display:none!important}
+ .heading{min-height:94px!important;padding:16px 15px!important}
+ .heading:after{left:14px!important;width:49px!important;height:49px!important}
+ .heading h1{font-size:17px!important}
+ .heading-note{max-width:78%!important}
+ .home-chart{padding:12px!important}
+ .chart-head{gap:8px!important}
+ .chart-legend{font-size:10px!important}
+ .section#admin-sections>h2{font-size:15px!important}
+ /* Customer directory: turn wide data rows into readable mobile cards */
+ .tablebox{border:0!important;background:transparent!important;overflow:visible!important}
+ .tablebox table{display:block!important;min-width:0!important;width:100%!important}
+ .tablebox thead{display:none!important}
+ .tablebox tbody{display:grid!important;gap:10px!important}
+ .tablebox tbody tr{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px 10px!important;padding:12px!important;border:1px solid var(--dv-ref-line)!important;border-radius:15px!important;background:#fff!important;box-shadow:var(--dv-ref-shadow)!important}
+ .tablebox tbody td{display:block!important;min-width:0!important;padding:5px 2px!important;border:0!important;font-size:11px!important;overflow-wrap:anywhere!important}
+ .tablebox tbody td:before{display:block!important;margin-bottom:3px!important;color:#789098!important;font-size:9px!important;font-weight:800!important}
+ .tablebox tbody td:nth-child(1):before{content:"كود العميل"}
+ .tablebox tbody td:nth-child(2):before{content:"اسم العميل"}
+ .tablebox tbody td:nth-child(3):before{content:"الهاتف"}
+ .tablebox tbody td:nth-child(4):before{content:"المحافظة"}
+ .tablebox tbody td:nth-child(5):before{content:"المركز"}
+ .tablebox tbody td:nth-child(6):before{content:"الرصيد الافتتاحي"}
+ .tablebox tbody td:nth-child(7):before{content:"الحالة"}
+ .tablebox tbody td:nth-child(8):before{content:"الائتمان"}
+ .tablebox tbody td:nth-child(9):before{content:"المندوب"}
+ .tablebox tbody td:nth-child(10){grid-column:1/-1}
+ .tablebox tbody td:nth-child(10):before{content:"إجراءات العميل"}
+ .row-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important;gap:6px!important}
+ .row-actions button,.row-actions select{width:100%!important;max-width:none!important;min-height:36px!important;font-size:10px!important}
+ .filters{display:grid!important;grid-template-columns:1fr 110px!important;gap:7px!important}
+ .filters input,.filters select{min-width:0!important;width:100%!important;font-size:12px!important}
+ .summary{gap:6px!important}
+ .pill{flex:1!important;padding:9px!important;font-size:10px!important}
+ /* Invoice and report pages */
+ .tabs{display:grid!important;grid-auto-columns:max-content!important;grid-auto-flow:column!important;overflow-x:auto!important;white-space:nowrap!important;gap:6px!important}
+ .tabs button{padding:9px 12px!important;font-size:11px!important}
+ .panel{padding:12px!important;margin:10px 0!important}
+ .panel h2{font-size:15px!important}
+ #invoiceDetailModal .invoice-modal-card{width:calc(100% - 18px)!important;max-height:88vh!important;border-radius:17px!important}
+ #invoiceDetailBody table{min-width:450px!important}
+ #metrics.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .create-grid{grid-template-columns:1fr!important}
+ .create-actions{display:grid!important;grid-template-columns:1fr!important}
+}
+
+/* Report visual summaries use the same live RPC results as their tables */
+.report-chart-title{margin:12px 0 9px!important;font-size:13px!important;color:#24464e!important}
+.report-bars{display:grid;gap:9px;padding:12px;margin:8px 0 14px;background:#f7fbfc;border:1px solid var(--dv-ref-line);border-radius:13px}
+.report-bar-row{display:grid;grid-template-columns:minmax(72px,105px) minmax(45px,1fr) auto;align-items:center;gap:8px;font-size:10px}
+.report-bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#536c74;font-weight:700}
+.report-bar-track{height:12px;border-radius:20px;background:#e4eff1;overflow:hidden}
+.report-bar-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#11c2bc,#087f86)}
+.report-bar-row b{font-size:10px;color:#173b42;white-space:nowrap}
+.report-empty{padding:14px;color:#71878d;font-size:12px;background:#f7fbfc;border-radius:12px}
+@media(max-width:700px){
+ .tablebox tbody td:nth-child(1),.tablebox tbody td:nth-child(4),.tablebox tbody td:nth-child(5),.tablebox tbody td:nth-child(6),.tablebox tbody td:nth-child(8),.tablebox tbody td:nth-child(9){display:none!important}
+ .tablebox tbody td:nth-child(2){font-size:13px!important;font-weight:900!important;color:#087f86!important}
+ .tablebox tbody td:nth-child(3),.tablebox tbody td:nth-child(7){align-self:center!important}
+ .tablebox tbody td:nth-child(2):before{content:"اسم العميل"}
+ .tablebox tbody td:nth-child(3):before{content:"رقم الهاتف"}
+ .tablebox tbody td:nth-child(7):before{content:"الحالة"}
+ .report-bar-row{grid-template-columns:75px minmax(35px,1fr) auto!important;gap:6px!important}
+}
+
+
+/* Final mobile screen composition pass — admin reference */
+@media(max-width:700px){
+  /* Shared top bar: logo, identity and compact actions */
+  header.top{display:flex!important;flex-wrap:nowrap!important;min-height:68px!important}
+  header.top .top-brand,header.top>div:first-of-type{flex:1 1 auto!important;min-width:0!important}
+  header.top .actions{flex:0 0 auto!important}
+  header.top .actions button,header.top .actions a{min-width:0!important}
+  /* Home: exactly four primary indicators in a balanced 2×2 grid */
+  body:has(#admin-sections) #metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  body:has(#admin-sections) #metrics .metric-card{display:flex!important;flex-direction:row!important;align-items:center!important;min-height:78px!important;padding:10px!important}
+  body:has(#admin-sections) #metrics .metric-card:nth-child(n+5){display:none!important}
+  /* Customer directory: search and status are the primary controls */
+  body:has(#rows) .head{display:flex!important;align-items:center!important;gap:8px!important}
+  body:has(#rows) .head h1{font-size:19px!important}
+  body:has(#rows) .filters{display:grid!important;grid-template-columns:minmax(0,1fr) 112px!important;gap:8px!important;margin:12px 0!important}
+  body:has(#rows) .filters input,body:has(#rows) .filters select{min-width:0!important;width:100%!important;min-height:43px!important;padding:10px!important}
+  body:has(#rows) .summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:10px 0!important}
+  body:has(#rows) .pill{min-width:0!important;text-align:center!important;padding:9px 6px!important}
+  body:has(#rows) .tablebox tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  body:has(#rows) .row-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  /* Invoice details become a focused, full-height detail screen on phones */
+  body:has(#invoiceDetailModal) .invoice-modal{align-items:stretch!important;justify-content:stretch!important;padding:0!important}
+  body:has(#invoiceDetailModal) .invoice-modal-card{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:14px 12px calc(18px + env(safe-area-inset-bottom))!important}
+  body:has(#invoiceDetailModal) .invoice-modal-head{top:-14px!important;padding:8px 0 12px!important}
+  body:has(#invoiceDetailModal) .invoice-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body:has(#invoiceDetailModal) #invoiceDetailBody{padding-bottom:12px!important}
+  body:has(#invoiceDetailModal) #invoiceDetailBody table{min-width:480px!important}
+  /* Reports: compact KPI cards and horizontally scrollable report tabs */
+  body:has(#salesReport) #metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#salesReport) #metrics .card{margin:0!important;padding:11px!important;min-height:76px!important}
+  body:has(#salesReport) .tabs{display:flex!important;overflow-x:auto!important;flex-wrap:nowrap!important;padding:3px 1px 8px!important}
+  body:has(#salesReport) .tabs button{flex:0 0 auto!important;min-height:40px!important}
+  body:has(#salesReport) .section.panel{margin:9px 0!important;padding:13px!important}
+  body:has(#salesReport) .section.panel>h2{font-size:16px!important;margin-bottom:12px!important}
+  body:has(#salesReport) .section.panel>div:first-of-type{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;align-items:center!important}
+  body:has(#salesReport) .section.panel>div:first-of-type label{grid-column:1/-1!important}
+  body:has(#salesReport) .section.panel>div:first-of-type select,
+  body:has(#salesReport) .section.panel>div:first-of-type input,
+  body:has(#salesReport) .section.panel>div:first-of-type button{width:100%!important;min-width:0!important;margin:0!important}
+}
+
+
+/* Reference report visuals: monthly trend + rep distribution */
+.report-visual-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;margin:14px 0}
+.report-visual-card{min-width:0;padding:14px;border:1px solid var(--dv-ref-line);border-radius:15px;background:#fff}
+.report-visual-card h3{margin:0 0 12px;font-size:13px;color:#24464e}
+.report-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.report-month-bars{height:205px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:8px;padding:12px 6px 4px;border-bottom:1px solid #dce8ee}
+.report-month-item{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+.report-month-value{max-width:100%;font-size:9px;color:#526d75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.report-month-track{height:135px;width:min(100%,30px);display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 0 0;background:repeating-linear-gradient(to top,#edf4f6 0,#edf4f6 1px,transparent 1px,transparent 27px)}
+.report-month-track i{display:block;width:100%;min-height:2px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#19c5c0,#07888e)}
+.report-month-item>b{font-size:10px;color:#5b727b;white-space:nowrap}
+.report-donut-layout{display:grid;grid-template-columns:minmax(110px,.85fr) minmax(0,1.15fr);align-items:center;gap:12px}
+.report-donut{width:min(100%,168px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;position:relative}
+.report-donut:before{content:"";position:absolute;inset:24%;border-radius:50%;background:#fff}
+.report-donut>span{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:72%;text-align:center}
+.report-donut>span>b{font-size:12px;color:#173b42;overflow-wrap:anywhere}
+.report-donut>span>small{font-size:9px;color:#71878d}
+.report-donut-legend{list-style:none;margin:0;padding:0;display:grid;gap:7px;min-width:0}
+.report-donut-legend li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:10px}
+.report-donut-legend i{width:8px;height:8px;border-radius:50%}
+.report-donut-legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#536c74}
+.report-donut-legend b{font-size:9px;color:#173b42;white-space:nowrap}
+@media(max-width:700px){
+ .report-visual-grid{grid-template-columns:1fr;gap:9px;margin:10px 0}
+ .report-visual-card{padding:12px;border-radius:13px}
+ .report-month-bars{height:180px;gap:5px;padding-inline:2px}
+ .report-month-track{height:116px;width:min(100%,27px)}
+ .report-month-value{font-size:8px}
+ .report-month-item>b{font-size:9px}
+ .report-donut-layout{grid-template-columns:minmax(100px,.8fr) minmax(0,1.2fr);gap:8px}
+ .report-donut{width:min(100%,145px)}
+ .report-donut-legend{gap:6px}
+ .report-donut-legend li{font-size:9px;gap:4px}
+ .report-donut-legend b{font-size:8px}
+ .report-filters{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important}
+ .report-filters label{grid-column:1/-1}
+ .report-filters>*{width:100%!important;min-width:0!important;margin:0!important}
+}
+@media(max-width:360px){.report-donut-layout{grid-template-columns:1fr}.report-donut{width:132px}}
+
+
+/* Home reference is intentionally a focused dashboard on phones; navigation lives in the drawer and bottom bar. */
+@media(max-width:700px){
+ body:has(#admin-sections) #admin-sections{display:none!important}
+ body:has(#admin-sections) .footer{display:none!important}
+}
+
+
+/* DEVANTO final mobile visual pass: align the four admin screens to the approved teal reference */
+:root{--dv-ref-teal:#12b8b0;--dv-ref-teal-dark:#087f86;--dv-ref-ink:#172326;--dv-ref-bg:#f4f8f8;--dv-ref-line:#dce9e8}
+html[dir="rtl"] body{background:var(--dv-ref-bg)!important;color:var(--dv-ref-ink)!important}
+header.top{background:linear-gradient(112deg,#102b2b 0%,#172326 72%)!important;border-bottom:3px solid var(--dv-ref-teal)!important}
+header.top .actions button,header.top .actions a{border-radius:11px!important}
+.wrap{max-width:1180px!important}
+.card,.panel,.tablebox,.report-visual-card{box-shadow:0 7px 22px rgba(18,42,45,.055)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(18,184,176,.45)!important;outline-offset:2px!important}
+@media(max-width:700px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ /* Welcome banner is the visual anchor on the home screen */
+ body:has(#admin-sections) .heading{display:block!important;margin:8px 0 13px!important}
+ body:has(#admin-sections) .heading>div:first-child{position:relative;overflow:hidden;padding:16px 15px!important;border-radius:17px!important;background:linear-gradient(125deg,#12b8b0 0%,#087f86 100%)!important;box-shadow:0 9px 22px rgba(8,127,134,.18)!important}
+ body:has(#admin-sections) .heading>div:first-child:after{content:"";position:absolute;width:118px;height:118px;left:-28px;bottom:-70px;border:18px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
+ body:has(#admin-sections) .welcome-kicker,body:has(#admin-sections) .heading h1,body:has(#admin-sections) #today{position:relative;z-index:1;color:#fff!important}
+ body:has(#admin-sections) .welcome-kicker{font-size:10px!important;opacity:.9}
+ body:has(#admin-sections) .heading h1{font-size:20px!important;line-height:1.5!important}
+ body:has(#admin-sections) #today{font-size:10px!important;margin-top:4px!important;opacity:.9}
+ body:has(#admin-sections) #message{border:1px solid #c6eeeb!important;border-radius:13px!important}
+ body:has(#admin-sections) #metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body:has(#admin-sections) #metrics .metric-card{min-height:78px!important;padding:10px!important;border-radius:15px!important}
+ body:has(#admin-sections) #metrics .metric-card:nth-child(n+5){display:none!important}
+ body:has(#admin-sections) .home-chart{border:1px solid var(--dv-ref-line)!important;border-radius:17px!important}
+ /* Customer directory */
+ body:has(#rows) .head{margin:5px 1px 10px!important}
+ body:has(#rows) .filters input,body:has(#rows) .filters select{border:1px solid #d7e6e5!important;border-radius:12px!important;background:#fff!important}
+ body:has(#rows) .summary .pill{border-radius:13px!important;box-shadow:0 4px 14px rgba(18,42,45,.04)!important}
+ body:has(#rows) .tablebox{border-radius:15px!important;overflow:hidden!important}
+ body:has(#rows) .tablebox tbody tr{margin:7px!important;border:1px solid #e0ebea!important;border-radius:13px!important;background:#fff!important;box-shadow:0 3px 12px rgba(18,42,45,.035)!important}
+ body:has(#rows) .tablebox tbody td{padding:9px 10px!important}
+ /* Invoice list and focused detail view */
+ body:has(#invoiceDetailModal) .tabs button{border:1px solid #dce9e8!important}
+ body:has(#invoiceDetailModal) .tabs button.active{background:#087f86!important;color:#fff!important}
+ body:has(#invoiceDetailModal) .invoice-modal{z-index:10020!important;background:rgba(10,27,29,.62)!important}
+ body:has(#invoiceDetailModal) .invoice-modal-card{background:#f8fbfb!important}
+ body:has(#invoiceDetailModal) .invoice-modal-head{background:#f8fbfb!important;border-bottom:1px solid #dce9e8!important}
+ /* Reports and commissions */
+ body:has(#salesReport) .tabs button{border-radius:12px!important}
+ body:has(#salesReport) .tabs button.active{background:#087f86!important;color:#fff!important}
+ body:has(#salesReport) .section.panel{border:1px solid var(--dv-ref-line)!important;border-radius:16px!important}
+ body:has(#salesReport) .report-visual-card{box-shadow:none!important}
+}
+
+/* Header fit on the customer directory: preserve the add-customer action without collisions */
+@media(max-width:700px){
+ body:has(#rows) header.top{gap:6px!important}
+ body:has(#rows) header.top>div:first-of-type{flex:1 1 auto!important;min-width:0!important}
+ body:has(#rows) header.top .sub{display:none!important}
+ body:has(#rows) header.top .actions{gap:4px!important;flex:0 0 auto!important}
+ body:has(#rows) header.top .actions a.back:first-child{display:none!important}
+ body:has(#rows) header.top .actions a.back:nth-child(2){width:36px!important;min-width:36px!important;height:35px!important;padding:0!important;display:grid!important;place-items:center!important;font-size:0!important}
+ body:has(#rows) header.top .actions a.back:nth-child(2):after{content:"+";font-size:23px!important;line-height:1!important}
+ body:has(#rows) header.top .actions button{font-size:0!important;width:35px!important;min-width:35px!important;padding:0!important}
+ body:has(#rows) header.top .actions #refresh:after{content:"↻";font-size:19px!important}
+ body:has(#rows) header.top .actions #logout:after{content:"×";font-size:21px!important}
+}
+
+
+/* DEVANTO watermark — blended into the page background without covering controls */
+body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover,min(62vw,340px)!important;background-attachment:fixed!important}
+@media(max-width:700px){body{background-position:center center,center 52%!important;background-size:cover,min(76vw,280px)!important}}
+@media(prefers-reduced-transparency:reduce){body{background-image:linear-gradient(rgba(244,248,248,.965),rgba(244,248,248,.965)),url("assets/devanto-logo.webp")!important}}
+
+/* Keep the watermark image active on mobile after the shared brand stylesheet shorthand. */
+@media(max-width:700px){body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")!important;background-repeat:no-repeat!important;background-position:center center,center 52%!important;background-size:cover,min(76vw,280px)!important;background-attachment:fixed!important}}
+
+
+/* Hide the persistent navigation while a full-screen invoice detail is open. */
+@media(max-width:700px){body:has(.invoice-modal.open) .dv-admin-bottom-nav{display:none!important}}
+
+
+/* The reports view shows only its three report tabs; commissions stays in its own section. */
+body.report-mode .tabs [data-tab="commissions"]{display:none!important}
+.customer-report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(max-width:700px){.customer-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-report-metrics .card{margin:0;padding:11px!important}.customer-report-metrics .metric{font-size:19px!important}}
+
+/* Remove commission-only KPIs from the reports screen; keep the report itself in focus. */
+body.report-mode #message,body.report-mode #metrics{display:none!important}
+
+@media(max-width:700px){header.top .actions a.link{display:none!important}}
+
+
+/* DEVANTO official logo watermark — subtle, fixed behind every admin screen */
+body{isolation:isolate!important}
+body::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:0;
+ pointer-events:none;
+ opacity:.045;
+ background-image:url("assets/devanto-logo.webp");
+ background-repeat:no-repeat;
+ background-position:center 56%;
+ background-size:min(58vw,340px);
+}
+@media(max-width:700px){
+ body::before{background-size:min(68vw,270px);background-position:center 53%;opacity:.04}
+}
+@media print{
+ body::before{position:fixed;opacity:.055}
+}
+
+
+/* Visual alignment pass: match the approved DEVANTO admin phone reference */
+:root{
+ --dv-ref-teal:#12b8b0;
+ --dv-ref-teal-dark:#087f86;
+ --dv-ref-ink:#172326;
+ --dv-ref-bg:#f4f8fb;
+ --dv-ref-line:#dce8ee;
+}
+html[dir="rtl"] body{background:#f4f8fb!important;color:#172326!important}
+header.top{
+ background:rgba(255,255,255,.98)!important;
+ color:#172326!important;
+ border-bottom:1px solid #dce8ee!important;
+ box-shadow:0 3px 14px rgba(17,54,65,.07)!important;
+}
+header.top .who,header.top .sub{color:#526b73!important}
+header.top .brand:before{
+ background-image:url("assets/devanto-logo.webp")!important;
+ filter:none!important;
+}
+header.top .menu-toggle,.dv-admin-menu-toggle{
+ color:#087f86!important;
+ background:#e8f8f7!important;
+ border:1px solid #c9eeeb!important;
+}
+header.top button,header.top .back{
+ color:#087f86!important;
+ background:#e8f8f7!important;
+ border:1px solid #c9eeeb!important;
+}
+.wrap{margin-top:14px!important}
+.card,.panel,.module,.metric-card{
+ background:linear-gradient(180deg,#fff 0%,#f8fbfd 100%)!important;
+ border:1px solid #dce8ee!important;
+ box-shadow:0 4px 14px rgba(21,62,74,.055)!important;
+}
+.heading{
+ background:linear-gradient(120deg,#12b8b0 0%,#087f86 100%)!important;
+ box-shadow:0 7px 18px rgba(8,127,134,.16)!important;
+}
+button,.btn,.back,a.button,input[type=button],input[type=submit]{
+ background-color:#12aaa7;
+}
+.dv-admin-bottom-nav{
+ border-top:1px solid #dce8ee!important;
+ box-shadow:0 -5px 18px rgba(17,54,65,.08)!important;
+}
+.dv-admin-bottom-nav a.active{color:#079b95!important}
+@media(max-width:700px){
+ header.top{
+  min-height:62px!important;
+  padding:5px 9px!important;
+  background:#fff!important;
+ }
+ header.top .brand:before{
+  width:45px!important;height:45px!important;flex-basis:45px!important;
+ }
+ header.top .who,header.top .sub{display:none!important}
+ .wrap{width:calc(100% - 18px)!important;margin:10px auto 16px!important}
+ .heading{margin:7px 0 11px!important;border-radius:15px!important}
+ .card,.panel,.module,.metric-card{border-radius:13px!important}
+ #metrics .metric-card{min-height:76px!important}
+ .dv-admin-bottom-nav{padding-top:5px!important}
+}
+
+
+/* Mobile refinement for admin section landing pages and long operational lists */
+body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
+@media(max-width:700px){
+ body::before{opacity:.02!important;background-size:min(48vw,190px)!important;background-position:center 58%!important}
+ body:has(.choices) .wrap,
+ body:has(.tiles) .wrap{width:calc(100% - 18px)!important;margin:12px auto 18px!important}
+ body:has(.choices) .panel{padding:16px!important;margin:10px 0!important}
+ body:has(.choices) .panel h1,
+ body:has(.tiles) .head h1{font-size:19px!important;line-height:1.5!important}
+ body:has(.choices) .choices,
+ body:has(.tiles) .tiles{grid-template-columns:1fr!important;gap:9px!important;margin-top:14px!important}
+ body:has(.choices) .choice,
+ body:has(.tiles) .tile{
+  min-height:92px!important;
+  display:grid!important;
+  grid-template-columns:42px minmax(0,1fr)!important;
+  align-content:center!important;
+  align-items:center!important;
+  justify-items:start!important;
+  gap:3px 10px!important;
+  padding:13px 14px!important;
+  border:1px solid #dce8ee!important;
+  border-radius:14px!important;
+  background:linear-gradient(180deg,#fff,#f7fbfc)!important;
+  color:#087f86!important;
+  box-shadow:0 4px 13px rgba(21,62,74,.055)!important;
+  font-size:15px!important;
+  text-align:right!important;
+ }
+ body:has(.choices) .choice{font-size:0!important}
+ body:has(.choices) .choice::first-letter{font-size:24px!important}
+ body:has(.choices) .choice span,
+ body:has(.tiles) .tile p{
+  grid-column:2!important;
+  margin:0!important;
+  color:#667b83!important;
+  font-size:10px!important;
+  line-height:1.65!important;
+  text-align:right!important;
+ }
+ body:has(.tiles) .tile .symbol{
+  grid-row:1/3!important;
+  grid-column:1!important;
+  width:40px!important;height:40px!important;
+  display:grid!important;place-items:center!important;
+  border-radius:12px!important;
+  background:#e2f8f6!important;
+  color:#078f91!important;
+  font-size:24px!important;
+ }
+ body:has(.tiles) .tile h2{
+  grid-column:2!important;
+  margin:0!important;
+  font-size:14px!important;
+  color:#172326!important;
+ }
+ body:has(.choices) .choice{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
+ body:has(.choices) .choice span{margin:0!important}
+ body:has(#returns) #returns>.notice{
+  margin:12px 0!important;
+  padding:17px 14px!important;
+  border:1px solid #cdece9!important;
+  border-radius:14px!important;
+  background:#eaf9f7!important;
+  color:#17666a!important;
+  font-weight:700!important;
+ }
+ body:has(#returns) main.wrap>h2{font-size:19px!important;margin:10px 0!important}
+ body:has(#users) .tablewrap,
+ body:has(#users) .card .tablewrap{max-width:100%!important;overflow-x:auto!important}
+ body:has(#users) .card{padding:13px!important}
+ body:has(#users) .card h1,body:has(#users) .card h2{font-size:16px!important}
+ body:has(#users) form input,body:has(#users) form select{min-height:43px!important}
+}
+
+
+/* Focused screen polish: make section entry points and empty states feel intentional. */
+@media(max-width:700px){
+  /* Customers and model hubs: stronger hierarchy, balanced action cards. */
+  body:has(.choices) .wrap,body:has(.tiles) .wrap{padding:0 2px!important}
+  body:has(.choices) .panel{
+    position:relative!important;overflow:hidden!important;
+    padding:18px 14px!important;border-radius:18px!important;
+    background:linear-gradient(180deg,#fff 0%,#f7fbfc 100%)!important;
+  }
+  body:has(.choices) .panel:before,body:has(.tiles) .head:before{
+    content:"";display:block;width:42px;height:4px;margin:0 0 12px auto;
+    border-radius:8px;background:linear-gradient(90deg,#12b8b0,#087f86);
+  }
+  body:has(.choices) .panel h1,body:has(.tiles) .head h1{
+    font-size:21px!important;letter-spacing:-.2px!important;margin-bottom:5px!important;
+  }
+  body:has(.choices) .choices{grid-template-columns:1fr!important;gap:10px!important;margin-top:16px!important}
+  body:has(.choices) .choice{
+    position:relative!important;min-height:112px!important;width:100%!important;
+    padding:16px 16px 16px 58px!important;border-radius:16px!important;
+    background:linear-gradient(115deg,#087f86,#12aaa7)!important;
+    color:#fff!important;box-shadow:0 7px 18px rgba(8,127,134,.14)!important;
+    font-size:16px!important;line-height:1.5!important;
+  }
+  body:has(.choices) .choice:after{
+    content:"←";position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
+    background:rgba(255,255,255,.18);color:#fff;font-size:20px;
+  }
+  body:has(.choices) .choice span{font-size:10px!important;line-height:1.7!important;color:#e8ffff!important}
+  body:has(.tiles) .tiles{grid-template-columns:1fr!important;gap:10px!important;margin-top:14px!important}
+  body:has(.tiles) .tile{
+    min-height:104px!important;padding:15px 14px!important;
+    border-radius:16px!important;grid-template-columns:44px minmax(0,1fr)!important;
+    box-shadow:0 6px 16px rgba(21,62,74,.06)!important;
+  }
+  body:has(.tiles) .tile .symbol{width:40px!important;height:40px!important}
+  body:has(.tiles) .tile h2{font-size:15px!important}
+  body:has(.tiles) .tile p{font-size:11px!important;line-height:1.7!important}
+  body:has(.tiles) .footer{padding:16px 8px!important;font-size:10px!important}
+
+  /* Catalog: reduce visual noise while keeping every field and action available. */
+  body:has(#saveCatalog) .wrap{width:calc(100% - 18px)!important}
+  body:has(#saveCatalog) .head{padding:4px 2px 8px!important}
+  body:has(#saveCatalog) .head h1{font-size:19px!important}
+  body:has(#saveCatalog) .panel{padding:13px!important;margin:10px 0!important}
+  body:has(#saveCatalog) .panel h2{display:flex!important;align-items:center!important;gap:8px!important;font-size:14px!important;margin-bottom:11px!important}
+  body:has(#saveCatalog) .panel h2:before{content:"";width:5px;height:17px;border-radius:5px;background:#12b8b0}
+  body:has(#saveCatalog) .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#saveCatalog) .stat{padding:11px!important;border-radius:13px!important;background:#f5fbfb!important}
+  body:has(#saveCatalog) .stat b{font-size:20px!important;color:#087f86!important}
+  body:has(#saveCatalog) .grid{grid-template-columns:1fr!important;gap:9px!important}
+  body:has(#saveCatalog) .field input,body:has(#saveCatalog) .field select,body:has(#saveCatalog) .field textarea{min-height:42px!important;border-radius:11px!important}
+  body:has(#saveCatalog) .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  body:has(#saveCatalog) .model{align-items:flex-start!important;padding:7px!important;font-size:10px!important}
+  body:has(#saveCatalog) .model img{width:38px!important;height:44px!important}
+  body:has(#saveCatalog) .actions-row button{width:100%!important;min-height:44px!important}
+
+  /* Returns: turn the no-pending state into a clear, calm status card. */
+  body:has(#returns) #returns>.notice:not(.error){
+    min-height:156px!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:9px!important;
+    text-align:center!important;padding:22px 16px!important;
+    background:linear-gradient(180deg,#f0fbfa,#fff)!important;
+    border:1px solid #cdece9!important;border-radius:17px!important;
+    color:#17666a!important;box-shadow:0 5px 16px rgba(18,48,58,.045)!important;
+  }
+  body:has(#returns) #returns>.notice:not(.error):before{
+    content:"✓";display:grid;place-items:center;width:42px;height:42px;
+    border-radius:50%;background:#d8f5f1;color:#078f91;font-size:23px;font-weight:900;
+  }
+  body:has(#returns) #returns>.notice.error{padding:15px!important;border-radius:14px!important}
+  body:has(#returns) .card{padding:13px!important;border-radius:15px!important}
+  body:has(#returns) .item{padding:10px 0!important}
+
+  /* Users and commissions: compact, legible mobile forms and data cards. */
+  body:has(#inviteForm) .wrap{width:calc(100% - 18px)!important}
+  body:has(#inviteForm) .card{padding:14px!important;margin:10px 0!important}
+  body:has(#inviteForm) .card h1,body:has(#inviteForm) .card h2{font-size:16px!important}
+  body:has(#inviteForm) label{margin:10px 0 5px!important;font-size:11px!important}
+  body:has(#inviteForm) input,body:has(#inviteForm) select{min-height:43px!important;border-radius:11px!important}
+  body:has(#inviteForm) form button{width:100%!important;min-height:44px!important}
+  body:has(#inviteForm) .tablewrap{border-radius:12px!important}
+  body:has(#inviteForm) table{font-size:10px!important;min-width:500px!important}
+  body:has(#inviteForm) td,body:has(#inviteForm) th{padding:9px 7px!important}
+  body:has(#commissionRate) .wrap{width:calc(100% - 18px)!important}
+  body:has(#commissionRate) .panel,body:has(#commissionRate) .card{padding:13px!important;border-radius:15px!important}
+  body:has(#commissionRate) .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#commissionRate) .metric{font-size:21px!important}
+  body:has(#commissionRate) .tabs{gap:6px!important}
+  body:has(#commissionRate) .tabs button{padding:9px 11px!important}
+}
+
+
+/* Balanced mobile composition for short admin landing pages */
+@media(max-width:700px){
+  body:has(.tiles) main.wrap{
+    min-height:calc(100dvh - 148px)!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    gap:12px!important;
+    padding-top:30px!important;
+    padding-bottom:18px!important;
+  }
+  body:has(.tiles) main.wrap>.head{margin:0 2px 2px!important}
+  body:has(.tiles) main.wrap>#message{margin:0!important}
+  body:has(.tiles) main.wrap>.tiles{margin:0!important;gap:12px!important}
+  body:has(.tiles) main.wrap>.footer{margin-top:12px!important;padding:10px 8px!important}
+  body:has(.choices) .wrap{
+    min-height:calc(100dvh - 148px)!important;
+    margin:18px auto!important;
+    display:flex!important;
+    align-items:flex-start!important;
+    justify-content:center!important;
+    padding-top:18px!important;
+    padding-bottom:18px!important;
+  }
+  body:has(.choices) .wrap>.panel{
+    width:100%!important;
+    margin:0!important;
+  }
+  body:has(.choices) .choice{min-height:118px!important}
+  body:has(.tiles) .tile{min-height:112px!important}
+}
+
+
+/* Pricing admin: keep all four pricing sections visible without clipping on phones. */
+@media(max-width:700px){
+  body:has(#baseRows) nav.tabs{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    gap:7px!important;
+    overflow:visible!important;
+    padding:7px!important;
+    margin:12px 0!important;
+    border:1px solid var(--dv-ref-line)!important;
+    border-radius:14px!important;
+    background:#fff!important;
+  }
+  body:has(#baseRows) nav.tabs button{
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    padding:9px 7px!important;
+    white-space:normal!important;
+    line-height:1.45!important;
+    font-size:11px!important;
+    border-radius:11px!important;
+  }
+  body:has(#baseRows) .section.panel{
+    margin-top:10px!important;
+    padding:13px!important;
+  }
+  body:has(#baseRows) .section.panel h2{
+    font-size:16px!important;
+    line-height:1.55!important;
+  }
+  body:has(#baseRows) .section.panel .hint{
+    font-size:11px!important;
+    line-height:1.8!important;
+  }
+}
+
+
+/* Final ten-section consistency pass: balanced mobile rhythm, readable controls and data cards. */
+@media(max-width:700px){
+  body:has(#saveCatalog) .head{display:flex!important;align-items:flex-start!important;flex-direction:column!important;gap:5px!important;margin:5px 1px 12px!important}
+  body:has(#saveCatalog) .head h1{font-size:19px!important;line-height:1.5!important}
+  body:has(#saveCatalog) .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:10px 0!important}
+  body:has(#saveCatalog) .stat{min-width:0!important;padding:12px 10px!important;border-radius:14px!important}
+  body:has(#saveCatalog) .stat b{font-size:19px!important;line-height:1.35!important}
+  body:has(#saveCatalog) .panel{padding:13px!important;margin:10px 0!important}
+  body:has(#saveCatalog) .panel h2{font-size:15px!important;line-height:1.5!important}
+  body:has(#saveCatalog) .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#saveCatalog) .model{min-width:0!important;gap:7px!important;border-radius:12px!important;overflow:hidden!important}
+  body:has(#saveCatalog) .model>div{min-width:0!important;overflow-wrap:anywhere!important}
+  body:has(#saveCatalog) .model img{flex:0 0 38px!important;object-fit:cover!important;border-radius:8px!important}
+  body:has(#baseRows) .wrap{margin-top:10px!important}
+  body:has(#baseRows) .back{margin-bottom:9px!important}
+  body:has(#baseRows) .tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:7px!important}
+  body:has(#baseRows) .tabs button{min-height:45px!important;font-size:11px!important;font-weight:800!important}
+  body:has(#baseRows) .section.panel{padding:13px!important;border-radius:15px!important}
+  body:has(#baseRows) .fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#baseRows) .fieldgrid .field{min-width:0!important}
+  body:has(#baseRows) .fieldgrid input,body:has(#baseRows) .fieldgrid select{min-height:43px!important;min-width:0!important;font-size:12px!important}
+  body:has(#commissionRate) .wrap,body:has(#salesReport) .wrap{margin-top:10px!important}
+  body:has(#commissionRate) .grid#metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#commissionRate) #metrics .card{min-width:0!important;margin:0!important;padding:11px!important;border-radius:14px!important}
+  body:has(#commissionRate) #metrics .metric{font-size:19px!important;overflow-wrap:anywhere!important}
+  body:has(#commissionRate) .tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;overflow:visible!important}
+  body:has(#commissionRate) .tabs button{min-width:0!important;min-height:43px!important;padding:8px 6px!important;font-size:10px!important;white-space:normal!important}
+  body:has(#commissionRate) .panel,body:has(#commissionRate) .card{margin:9px 0!important;padding:12px!important}
+  body:has(#commissionRate) .report-visual-card{min-width:0!important}
+  body:has(#commissionRate) .tablewrap,body:has(#baseRows) .tablewrap{border:1px solid #e1ebee!important;border-radius:12px!important;background:#fff!important}
+  body:has(#commissionRate) table,body:has(#baseRows) table{font-size:10px!important}
+  body:has(#metrics) #loading .panel,body:has(#metrics) #stock .panel,body:has(#metrics) #inventory .panel,body:has(#metrics) #factoryReturns .panel{padding:13px!important}
+  body:has(#loading) .tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;overflow:visible!important}
+  body:has(#loading) .tabs button{min-width:0!important;min-height:43px!important;padding:8px 6px!important;font-size:10px!important;white-space:normal!important}
+  body:has(#loading) #metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body:has(#loading) #metrics .card{min-width:0!important;margin:0!important;padding:11px!important}
+  body:has(#loading) #metrics .metric{font-size:19px!important}
+  body:has(#loading) .formgrid{grid-template-columns:1fr!important;gap:8px!important}
+  body:has(#loading) .formgrid input,body:has(#loading) .formgrid select,body:has(#loading) .formgrid textarea{min-height:43px!important}
+  body:has(#inviteForm) .wrap{margin-top:10px!important}
+  body:has(#inviteForm) .card{border-radius:15px!important}
+  body:has(#inviteForm) .card h1,body:has(#inviteForm) .card h2{line-height:1.5!important}
+  body:has(#inviteForm) .tablewrap{border:1px solid #e1ebee!important;background:#fff!important}
+  body:has(#inviteForm) table{min-width:540px!important;font-size:10px!important}
+  body:has(#inviteForm) td,body:has(#inviteForm) th{padding:10px 8px!important}
+}
+@media(min-width:701px){
+  body:has(#saveCatalog) .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  body:has(#baseRows) .fieldgrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+  body:has(#commissionRate) #metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+
+
+/* Targeted visual fixes from latest mobile screenshot inspection. */
+@media(max-width:700px){
+  body:has(.choice-create) main.wrap{
+    width:calc(100% - 28px)!important;
+    min-height:0!important;
+    display:flex!important;
+    align-items:flex-start!important;
+    padding:18px 0 26px!important;
+  }
+  body:has(.choice-create) main.wrap>.panel{
+    width:100%!important;
+    margin:0!important;
+    padding:20px 16px!important;
+    border-radius:22px!important;
+  }
+  body:has(.choice-create) .panel h1{font-size:22px!important;line-height:1.45!important}
+  body:has(.choice-create) .choices{grid-template-columns:1fr!important;gap:12px!important;margin-top:17px!important}
+  body:has(.choice-create) .choice{
+    position:relative!important;
+    display:grid!important;
+    grid-template-columns:42px minmax(0,1fr) 38px!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    justify-items:stretch!important;
+    column-gap:10px!important;
+    min-height:112px!important;
+    padding:17px 14px!important;
+    text-align:right!important;
+    font-size:17px!important;
+    line-height:1.5!important;
+    border-radius:18px!important;
+    background:linear-gradient(120deg,#087f86,#10aaa5)!important;
+  }
+  body:has(.choice-create) .choice .choice-icon{
+    grid-column:1!important;grid-row:1 / span 2!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:40px!important;height:40px!important;border-radius:13px!important;
+    background:rgba(255,255,255,.17)!important;position:relative!important;
+  }
+  body:has(.choice-create) .choice-create .choice-icon:before{
+    content:"+"!important;font:700 27px/1 Arial,sans-serif!important;color:#fff!important;
+  }
+  body:has(.choice-create) .choice-list .choice-icon:before{
+    content:"☷"!important;font:700 25px/1 Arial,sans-serif!important;color:#fff!important;
+  }
+  body:has(.choice-create) .choice>span:not(.choice-icon){
+    grid-column:2 / 4!important;grid-row:2!important;
+    font-size:12px!important;line-height:1.65!important;text-align:right!important;
+    margin-top:2px!important;
+  }
+  body:has(.choice-create) .choice:after{display:none!important;content:none!important}
+  body:has(.choice-create) .choice{grid-template-columns:42px minmax(0,1fr)!important;padding:17px 16px!important}
+  body:has(.choice-create) .choice>span:not(.choice-icon){grid-column:2!important;grid-row:2!important}
+  body:has(.tiles) main.wrap{min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;padding-top:18px!important}
+  body:has(.tiles) main.wrap>.tiles{width:100%!important}
+  body:has(#returns) #returns>.notice:not(.error){margin:12px 0!important}
+}
+
+
+/* Precision pass against the approved four-screen mobile reference. */
+@media(max-width:700px){
+  /* Dashboard: calmer KPI tiles, tighter 2x2 rhythm and reference-like chart. */
+  body:has(#salesChart) #metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+    margin:14px 0 18px!important;
+  }
+  body:has(#salesChart) #metrics .metric-card{
+    min-width:0!important;min-height:88px!important;
+    padding:12px 11px!important;gap:9px!important;
+    border-radius:16px!important;
+    background:linear-gradient(155deg,#fff 0%,#f5fbfc 100%)!important;
+    border:1px solid #d6e7ed!important;
+    box-shadow:0 4px 14px rgba(15,69,80,.055)!important;
+  }
+  body:has(#salesChart) #metrics .metric-icon{
+    width:37px!important;height:37px!important;min-width:37px!important;
+    border-radius:12px!important;background:#e0f7f6!important;
+    filter:grayscale(1) sepia(.55) saturate(2.3) hue-rotate(128deg)!important;
+  }
+  body:has(#salesChart) #metrics .klabel{font-size:10px!important;line-height:1.5!important;color:#547078!important}
+  body:has(#salesChart) #metrics .number{font-size:20px!important;color:#087f86!important}
+  body:has(#salesChart) #metrics .state{font-size:9px!important;line-height:1.4!important}
+  body:has(#salesChart) .home-chart{
+    margin:14px 0 20px!important;padding:15px 13px!important;
+    border-radius:19px!important;border-color:#d7e7ed!important;
+  }
+  body:has(#salesChart) .chart-head{align-items:center!important;margin-bottom:12px!important}
+  body:has(#salesChart) .chart-head h2{font-size:17px!important}
+  body:has(#salesChart) .sales-chart{min-height:185px!important;gap:7px!important}
+  body:has(#salesChart) .chart-bar-area{height:132px!important}
+  body:has(#salesChart) .chart-bar{width:min(29px,72%)!important;border-radius:7px 7px 2px 2px!important}
+  body:has(#salesChart) .chart-month{font-size:9px!important;color:#61777d!important}
+
+  /* Customer list: align search, filters and customer cards with the reference. */
+  body:has(#rows) .wrap{margin:14px auto 78px!important;padding:0 12px!important}
+  body:has(#rows) .head{display:block!important;margin:4px 2px 12px!important}
+  body:has(#rows) .head h1{font-size:22px!important;line-height:1.45!important}
+  body:has(#rows) .head .muted{font-size:11px!important;line-height:1.7!important}
+  body:has(#rows) #message{margin:12px 0!important;padding:12px 13px!important;font-size:12px!important}
+  body:has(#rows) .filters{display:grid!important;grid-template-columns:minmax(0,1fr) 116px!important;gap:8px!important;margin:13px 0!important}
+  body:has(#rows) .filters input,body:has(#rows) .filters select{
+    min-width:0!important;width:100%!important;min-height:48px!important;
+    padding:10px!important;border:1px solid #d6e5e7!important;
+    border-radius:14px!important;font-size:12px!important;
+  }
+  body:has(#rows) .summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:12px 0!important}
+  body:has(#rows) .summary .pill{
+    min-width:0!important;padding:12px 10px!important;border-radius:15px!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:6px!important;font-size:11px!important;
+  }
+  body:has(#rows) .summary .pill b{font-size:20px!important;color:#087f86!important}
+  body:has(#rows) .tablebox{border:1px solid #d8e7e9!important;border-radius:18px!important;box-shadow:0 5px 18px rgba(15,69,80,.05)!important}
+  body:has(#rows) .tablebox table{min-width:850px!important}
+  body:has(#rows) .tablebox th{background:#e8f7f8!important;color:#17515a!important}
+  body:has(#rows) .tablebox td{vertical-align:middle!important}
+}
+
+
+/* Final unified mobile composition pass — shared by all ten admin sections. */
+@media(max-width:700px){
+  html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+  body{background:linear-gradient(180deg,#eef6fa 0%,#f8fbfd 45%,#eef5f8 100%)!important;padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  header.top{
+    position:sticky!important;top:0!important;z-index:10010!important;
+    min-height:62px!important;height:auto!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    padding:6px 10px!important;gap:8px!important;
+    background:linear-gradient(105deg,#087f86 0%,#075b67 100%)!important;
+    border-bottom:3px solid #12b8b0!important;
+  }
+  header.top .top-brand,header.top>div:first-of-type{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:0!important;min-width:0!important;
+  }
+  header.top .brand,header.top .top-brand .brand{
+    min-width:48px!important;min-height:48px!important;width:48px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  }
+  header.top .brand:before,header.top .top-brand .brand:before{
+    width:46px!important;height:46px!important;flex-basis:46px!important;
+    background-size:contain!important;
+  }
+  header.top .who,header.top .sub,header.top .top-brand .who,header.top .top-brand .sub{
+    display:none!important;
+  }
+  header.top .menu-toggle,header.top .dv-admin-menu-toggle{
+    order:-1!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+    border-radius:12px!important;background:rgba(255,255,255,.14)!important;
+  }
+  header.top .actions{display:flex!important;align-items:center!important;gap:5px!important;margin-inline-start:auto!important}
+  header.top .actions button,header.top .actions .back,header.top>.muted-btn{
+    min-height:36px!important;padding:7px 9px!important;font-size:10px!important;
+    white-space:nowrap!important;border-radius:11px!important;
+  }
+  main.wrap,.wrap{
+    width:calc(100% - 22px)!important;max-width:560px!important;
+    margin:12px auto 20px!important;padding-left:0!important;padding-right:0!important;
+  }
+  main.wrap>.heading,.heading{
+    margin:8px 0 12px!important;padding:15px 15px!important;
+    min-height:88px!important;border-radius:18px!important;
+    box-shadow:0 7px 18px rgba(8,126,136,.15)!important;
+  }
+  main.wrap>.heading h1,.heading h1{font-size:18px!important;line-height:1.45!important}
+  main.wrap>.heading .heading-note,.heading .heading-note{font-size:10px!important;line-height:1.6!important}
+  main.wrap>.head,.wrap>.head{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;margin:7px 2px 12px!important}
+  main.wrap>.head h1,.wrap>.head h1{font-size:20px!important;line-height:1.45!important;margin:0!important}
+  .panel,.card,.module,.metric-card,.section,.tablebox,.home-chart{
+    border-radius:16px!important;
+    box-shadow:0 5px 16px rgba(18,48,58,.055)!important;
+  }
+  .panel,.card,.section{padding:13px!important}
+  .panel h2,.card h2,.section h2{font-size:15px!important;line-height:1.5!important}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{
+    min-height:43px!important;max-width:100%!important;border-radius:11px!important;
+    font-size:12px!important;
+  }
+  button,.btn,.back,a.button,input[type=button],input[type=submit]{
+    min-height:38px!important;border-radius:11px!important;font-size:11px!important;
+  }
+  .tabs{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;gap:7px!important;overflow:visible!important;
+    white-space:normal!important;
+  }
+  .tabs>*{min-width:0!important;width:100%!important}
+  .tabs button{min-height:42px!important;padding:8px 6px!important;white-space:normal!important;line-height:1.4!important;font-size:10px!important}
+  .grid,.cards,.stats,.metrics,.formgrid,.fieldgrid{min-width:0!important}
+  .tablewrap,.table-box,.table-scroll{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important}
+  .tablewrap table,.table-box table,.table-scroll table{font-size:10px!important}
+  .tablewrap th,.tablewrap td,.table-box th,.table-box td{padding:9px 7px!important;white-space:nowrap!important}
+  .dv-admin-bottom-nav{
+    min-height:62px!important;padding:6px 7px calc(6px + env(safe-area-inset-bottom))!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    background:rgba(255,255,255,.98)!important;border-top:1px solid #d8e7ed!important;
+    box-shadow:0 -5px 18px rgba(18,48,58,.09)!important;
+  }
+  .dv-admin-bottom-nav a{min-height:48px!important;font-size:9px!important;gap:3px!important}
+  .dv-admin-bottom-nav a strong{font-size:18px!important}
+  .dv-admin-bottom-nav a.active{color:#079b95!important}
+  .admin-mobile-nav{min-height:62px!important}
+  .admin-mobile-nav a{min-height:48px!important}
+  .admin-mobile-nav a strong{font-size:18px!important}
+  /* Keep empty states intentional rather than leaving oversized blank panels. */
+  .empty,.empty-state,.emptyState,.no-data{
+    min-height:100px!important;padding:20px 12px!important;border-radius:15px!important;
+  }
+}
+@media(min-width:701px){
+  main.wrap,.wrap{max-width:1200px!important}
+}
+
+
+/* Focused finishing pass: action hubs and the returns empty state. */
+@media(max-width:700px){
+  body:has(.choices) main.wrap{
+    min-height:calc(100svh - 150px)!important;
+    display:flex!important;align-items:center!important;
+    padding-top:12px!important;padding-bottom:18px!important;
+  }
+  body:has(.choices) main.wrap>.panel{
+    width:100%!important;max-width:520px!important;
+    padding:19px 16px 20px!important;
+    border:1px solid #d6e8eb!important;
+    box-shadow:0 10px 24px rgba(8,93,104,.09)!important;
+  }
+  body:has(.choices) .choices{gap:13px!important;margin-top:20px!important}
+  body:has(.choices) .choice{
+    min-height:132px!important;padding:19px 16px!important;
+    border:1px solid rgba(255,255,255,.22)!important;
+    box-shadow:0 6px 15px rgba(6,85,94,.13)!important;
+  }
+  body:has(.tiles) main.wrap{
+    min-height:calc(100svh - 150px)!important;
+    display:flex!important;flex-direction:column!important;
+    justify-content:center!important;gap:12px!important;
+  }
+  body:has(.tiles) main.wrap>.head{margin:0 2px 5px!important}
+  body:has(.tiles) main.wrap>#message{margin:0 0 5px!important}
+  body:has(.tiles) .tiles{gap:14px!important}
+  body:has(.tiles) .tile{
+    min-height:148px!important;padding:18px 16px!important;
+    display:grid!important;grid-template-columns:46px minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;column-gap:12px!important;
+    align-content:center!important;align-items:center!important;
+    border:1px solid #d4e8eb!important;
+    box-shadow:0 7px 18px rgba(8,93,104,.075)!important;
+  }
+  body:has(.tiles) .tile .symbol{
+    grid-column:1!important;grid-row:1 / span 2!important;
+    width:44px!important;height:44px!important;margin:0!important;
+  }
+  body:has(.tiles) .tile h2{grid-column:2!important;grid-row:1!important;margin:0!important}
+  body:has(.tiles) .tile p{grid-column:2!important;grid-row:2!important;margin:5px 0 0!important}
+  body:has(#returns) main.wrap{
+    min-height:calc(100svh - 150px)!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;
+  }
+  body:has(#returns) #returns{
+    flex:1 1 auto!important;display:flex!important;
+    align-items:center!important;justify-content:center!important;
+    padding:18px 0 30px!important;
+  }
+  body:has(#returns) #returns>.notice:not(.error){
+    width:100%!important;min-height:154px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    text-align:center!important;padding:24px 16px!important;
+    border:1px solid #d5e9e9!important;border-radius:20px!important;
+    background:linear-gradient(145deg,#fff 0%,#eaf9f7 100%)!important;
+    box-shadow:0 8px 22px rgba(8,93,104,.07)!important;
+    font-size:13px!important;line-height:1.8!important;
+  }
+  body:has(#returns) #returns>.notice:not(.error):before{
+    width:42px!important;height:42px!important;margin:0 0 12px!important;
+    border-radius:50%!important;background:#d7f5f1!important;
+    color:#078c87!important;font-size:20px!important;
+  }
+}
+
+
+/* Screenshot-driven final refinements for the 95% visual target. */
+@media(max-width:700px){
+  /* The actual shared navigation class used by the ten admin pages. */
+  .dv-admin-mobile-nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+    z-index:10020!important;width:100%!important;min-height:68px!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:2px!important;padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.98)!important;
+    border-top:1px solid #d7e7eb!important;
+    box-shadow:0 -5px 18px rgba(16,55,65,.09)!important;
+    backdrop-filter:blur(12px)!important;
+  }
+  .dv-admin-mobile-nav a{
+    min-width:0!important;min-height:49px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    gap:3px!important;padding:3px 1px!important;
+    border-radius:11px!important;text-align:center!important;
+    color:#647b82!important;font-size:9px!important;
+    line-height:1.25!important;white-space:nowrap!important;
+  }
+  .dv-admin-mobile-nav a strong{font-size:18px!important;line-height:1.1!important}
+  .dv-admin-mobile-nav a.active{color:#078f91!important;background:#e8f8f7!important}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+
+  /* Returns: place the empty-state directly below the permission notice. */
+  body:has(#returns) main.wrap{
+    min-height:0!important;display:block!important;
+    padding-bottom:18px!important;
+  }
+  body:has(#returns) #returns{
+    display:block!important;min-height:0!important;height:auto!important;
+    margin:12px 0 0!important;padding:0!important;
+  }
+  body:has(#returns) #returns>.notice:not(.error){
+    min-height:142px!important;height:auto!important;margin:0!important;
+    padding:20px 15px!important;
+  }
+
+  /* Catalog: clearer section rhythm and fields; keep the long form scrollable. */
+  body:has(#catalogList) .wrap{
+    width:calc(100% - 22px)!important;margin:12px auto 24px!important;
+  }
+  body:has(#catalogList) .wrap>.head{margin:8px 2px 12px!important}
+  body:has(#catalogList) .panel{
+    margin:12px 0!important;padding:14px!important;
+    border-radius:17px!important;border-color:#d8e8ec!important;
+  }
+  body:has(#catalogList) .panel h2{
+    margin-bottom:13px!important;font-size:15px!important;
+    padding-inline-start:10px!important;border-inline-start:4px solid #10aaa5!important;
+  }
+  body:has(#catalogList) .field{gap:7px!important;margin-bottom:3px!important}
+  body:has(#catalogList) .field label{font-size:11px!important}
+  body:has(#catalogList) .field input,
+  body:has(#catalogList) .field select,
+  body:has(#catalogList) .field textarea{
+    min-height:46px!important;padding:11px 12px!important;
+    border-radius:12px!important;font-size:12px!important;
+  }
+  body:has(#catalogList) .actions-row{gap:7px!important}
+  body:has(#catalogList) .actions-row button{width:100%!important;min-height:44px!important}
+
+  /* Users: reduce the long-form visual weight while retaining all controls. */
+  body:has(#recoveryResult) .card{
+    margin:12px 0!important;padding:14px!important;border-radius:17px!important;
+  }
+  body:has(#recoveryResult) .card h1,
+  body:has(#recoveryResult) .card h2{font-size:17px!important;line-height:1.5!important}
+  body:has(#recoveryResult) .card input,
+  body:has(#recoveryResult) .card select{min-height:44px!important}
+}
+
+@media(max-width:700px){
+  /* remove the extra second accent introduced beside catalog section headings */
+  body:has(#catalogList) .panel h2{border-inline-start:0!important;padding-inline-start:0!important}
+}
+
+
+/* Correct the mobile vertical alignment found in the latest screenshots. */
+@media(max-width:700px){
+  /* Action-hub pages must start below the header, not be vertically centered. */
+  body:has(.choices) main.wrap{
+    display:block!important;
+    min-height:0!important;height:auto!important;
+    margin:12px auto 20px!important;
+    padding-top:0!important;padding-bottom:18px!important;
+  }
+  body:has(.choices) main.wrap>.panel{
+    margin:0!important;
+  }
+  body:has(.choices) .choices{
+    margin-top:16px!important;gap:12px!important;
+  }
+  body:has(.choices) .choice{
+    min-height:124px!important;padding:16px 14px!important;
+  }
+
+  /* Model/action tiles also remain top-aligned with compact page rhythm. */
+  body:has(.tiles) main.wrap{
+    display:block!important;
+    min-height:0!important;height:auto!important;
+    margin:12px auto 20px!important;
+    padding-top:0!important;padding-bottom:18px!important;
+  }
+  body:has(.tiles) main.wrap>.head{margin:6px 2px 10px!important}
+  body:has(.tiles) main.wrap>#message{margin:10px 0!important}
+  body:has(.tiles) .tiles{margin-top:12px!important;gap:12px!important}
+  body:has(.tiles) .tile{min-height:132px!important;padding:16px 14px!important}
+  body:has(.tiles) .footer{padding:16px 8px 8px!important}
+}
+
+
+/* Balance short admin action pages against the full mobile viewport. */
+@media(max-width:700px){
+  body:has(.choices) main.wrap>.panel{
+    min-height:54svh!important;
+    display:flex!important;flex-direction:column!important;
+    justify-content:center!important;
+    padding-top:22px!important;padding-bottom:22px!important;
+  }
+  body:has(.choices) .choices{gap:15px!important;margin-top:22px!important}
+  body:has(.choices) .choice{min-height:146px!important}
+  body:has(.tiles) .tiles{
+    min-height:48svh!important;
+    align-content:center!important;
+    gap:15px!important;padding-bottom:12px!important;
+  }
+  body:has(.tiles) .tile{min-height:146px!important}
+}
+
+
+/* Visual review correction: remove artificial blank viewport height on short pages. */
+@media(max-width:700px){
+  body:has(.choices) main.wrap{
+    min-height:0!important;height:auto!important;
+    padding-bottom:12px!important;
+  }
+  body:has(.choices) main.wrap>.panel{
+    min-height:0!important;height:auto!important;
+    justify-content:flex-start!important;
+    padding:18px 16px 20px!important;
+  }
+  body:has(.choices) .choices{
+    margin-top:18px!important;gap:12px!important;
+  }
+  body:has(.choices) .choice{min-height:132px!important}
+  body:has(.tiles) main.wrap{
+    min-height:0!important;height:auto!important;
+    padding-bottom:12px!important;
+  }
+  body:has(.tiles) .tiles{
+    min-height:0!important;height:auto!important;
+    align-content:stretch!important;
+    gap:12px!important;padding-bottom:0!important;
+  }
+  body:has(.tiles) .tile{min-height:132px!important}
+  body:has(.tiles) .footer{margin-top:18px!important}
+}
+
+
+/* Final vertical composition after inspecting the latest 13 mobile screenshots. */
+@media(max-width:700px){
+  body:has(.choices) main.wrap{
+    min-height:calc(100svh - 250px)!important;
+    display:flex!important;align-items:stretch!important;
+  }
+  body:has(.choices) main.wrap>.panel{
+    flex:1 1 auto!important;min-height:calc(100svh - 330px)!important;
+    justify-content:flex-start!important;
+  }
+  body:has(.tiles) main.wrap{
+    min-height:calc(100svh - 250px)!important;
+    display:flex!important;flex-direction:column!important;
+  }
+  body:has(.tiles) main.wrap>.footer{
+    margin-top:auto!important;padding-top:22px!important;
+  }
+}

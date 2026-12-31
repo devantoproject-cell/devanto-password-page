@@ -29,18 +29,175 @@ a.module:hover{transform:translateY(-2px);box-shadow:0 9px 22px #14213d16}
 .notice{border:1px solid #d6e7dc}
 @media(max-width:700px){.modules{grid-template-columns:1fr}.wrap{margin:16px auto;padding:0 12px}.module{min-height:0}.heading h1{font-size:21px}}
 
-</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30">
+
+/* Mobile admin home — DEVANTO teal/charcoal identity */
+body{background:#f4f8f8;color:#172326}
+.top{background:#172326!important;border-bottom:3px solid #12b8b0;padding:12px 16px;align-items:center}
+.heading h1{color:#172326;font-size:24px}
+.modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.module{background:#fff;border:1px solid #dce8e8;border-radius:17px;box-shadow:0 8px 24px rgba(18,42,45,.06);min-height:130px}
+.module b{color:#172326}
+.module span{color:#687a7d}
+.module .section-number{background:#e5f8f7;color:#079b95}
+.module .module-links a{background:#e5f8f7;color:#087f7a}
+.module .state-tag{background:#e5f8f7;color:#087f7a}
+.notice{background:#e5f8f7;color:#155c5a;border:1px solid #c6eeeb}
+@media(max-width:700px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .top{position:sticky;top:0;z-index:30;padding:9px 12px!important}
+ .top .actions{gap:6px}
+ .top .actions button{font-size:11px;padding:8px 9px!important;min-height:38px}
+ .wrap{margin:12px auto!important}
+ .heading{align-items:flex-start;display:block;margin:10px 2px 14px}
+ .heading h1{font-size:20px!important}
+ .heading>.muted{margin-top:5px}
+ #message{margin:10px 0 13px;padding:10px 12px;font-size:11px}
+ #metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #metrics .metric-card{padding:10px!important;min-height:76px;gap:8px}
+ #metrics .metric-icon{width:31px;height:31px;min-width:31px;border-radius:10px;background:#e5f8f7;color:#079b95}
+ #metrics .number{font-size:19px;color:#079b95}
+ #metrics .state{font-size:9px}
+ .section{margin-top:18px}
+ .section h2{font-size:16px}
+ .modules{grid-template-columns:1fr;gap:9px}
+ .module{min-height:0;padding:13px!important}
+ .module b{font-size:14px;line-height:1.7}
+ .module>span:not(.state-tag){font-size:11px}
+ .module .module-links{margin-top:8px;gap:6px}
+ .module .module-links a,.module .module-links .pending{font-size:10px;padding:6px 8px}
+ .module .state-tag{font-size:9px;top:10px;left:10px}
+ .admin-mobile-nav{position:fixed;z-index:50;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #dce8e8;box-shadow:0 -7px 24px rgba(18,42,45,.08);backdrop-filter:blur(14px)}
+ .admin-mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;text-decoration:none;color:#687a7d;font-size:9px;font-weight:700}
+ .admin-mobile-nav a strong{font-size:18px;line-height:1.2}
+ .admin-mobile-nav a.active{color:#079b95}
+ .footer{padding:15px 8px 8px}
+}
+@media(min-width:701px){.admin-mobile-nav{display:none}}
+
+
+/* Admin home reference rebuild: mobile dashboard composition */
+:root{--home-teal:#12b8b0;--home-ink:#172326;--home-deep:#102b2b;--home-bg:#f4f8f8}
+body{background:var(--home-bg)!important;color:var(--home-ink)!important}
+.top{min-height:86px;background:var(--home-deep)!important;border-bottom:3px solid var(--home-teal)!important;padding:10px 16px!important;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px #0b29251c}
+.top-brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.top .brand{min-width:0}
+.top .who{font-size:12px!important;color:#d4eeee!important;margin:0;overflow-wrap:anywhere}
+.menu-toggle{width:42px;height:42px;min-width:42px;border-radius:12px!important;background:#244544!important;color:white!important;font-size:21px;padding:0!important;border:1px solid #416764!important}
+.top .actions{gap:7px;flex-wrap:nowrap}
+.top .actions button{white-space:nowrap}
+.wrap{max-width:1180px!important;margin:22px auto!important}
+.heading{align-items:center;margin:8px 0 18px}
+.welcome-kicker{font-size:11px;font-weight:800;letter-spacing:.4px;color:#078f89;margin-bottom:4px}
+.heading h1{font-size:25px!important;font-weight:900;letter-spacing:-.4px;margin:0}
+.heading-note{font-size:12px;color:#718184}
+#message{border-radius:14px!important;padding:11px 14px;margin-bottom:16px}
+#metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important}
+#metrics .metric-card{min-height:92px;padding:13px!important;border:1px solid #dce9e8!important;border-radius:16px!important;box-shadow:0 6px 18px #183c3c0a!important}
+#metrics .metric-icon{width:38px;height:38px;min-width:38px;border-radius:12px;background:#e3f8f6!important;color:#078f89!important;font-size:19px}
+#metrics .klabel{font-size:11px;color:#647779;line-height:1.5}
+#metrics .number{font-size:22px;color:#087f7a!important;font-weight:900}
+#metrics .state{font-size:9px}
+.section{margin-top:22px}
+.section h2{font-size:18px!important;font-weight:900}
+.modules{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.module{border:1px solid #dce9e8!important;border-radius:16px!important;box-shadow:0 6px 20px #183c3c0a!important;min-height:128px;padding:16px!important}
+.module b{font-size:15px!important;font-weight:900}
+.module .section-number{background:#e2f8f6!important;color:#078f89!important}
+.module .module-links a{background:#e5f8f7!important;color:#087f7a!important}
+.module .state-tag{background:#e5f8f7!important;color:#087f7a!important}
+.notice{background:#e5f8f7!important;color:#155c5a!important;border:1px solid #c6eeeb!important}
+.admin-mobile-nav{display:none}
+.admin-drawer{position:fixed;z-index:1002;top:0;right:0;bottom:0;width:min(82vw,340px);padding:18px 14px;background:#fff;box-shadow:-12px 0 34px #102b2b22;transform:translateX(110%);transition:transform .22s ease;overflow:auto}
+.admin-drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 15px;margin-bottom:8px;border-bottom:1px solid #e2eceb;color:#172326}
+.drawer-head b{font-size:17px}
+.drawer-head button{font-size:24px;padding:2px 10px!important;background:#eef6f5!important;color:#172326!important}
+.admin-drawer>a{display:block;padding:12px 10px;margin:4px 0;border-radius:11px;text-decoration:none;color:#26383b!important;font-weight:700;font-size:13px}
+.admin-drawer>a:hover{background:#e5f8f7}
+.drawer-backdrop{display:none;position:fixed;inset:0;z-index:1001;background:#0d2020a3}
+.drawer-backdrop.show{display:block}
+@media(max-width:700px){
+ .top{position:sticky!important;top:0;z-index:1000;min-height:70px;padding:8px 10px!important;gap:8px}
+ .top .brand:before{width:46px!important;height:46px!important;flex-basis:46px!important}
+ .top .who{font-size:10px!important;max-width:180px}
+ .top .actions{gap:5px}
+ .top .actions button{font-size:10px!important;padding:7px 8px!important;min-height:36px!important}
+ .menu-toggle{width:36px;height:36px;min-width:36px}
+ .wrap{width:calc(100% - 22px)!important;margin:13px auto 20px!important}
+ .heading{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+ .heading h1{font-size:20px!important}
+ .heading-note{display:none}
+ #message{font-size:11px!important;margin:10px 0 13px;padding:9px 11px}
+ #metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ #metrics .metric-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:94px;padding:9px!important}
+ #metrics .metric-icon{width:29px;height:29px;min-width:29px;font-size:15px;border-radius:9px}
+ #metrics .klabel{font-size:9px;line-height:1.4}
+ #metrics .number{font-size:18px;margin-top:1px}
+ #metrics .state{font-size:8px}
+ .section{margin-top:18px}
+ .section h2{font-size:16px!important;margin-bottom:10px}
+ .section>.muted{font-size:10px!important;line-height:1.6}
+ .modules{grid-template-columns:1fr!important;gap:8px!important}
+ .module{min-height:0;padding:12px!important;border-radius:14px!important}
+ .module b{font-size:13px!important}
+ .module>span:not(.state-tag){font-size:10px;line-height:1.7}
+ .module .module-links{margin-top:8px;gap:6px}
+ .module .module-links a,.module .module-links .pending{font-size:9px;padding:6px 8px}
+ .module .state-tag{font-size:8px;top:8px;left:8px}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+ .admin-mobile-nav{position:fixed;z-index:999;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #dce8e8;box-shadow:0 -7px 24px #122a2d12;backdrop-filter:blur(14px)}
+ .admin-mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;text-decoration:none;color:#687a7d;font-size:10px;font-weight:800}
+ .admin-mobile-nav a strong{font-size:19px;line-height:1.1}
+ .admin-mobile-nav a.active{color:#079b95}
+ .footer{padding-bottom:10px}
+}
+@media(max-width:360px){#metrics .metric-card{min-height:88px;padding:7px!important}#metrics .klabel{font-size:8px}#metrics .number{font-size:16px}}
+@media(min-width:701px){.menu-toggle{display:none}}
+@media(prefers-reduced-motion:reduce){.admin-drawer{transition:none}}
+
+/* Final reference-aligned admin home layout */
+.home-chart{margin-top:18px!important;padding:17px!important;border-radius:18px!important}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.chart-head h2{margin:0;font-size:18px!important;font-weight:900}
+.chart-subtitle{margin:5px 0 0;font-size:11px;color:#718184;line-height:1.6}
+.chart-legend{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;color:#687a7d}
+.chart-legend i{width:8px;height:8px;border-radius:50%;background:#12b8b0;display:inline-block}
+.sales-chart{min-height:178px;display:flex;align-items:stretch;gap:8px;padding:12px 2px 0;border-bottom:1px solid #dce8e8;background:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,#edf3f3 43px)}
+.chart-column{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.chart-bar-area{height:128px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.chart-bar{width:min(25px,70%);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#12b8b0,#078f89);box-shadow:0 4px 10px #12b8b022}
+.chart-month{font-size:9px;color:#718184;white-space:nowrap;padding-bottom:7px}
+.chart-empty{width:100%;min-height:150px;display:grid;place-items:center;text-align:center;color:#718184;font-size:12px}
+@media(max-width:700px){
+ .top{min-height:68px!important}.wrap{max-width:480px!important;width:calc(100% - 22px)!important;margin:13px auto 22px!important}
+ .heading{display:flex!important;align-items:flex-end!important;margin:8px 2px 14px!important}.heading h1{font-size:20px!important}
+ #metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #metrics .metric-card{min-height:82px!important;display:flex!important;flex-direction:row!important;align-items:center!important;padding:10px!important;gap:8px!important;border-radius:15px!important}
+ #metrics .metric-icon{width:32px!important;height:32px!important;min-width:32px!important}#metrics .number{font-size:19px!important}
+ #metrics .klabel{font-size:10px!important}#metrics .state{font-size:8px!important}
+ .home-chart{margin-top:15px!important;padding:14px!important}.chart-head h2{font-size:16px!important}
+ .sales-chart{min-height:158px;gap:5px}.chart-bar-area{height:112px}.chart-month{font-size:8px}.modules{grid-template-columns:1fr!important}
+}/* Inline fallback for the DEVANTO watermark on the admin home */
+body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover,min(62vw,340px)!important;background-attachment:fixed!important}
+@media(max-width:700px){body{background-position:center center,center 52%!important;background-size:cover,min(76vw,280px)!important}}
+</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30-admin-final"><link rel="stylesheet" href="admin-reference.css?v=2026-12-30-reference-shell">
+<style id="devanto-admin-watermark-final">
+/* Applied after shared stylesheets so the dashboard watermark cannot be reset by a background shorthand. */
+body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(244,248,248,.945),rgba(244,248,248,.945)),url("assets/devanto-logo.webp")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover,min(62vw,340px)!important;background-attachment:fixed!important}
+@media(max-width:700px){body{background-position:center center,center 52%!important;background-size:cover,min(76vw,280px)!important}}
+</style>
 </head>
 <body>
-<header class="top"><div><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">تحديث البيانات</button><button class="danger" id="logout">تسجيل الخروج</button></div></header>
+<header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
 <main class="wrap">
-<div class="heading"><div><h1>لوحة مسؤول النظام</h1><div class="muted" id="today"></div></div><div class="muted">ملخص مباشر من قاعدة بيانات DEVANTO</div></div>
+<div class="heading"><div><div class="welcome-kicker">مساحة الإدارة</div><h1>مرحبًا بك في DEVANTO</h1><div class="muted" id="today"></div></div><div class="heading-note">نظرة عامة على أداء النظام وحركة العمل</div></div>
 <div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب وتحميل الملخص...</div>
 <section class="grid" id="metrics" aria-live="polite">
 <div class="card metric-card"><span class="metric-icon">👥</span><div class="metric-info"><div class="klabel">العملاء</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">🧾</span><div class="metric-info"><div class="klabel">فواتير البيع</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💳</span><div class="metric-info"><div class="klabel">عمليات التحصيل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📍</span><div class="metric-info"><div class="klabel">الزيارات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📦</span><div class="metric-info"><div class="klabel">طلبات التحميل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">↩️</span><div class="metric-info"><div class="klabel">المرتجعات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⏳</span><div class="metric-info"><div class="klabel">تحصيلات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⌛</span><div class="metric-info"><div class="klabel">مرتجعات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💰</span><div class="metric-info"><div class="klabel">طلبات صرف العمولات</div><div class="number">—</div></div></div>
 </section>
-<section class="section"><h2>أقسام لوحة الأدمن · 10 أقسام رئيسية</h2><div class="muted" style="margin:-4px 0 13px">الأقسام المعروضة تجمع الوظائف المرتبطة، مع إبقاء كل وظيفة في صفحة فرعية مستقلة.</div><div class="modules">
-<div class="module"><span class="state-tag">الرئيسية</span><b><span class="section-number">1</span>مركز المعلومات والمتابعة</b><span>المؤشرات الرئيسية والتقارير والإحصائيات والتنبيهات ومتابعة حركة العمل.</span><div class="module-links"><span class="pending">المؤشرات المباشرة بالأعلى</span><span class="pending">التقارير والتنبيهات قيد التجهيز</span></div></div>
+<section class="home-chart card" aria-labelledby="salesChartTitle"><div class="chart-head"><div><div class="welcome-kicker">أداء النشاط</div><h2 id="salesChartTitle">حركة المبيعات</h2><p class="chart-subtitle">إجمالي الفواتير الصادرة خلال آخر 6 أشهر · بيانات فعلية من Supabase</p></div><span class="chart-legend"><i></i> المبيعات</span></div><div id="salesChart" class="sales-chart" aria-live="polite"><div class="chart-empty">جارٍ تحميل حركة المبيعات...</div></div></section>
+<section class="section" id="admin-sections"><h2>أقسام لوحة الأدمن · 10 أقسام رئيسية</h2><div class="muted" style="margin:-4px 0 13px">الأقسام المعروضة تجمع الوظائف المرتبطة، مع إبقاء كل وظيفة في صفحة فرعية مستقلة.</div><div class="modules">
+<div class="module"><span class="state-tag">الرئيسية</span><b><span class="section-number">1</span>مركز المعلومات والمتابعة</b><span>المؤشرات الرئيسية والتقارير والإحصائيات والتنبيهات ومتابعة حركة العمل.</span><div class="module-links"><span class="pending">المؤشرات المباشرة بالأعلى</span><a href="./commissions.html#salesReport">التقارير والإحصائيات</a><span class="pending">التنبيهات قيد التجهيز</span></div></div>
 <div class="module"><span class="state-tag">صفحات متاحة</span><b><span class="section-number">2</span>إدارة العملاء والحسابات</b><span>بيانات العملاء والزيارات والتحصيلات والمديونيات ووعود السداد وكشف الحساب.</span><div class="module-links"><a href="./customers-admin.html">إدارة العملاء</a><a href="./visit-sales.html">الزيارات والبيع</a><a href="./sales.html">التحصيلات والمبيعات</a></div></div>
 <a class="module" href="./models.html" style="text-decoration:none;color:inherit;display:block"><b><span class="section-number">3</span>إدارة الموديلات</b><span>إضافة الموديلات وتعديلها وعرضها وإدارة تنويعات الألوان والمقاسات.</span><div class="module-links"><span>فتح إدارة الموديلات ←</span></div></a>
 <a class="module" href="./catalog-admin.html" style="text-decoration:none;color:inherit;display:block"><span class="state-tag">واجهة الإدارة</span><b><span class="section-number">4</span>إدارة الكتالوج</b><span>إنشاء الكتالوجات الرقمية واختيار الموديلات ومتابعة الروابط وطلبات الاهتمام والإحصائيات.</span><div class="module-links"><span>فتح إدارة الكتالوج ←</span></div></a>
@@ -51,6 +208,13 @@ a.module:hover{transform:translateY(-2px);box-shadow:0 9px 22px #14213d16}
 <a class="module" href="./returns.html" style="text-decoration:none;color:inherit;display:block"><b><span class="section-number">9</span>المرتجعات والتسويات</b><span>مراجعة المرتجعات وفروق الجرد والعجز والزيادة واعتماد التسويات.</span><div class="module-links"><span>فتح المرتجعات والتسويات ←</span></div></a>
 <div class="module"><b><span class="section-number">10</span>إدارة النظام والصلاحيات</b><span>المستخدمون والأدوار والصلاحيات وسجل الأمان والمراجعة.</span><div class="module-links"><a href="./users.html">المستخدمون والصلاحيات</a><a href="./audit.html">سجل المراجعة</a></div></div>
 </div></section>
+<nav class="admin-mobile-nav" aria-label="التنقل الرئيسي للأدمن">
+<a class="active" href="./admin.html"><strong>⌂</strong>الرئيسية</a>
+<a href="./commissions.html#salesReport"><strong>▤</strong>التقارير</a>
+<a href="#message"><strong>♢</strong>التنبيهات</a>
+<a href="./users.html"><strong>⚙</strong>الإعدادات</a>
+</nav>
+<aside class="admin-drawer" id="adminDrawer" aria-label="أقسام لوحة الأدمن"><div class="drawer-head"><b>أقسام DEVANTO</b><button id="closeDrawer" aria-label="إغلاق القائمة">×</button></div><a href="./admin.html">الرئيسية ومركز المتابعة</a><a href="./customers-admin.html">العملاء والحسابات</a><a href="./models.html">إدارة الموديلات</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./pricing-admin.html">الأسعار والخصومات</a><a href="./sales.html">إدارة المبيعات</a><a href="./commissions.html">إدارة العمولات</a><a href="./warehouse-admin.html">المخزون والتوزيع</a><a href="./returns.html">المرتجعات والتسويات</a><a href="./users.html">النظام والصلاحيات</a></aside><div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="footer">DEVANTO — لوحة مسؤول النظام · صلاحيات القراءة محكومة بسياسات Supabase RLS</div>
 </main>
 <script>
@@ -59,6 +223,21 @@ const message=document.getElementById("message"),metrics=document.getElementById
 const defs=[["العملاء","customers","👥",null,"./customers-admin.html"],["فواتير البيع","invoices","🧾",null,"./sales.html"],["عمليات التحصيل","collections","💳",null,"./sales.html"],["الزيارات","visits","📍",null,"./visit-sales.html"],["طلبات التحميل","loading_requests","📦",null,"./warehouse-admin.html"],["المرتجعات","returns","↩️",null,"./returns.html"],["تحصيلات معلّقة","collections","⏳","pending","./sales.html"],["مرتجعات معلّقة","returns","⌛","pending","./returns.html"],["طلبات صرف العمولات","commission_payouts","💰",null,"./commissions.html"]];
 function showMessage(t,error=false){message.textContent=t;message.className=error?"notice error":"notice"}
 async function countRows(table,status){let q=client.from(table).select("id",{count:"exact",head:true});if(status)q=q.eq("status",status);const {count,error}=await q;if(error)throw new Error(table+": "+error.message);return count??0;}
+async function loadSalesChart(){
+ const host=document.getElementById("salesChart");
+ try{
+  const since=new Date();since.setMonth(since.getMonth()-5);since.setDate(1);since.setHours(0,0,0,0);
+  const {data,error}=await client.from("invoices").select("total,status,created_at").eq("status","issued").gte("created_at",since.toISOString()).order("created_at",{ascending:true});
+  if(error)throw error;
+  const names=new Intl.DateTimeFormat("ar-EG",{month:"short",timeZone:"Africa/Cairo"});
+  const buckets=[];
+  for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setHours(0,0,0,0);d.setMonth(d.getMonth()-i);buckets.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:names.format(d),total:0});}
+  const byKey=new Map(buckets.map(x=>[x.key,x]));
+  (data||[]).forEach(row=>{const d=new Date(row.created_at);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(byKey.has(key))byKey.get(key).total+=Number(row.total||0);});
+  const max=Math.max(1,...buckets.map(x=>x.total));
+  host.innerHTML=buckets.map(x=>'<div class="chart-column"><div class="chart-bar-area" title="'+x.total.toLocaleString("en-US",{maximumFractionDigits:0})+' EGP"><div class="chart-bar" style="height:'+Math.max(3,Math.round(x.total/max*100))+'%"></div></div><div class="chart-month">'+x.label+'</div></div>').join("");
+ }catch(error){host.innerHTML='<div class="chart-empty">تعذر تحميل الرسم البياني حاليًا. يمكنك تحديث الصفحة للمحاولة مرة أخرى.</div>';console.warn("Sales chart unavailable",error);}
+}
 async function loadDashboard(){
  const refresh=document.getElementById("refresh");
  const originalRefreshText="تحديث البيانات";
@@ -77,7 +256,8 @@ async function loadDashboard(){
   document.getElementById("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
   const values=await Promise.all(defs.map(x=>countRows(x[1],x[3])));
   metrics.innerHTML=defs.map((x,i)=>'<a class="card metric-card metric-link" href="'+x[4]+'" aria-label="فتح '+x[0]+'"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة · فتح القسم ←</div></div></a>').join("");
-  showMessage("تم تحديث المؤشرات بنجاح. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
+  await loadSalesChart();
+  showMessage("تم تحديث المؤشرات وحركة المبيعات. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
   refreshSucceeded=true;
  }catch(err){showMessage("تعذر تحميل بعض بيانات الملخص: "+(err.message||"خطأ غير معروف"),true);}
  finally{
@@ -92,7 +272,14 @@ async function loadDashboard(){
   }
  }
 }
+const drawer=document.getElementById("adminDrawer"),backdrop=document.getElementById("drawerBackdrop");
+function openDrawer(){drawer.classList.add("open");backdrop.classList.add("show");}
+function closeDrawer(){drawer.classList.remove("open");backdrop.classList.remove("show");}
+document.getElementById("menuToggle").addEventListener("click",openDrawer);
+document.getElementById("closeDrawer").addEventListener("click",closeDrawer);
+backdrop.addEventListener("click",closeDrawer);
+drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer));
 document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 loadDashboard();
-</script></body></html>
+</script><script src="admin-reference.js?v=2026-12-30-reference-shell"></script></body></html>

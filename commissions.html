@@ -1,9 +1,9 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b25"><title>DEVANTO | العمولات والتقارير</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#17352c;font-family:Tahoma,Arial,sans-serif}.top{background:#102b25;color:white;padding:18px 20px}.brand{font-size:22px;font-weight:bold}.who{font-size:13px;color:#d2e2d9;margin-top:6px}.wrap{max-width:1150px;margin:22px auto;padding:0 14px}.back,button{display:inline-block;border:0;border-radius:10px;padding:10px 14px;background:#176b4e;color:white;font-weight:bold;text-decoration:none;cursor:pointer}.back{margin-bottom:14px}.muted-btn{background:#52665c}.notice{padding:12px;border-radius:10px;background:#e8f1ec;color:#28533f;line-height:1.7;font-size:13px;margin:12px 0}.error{background:#fff0ef;color:#9a3029}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card,.panel{background:#fff;border:1px solid #e0e8e3;border-radius:14px;padding:16px;margin:14px 0}.metric{font-size:25px;font-weight:bold;color:#176b4e;margin-top:8px}.muted{font-size:12px;color:#718078}.panel h2{font-size:17px;margin:0 0 12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px;font-size:13px}td,th{text-align:right;padding:10px;border-bottom:1px solid #e8eeea;vertical-align:top}th{color:#62736a}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#dfe9e3;color:#17352c}.tabs button.active{background:#176b4e;color:white}.section{display:none}.section.active{display:block}select,input{font:inherit;border:1px solid #ccd8d1;border-radius:9px;padding:9px;margin:5px}
-</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30">
+</style><link rel="stylesheet" href="devanto-brand.css?v=2026-12-30-admin-final"><link rel="stylesheet" href="admin-reference.css?v=2026-12-30-reference-shell">
 </head><body><header class="top"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></header><main class="wrap"><a class="back" href="./admin.html">العودة للوحة الأدمن</a><div id="message" class="notice">جارٍ التحقق من الصلاحيات...</div><div class="grid" id="metrics"></div>
-<div class="tabs"><button class="active" data-tab="commissions">العمولات</button><button data-tab="salesReport">تقرير المبيعات</button><button data-tab="collectionReport">تقرير التحصيل</button></div>
+<div class="tabs"><button class="active" data-tab="commissions">العمولات</button><button data-tab="salesReport">المبيعات</button><button data-tab="collectionReport">التحصيلات</button><button data-tab="customersReport">العملاء</button></div>
 <section id="commissions" class="section active panel"><h2>الاستحقاقات وطلبات الصرف</h2><div class="notice">يمكن للأدمن وصاحب المصنع تسجيل قواعد نسبة العمولة. اعتماد طلب الصرف وتنفيذ الدفع يظلان بصلاحية صاحب المصنع.</div><div class="card"><h3>تسجيل نسبة عمولة جديدة</h3><div class="muted">لن تُحفظ أي نسبة إلا بعد إدخالها والضغط على الحفظ. يجب تحديد تاريخ السريان وسبب التعديل.</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px"><div><label>نسبة العمولة (%)</label><input id="commissionRate" type="number" min="0" max="100" step="0.01" placeholder="أدخل النسبة يدويًا"></div><div><label>تاريخ السريان</label><input id="commissionFrom" type="date"></div><div><label>سبب التعديل</label><input id="commissionReason" type="text" placeholder="سبب واضح لتحديد النسبة"></div></div><button id="saveCommissionRate" type="button">حفظ نسبة العمولة</button><div id="commissionRateMessage" class="muted"></div></div>
 <div class="card"><h3>إدارة مستهدفات التحصيل للمندوبين</h3><div class="muted">الأدمن يستطيع تحديد المستهدفات اليومية والأسبوعية والشهرية مع تاريخ سريان وسبب، مع الاحتفاظ بسجل الإصدارات السابقة.</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px">
@@ -15,8 +15,8 @@
 <div><label>سبب التعديل</label><input id="targetReason" type="text" placeholder="سبب واضح للتعديل"></div>
 </div><button id="saveTargets" type="button">حفظ المستهدفات</button><div id="targetMessage" class="muted"></div>
 <h3 style="margin-top:18px">سجل مستهدفات المندوبين</h3><div id="targetHistory" class="tablewrap"></div></div><h3>قواعد العمولة</h3><div id="rules" class="tablewrap"></div><h3 style="margin-top:18px">استحقاقات المندوبين</h3><div id="accruals" class="tablewrap"></div><h3 style="margin-top:18px">طلبات الصرف</h3><div id="payouts" class="tablewrap"></div><h3 style="margin-top:18px">عكس العمولة بسبب رد المبالغ</h3><div id="reversals" class="tablewrap"></div></section>
-<section id="salesReport" class="section panel"><h2>تقرير أداء المبيعات</h2><div><label>الفترة</label><select id="salesPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="salesDate"><button id="loadSales">عرض التقرير</button></div><div id="salesRows" class="tablewrap"></div></section>
-<section id="collectionReport" class="section panel"><h2>تقرير التحصيل وأداء المندوبين</h2><div><label>الفترة</label><select id="collectionPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="collectionDate"><button id="loadCollection">عرض التقرير</button></div><div id="collectionRows" class="tablewrap"></div></section>
+<section id="salesReport" class="section panel"><h2>تقرير أداء المبيعات</h2><div class="report-filters"><label for="salesPeriod">الفترة</label><select id="salesPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="salesDate"><button id="loadSales">عرض التقرير</button></div><div class="report-visual-grid"><article class="report-visual-card"><h3>اتجاه المبيعات خلال 6 أشهر</h3><div id="salesMonthlyChart" aria-live="polite"><div class="report-empty">جارٍ تحميل الاتجاه الشهري...</div></div></article><article class="report-visual-card"><h3>توزيع صافي المبيعات حسب المندوب</h3><div id="salesDistributionChart" aria-live="polite"><div class="report-empty">جارٍ تحميل التوزيع...</div></div></article></div><div id="salesRows" class="tablewrap"></div></section>
+<section id="collectionReport" class="section panel"><h2>تقرير التحصيل وأداء المندوبين</h2><div><label>الفترة</label><select id="collectionPeriod"><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="monthly" selected>شهري</option></select><input type="date" id="collectionDate"><button id="loadCollection">عرض التقرير</button></div><div id="collectionRows" class="tablewrap"></div></section><section id="customersReport" class="section panel"><h2>تقرير العملاء</h2><div class="report-filters"><label for="customerStatusFilter">حالة العميل</label><select id="customerStatusFilter"><option value="">كل الحالات</option><option value="active">نشط</option><option value="inactive">غير نشط</option></select><input id="customerSearch" type="search" placeholder="ابحث باسم العميل أو الكود أو الهاتف"><button id="loadCustomersReport" type="button">عرض التقرير</button></div><div id="customerMetrics" class="customer-report-metrics"></div><div id="customerRows" class="tablewrap"></div></section>
 </main><script>
 const db=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC"),$=id=>document.getElementById(id);
 const say=(s,e=false)=>{$("message").textContent=s;$("message").className=e?"notice error":"notice";};
@@ -25,6 +25,8 @@ const money=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maxi
 const dateFmt=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-US",{year:"numeric",month:"2-digit",day:"2-digit"}):"—";
 const dt=s=>s?new Date(s).toLocaleString("en-US",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}):"—";
 function table(h,rows){return '<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.join(""):'<tr><td colspan="'+h.length+'">لا توجد سجلات.</td></tr>')+'</tbody></table>';}
+function reportBars(rows,valueKey,labelKey){if(!rows||!rows.length)return '<div class="report-empty">لا توجد بيانات للرسم في الفترة المحددة.</div>';const max=Math.max(1,...rows.map(x=>Number(x[valueKey]||0)));return '<div class="report-bars">'+rows.map(x=>'<div class="report-bar-row"><span class="report-bar-label">'+esc(x[labelKey]||"غير محدد")+'</span><div class="report-bar-track"><i style="width:'+Math.max(2,Math.round(Number(x[valueKey]||0)/max*100))+'%"></i></div><b>'+money(x[valueKey])+'</b></div>').join('')+'</div>';}
+
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
 async function fetchAllRows(query){const rows=[];for(let from=0;;from+=1000){const {data,error}=await query.range(from,from+999);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;}return {data:rows,error:null};}
 function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
@@ -81,8 +83,57 @@ async function loadTargets(){
  $("targetFrom").value=today();
  $("targetHistory").innerHTML=table(["المندوب","يومي","أسبوعي","شهري","من تاريخ","حتى تاريخ","السبب"],(targetResult.data||[]).map(x=>'<tr><td>'+esc(byId.get(x.rep_user_id)||x.rep_user_id)+'</td><td>'+money(x.daily_target)+'</td><td>'+money(x.weekly_target)+'</td><td>'+money(x.monthly_target)+'</td><td>'+dateFmt(x.effective_from)+'</td><td>'+(x.effective_to?dateFmt(x.effective_to):"ساري")+'</td><td>'+esc(x.reason)+'</td></tr>'));
 }
-async function loadSales(){try{const data=await rpc("get_sales_performance_report",{p_period_type:$("salesPeriod").value,p_anchor_date:$("salesDate").value||today(),p_rep_user_id:null});$("salesRows").innerHTML=table(["المندوب","عدد الفواتير","إجمالي المبيعات","المرتجعات المقبولة","صافي المبيعات","الترتيب"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+Number(x.issued_invoice_count)+'</td><td>'+money(x.gross_sales)+'</td><td>'+money(x.approved_return_amount)+'</td><td>'+money(x.net_sales)+'</td><td>'+Number(x.rep_rank)+'</td></tr>'));}catch(e){$("salesRows").textContent=e.message;}}
-async function loadCollection(){try{const data=await rpc("get_customer_collection_report",{p_period_type:$("collectionPeriod").value,p_anchor_date:$("collectionDate").value||today(),p_rep_user_id:null});$("collectionRows").innerHTML=table(["المندوب","المستهدف","المسجل","المؤكد","المعلق","نقدي","تحويل بنكي","محفظة","InstaPay","نسبة الإنجاز","وعود مكسورة"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+money(x.target_amount)+'</td><td>'+money(x.recorded_amount)+'</td><td>'+money(x.confirmed_amount)+'</td><td>'+money(x.pending_handover_amount)+'</td><td>'+money(x.cash_amount)+'</td><td>'+money(x.bank_transfer_amount)+'</td><td>'+money(x.mobile_wallet_amount)+'</td><td>'+money(x.instapay_amount)+'</td><td>'+ (x.achievement_percent==null?"—":Number(x.achievement_percent).toFixed(1)+"%")+'</td><td>'+Number(x.broken_promises_count||0)+' · '+money(x.broken_promises_amount)+'</td></tr>'));}catch(e){$("collectionRows").textContent=e.message;}}
+function reportDonut(rows,valueKey,labelKey){
+ const values=(rows||[]).map(x=>({label:String(x[labelKey]||"غير محدد"),value:Number(x[valueKey]||0)})).filter(x=>x.value>0);
+ const total=values.reduce((s,x)=>s+x.value,0);
+ if(!values.length||!total)return '<div class="report-empty">لا توجد بيانات موجبة لعرض التوزيع.</div>';
+ const palette=["#12b8b0","#087f86","#6bc9c2","#315e68","#9bded9","#527f87","#b7e8e4","#24464e"];
+ let cursor=0;const stops=values.map((x,i)=>{const start=cursor;cursor+=x.value/total*100;return palette[i%palette.length]+" "+start.toFixed(2)+"% "+cursor.toFixed(2)+"%";}).join(",");
+ return '<div class="report-donut-layout"><div class="report-donut" style="background:conic-gradient('+stops+')"><span><b>'+money(total)+'</b><small>صافي المبيعات</small></span></div><ul class="report-donut-legend">'+values.map((x,i)=>'<li><i style="background:'+palette[i%palette.length]+'"></i><span>'+esc(x.label)+'</span><b>'+money(x.value)+'</b></li>').join("")+'</ul></div>';
+}
+async function loadSales(){
+ try{
+  const data=await rpc("get_sales_performance_report",{p_period_type:$("salesPeriod").value,p_anchor_date:$("salesDate").value||today(),p_rep_user_id:null});
+  $("salesRows").innerHTML=table(["المندوب","عدد الفواتير","إجمالي المبيعات","المرتجعات المقبولة","صافي المبيعات","الترتيب"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+Number(x.issued_invoice_count)+'</td><td>'+money(x.gross_sales)+'</td><td>'+money(x.approved_return_amount)+'</td><td>'+money(x.net_sales)+'</td><td>'+Number(x.rep_rank)+'</td></tr>'));
+  $("salesRows").insertAdjacentHTML("afterbegin",'<h3 class="report-chart-title">صافي المبيعات حسب المندوب</h3>'+reportBars(data,"net_sales","rep_email"));
+  $("salesDistributionChart").innerHTML=reportDonut(data,"net_sales","rep_email");
+  const anchor=new Date(($("salesDate").value||today())+"T12:00:00");
+  const months=Array.from({length:6},(_,i)=>{const d=new Date(anchor.getFullYear(),anchor.getMonth()-5+i,1);return {key:new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10),label:d.toLocaleDateString("ar-EG",{month:"short",year:"2-digit"})};});
+  const trend=await Promise.all(months.map(async m=>{const rows=await rpc("get_sales_performance_report",{p_period_type:"monthly",p_anchor_date:m.key,p_rep_user_id:null});return {month:m.label,total:(rows||[]).reduce((sum,row)=>sum+Number(row.net_sales||0),0)};}));
+  const max=Math.max(1,...trend.map(x=>x.total));
+  $("salesMonthlyChart").innerHTML='<div class="report-month-bars">'+trend.map(x=>'<div class="report-month-item"><div class="report-month-value">'+money(x.total)+'</div><div class="report-month-track"><i style="height:'+Math.max(2,Math.round(x.total/max*100))+'%"></i></div><b>'+esc(x.month)+'</b></div>').join("")+'</div>';
+ }catch(e){
+  $("salesRows").textContent=e.message||"تعذر تحميل تقرير المبيعات.";
+  $("salesMonthlyChart").innerHTML='<div class="report-empty">تعذر تحميل الاتجاه الشهري: '+esc(e.message||"خطأ غير معروف")+'</div>';
+  $("salesDistributionChart").innerHTML='<div class="report-empty">تعذر تحميل التوزيع: '+esc(e.message||"خطأ غير معروف")+'</div>';
+ }
+}
+async function loadCollection(){try{const data=await rpc("get_customer_collection_report",{p_period_type:$("collectionPeriod").value,p_anchor_date:$("collectionDate").value||today(),p_rep_user_id:null});$("collectionRows").innerHTML=table(["المندوب","المستهدف","المسجل","المؤكد","المعلق","نقدي","تحويل بنكي","محفظة","InstaPay","نسبة الإنجاز","وعود مكسورة"],(data||[]).map(x=>'<tr><td>'+esc(x.rep_email)+'</td><td>'+money(x.target_amount)+'</td><td>'+money(x.recorded_amount)+'</td><td>'+money(x.confirmed_amount)+'</td><td>'+money(x.pending_handover_amount)+'</td><td>'+money(x.cash_amount)+'</td><td>'+money(x.bank_transfer_amount)+'</td><td>'+money(x.mobile_wallet_amount)+'</td><td>'+money(x.instapay_amount)+'</td><td>'+ (x.achievement_percent==null?"—":Number(x.achievement_percent).toFixed(1)+"%")+'</td><td>'+Number(x.broken_promises_count||0)+' · '+money(x.broken_promises_amount)+'</td></tr>'));$("collectionRows").insertAdjacentHTML("afterbegin",'<h3 class="report-chart-title">التحصيل المؤكد حسب المندوب</h3>'+reportBars(data,"confirmed_amount","rep_email"));}catch(e){$("collectionRows").textContent=e.message;}}
+let customerReportCache=[];
+function renderCustomersReport(){
+ const search=$("customerSearch").value.trim().toLowerCase(),status=$("customerStatusFilter").value;
+ const rows=customerReportCache.filter(x=>{
+  const hay=[x.customer_code,x.name,x.phone].join(" ").toLowerCase();
+  return (!status||String(x.status||"")===status)&&(!search||hay.includes(search));
+ });
+ const active=customerReportCache.filter(x=>x.status==="active").length;
+ const inactive=customerReportCache.length-active;
+ $("customerMetrics").innerHTML=[["إجمالي العملاء",customerReportCache.length],["عملاء نشطون",active],["غير نشطين",inactive]].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="metric">'+x[1]+'</div></div>').join("");
+ $("customerRows").innerHTML=table(["كود العميل","اسم العميل","الهاتف","الحالة","الرصيد الافتتاحي"],rows.map(x=>{
+  const statusLabel=x.status==="active"?"نشط":x.status==="inactive"?"غير نشط":esc(x.status||"غير محدد");
+  return '<tr><td>'+esc(x.customer_code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.phone)+'</td><td>'+statusLabel+'</td><td>'+money(x.opening_balance)+'</td></tr>';
+ }));
+}
+async function loadCustomersReport(){
+ $("customerRows").textContent="جارٍ تحميل بيانات العملاء...";
+ try{
+  const result=await fetchAllRows(db.from("customers").select("id,customer_code,name,phone,status,opening_balance").order("name",{ascending:true}));
+  if(result.error)throw result.error;
+  customerReportCache=result.data||[];
+  renderCustomersReport();
+ }catch(e){$("customerRows").textContent=e.message||"تعذر تحميل تقرير العملاء.";}
+}
+
 $("saveTargets").addEventListener("click",async()=>{
  const rep=$("targetRep").value,d=Number($("targetDaily").value),w=Number($("targetWeekly").value),m=Number($("targetMonthly").value),from=$("targetFrom").value,reason=$("targetReason").value.trim();
  if(!rep||!from||!reason||![d,w,m].every(Number.isFinite)||[d,w,m].some(x=>x<0)||(d===0&&w===0&&m===0)){ $("targetMessage").textContent="راجع المندوب والمبالغ وتاريخ السريان والسبب؛ يجب أن يكون مستهدف واحد على الأقل أكبر من صفر.";return;}
@@ -91,6 +142,19 @@ $("saveTargets").addEventListener("click",async()=>{
  catch(e){$("targetMessage").textContent=e.message||"تعذر حفظ المستهدفات.";}
  finally{b.disabled=false;}
 });
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));
+ document.body.classList.toggle("report-mode",b.dataset.tab!=="commissions");
+ if(b.dataset.tab==="customersReport")loadCustomersReport();
+}));
+$("customerStatusFilter").addEventListener("change",renderCustomersReport);
+$("customerSearch").addEventListener("input",renderCustomersReport);
+$("loadCustomersReport").addEventListener("click",loadCustomersReport);
+if(["#salesReport","#collectionReport","#customersReport"].includes(location.hash)){
+ document.querySelector('[data-tab="'+location.hash.slice(1)+'"]')?.click();
+}else if(location.hash==="#commissions"){
+ document.querySelector('[data-tab="commissions"]')?.click();
+}
 $("loadSales").addEventListener("click",loadSales);$("loadCollection").addEventListener("click",loadCollection);$("saveCommissionRate").addEventListener("click",saveCommissionRate);$("commissionFrom").value=today();load();
-</script></body></html>
+</script><nav class="dv-admin-mobile-nav" aria-label="التنقل السريع للأدمن"><a href="./admin.html"><strong>⌂</strong>الرئيسية</a><a href="./customers-admin.html"><strong>♙</strong>العملاء</a><a href="./sales.html"><strong>▤</strong>المبيعات</a><a href="./warehouse-admin.html"><strong>▦</strong>المخازن</a><a href="./admin.html#admin-sections"><strong>☰</strong>الأقسام</a></nav><script>(function(){var p=location.pathname.split('/').pop()||'admin.html';var map={'customers-admin.html':'customers-admin.html','customers-list.html':'customers-admin.html','customer.html':'customers-admin.html','customer-create.html':'customers-admin.html','sales.html':'sales.html','sales-orders.html':'sales.html','visit-sales.html':'sales.html','admin-visits.html':'sales.html','warehouse-admin.html':'warehouse-admin.html','returns.html':'warehouse-admin.html'};var target=map[p]||p;document.querySelectorAll('.dv-admin-mobile-nav a').forEach(function(a){if(a.getAttribute('href').split('#')[0].replace('./','')===target)a.classList.add('active')})})();</script><script src="admin-reference.js?v=2026-12-30-reference-shell"></script></body></html>
