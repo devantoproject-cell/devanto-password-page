@@ -1115,3 +1115,32 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
   }
   body:has(.tiles) .tile{min-height:146px!important}
 }
+
+
+/* Visual review correction: remove artificial blank viewport height on short pages. */
+@media(max-width:700px){
+  body:has(.choices) main.wrap{
+    min-height:0!important;height:auto!important;
+    padding-bottom:12px!important;
+  }
+  body:has(.choices) main.wrap>.panel{
+    min-height:0!important;height:auto!important;
+    justify-content:flex-start!important;
+    padding:18px 16px 20px!important;
+  }
+  body:has(.choices) .choices{
+    margin-top:18px!important;gap:12px!important;
+  }
+  body:has(.choices) .choice{min-height:132px!important}
+  body:has(.tiles) main.wrap{
+    min-height:0!important;height:auto!important;
+    padding-bottom:12px!important;
+  }
+  body:has(.tiles) .tiles{
+    min-height:0!important;height:auto!important;
+    align-content:stretch!important;
+    gap:12px!important;padding-bottom:0!important;
+  }
+  body:has(.tiles) .tile{min-height:132px!important}
+  body:has(.tiles) .footer{margin-top:18px!important}
+}
