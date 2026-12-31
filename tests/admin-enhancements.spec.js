@@ -46,6 +46,15 @@ async function mockAdminSession(page) {
   }));
 
   await page.route(project + "/rest/v1/**", async route => {
+    const cors = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET,OPTIONS",
+      "access-control-allow-headers": "apikey,authorization,prefer,range",
+      "access-control-expose-headers": "content-range"
+    };
+    if (route.request().method() === "OPTIONS") {
+      return route.fulfill({ status: 204, headers: cors, body: "" });
+    }
     const url = new URL(route.request().url());
     const table = url.pathname.split("/").pop();
     const rows = {
@@ -54,12 +63,12 @@ async function mockAdminSession(page) {
       product_models: [{ id: "model-1", model_name: "موديل تجريبي", model_code: "M-001" }]
     };
     if (["customers", "invoices", "product_models"].includes(table)) {
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rows[table]) });
+      return route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(rows[table]) });
     }
     return route.fulfill({
       status: 200,
       contentType: "application/json",
-      headers: { "content-range": "0-0/3" },
+      headers: { ...cors, "content-range": "0-0/3" },
       body: "[]"
     });
   });
