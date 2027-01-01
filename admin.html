@@ -189,7 +189,7 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 </style>
 </head>
 <body>
-<header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div><div class="who" id="identity">جارٍ التحقق من الجلسة...</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
+<header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
 <main class="wrap">
 <div class="heading"><div><div class="welcome-kicker">مساحة الإدارة</div><h1>مرحبًا بك في DEVANTO</h1><div class="muted" id="today"></div></div><div class="heading-note">نظرة عامة على أداء النظام وحركة العمل</div></div>
 <div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب وتحميل الملخص...</div>
@@ -253,7 +253,6 @@ async function loadDashboard(){
   if(userError||!user){showMessage("انتهت الجلسة. برجاء تسجيل الدخول مرة أخرى.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),900);return;}
   const {data:profile,error:profileError}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
   if(profileError||!profile||profile.role!=="admin"||profile.is_active!==true||profile.is_deleted===true){showMessage("هذا القسم مخصص لمسؤول النظام النشط فقط. سيتم إعادتك لصفحة الدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1300);return;}
-  document.getElementById("identity").textContent="مسؤول النظام · "+(user.email||"");
   document.getElementById("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
   const values=await Promise.all(defs.map(x=>countRows(x[1],x[3])));
   metrics.innerHTML=defs.map((x,i)=>'<a class="card metric-card metric-link" href="'+x[4]+'" aria-label="فتح '+x[0]+'"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة · فتح القسم ←</div></div></a>').join("");
