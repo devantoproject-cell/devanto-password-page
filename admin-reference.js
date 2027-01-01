@@ -12,7 +12,8 @@
   ["♧","7. إدارة العمولات","./commissions.html",["commissions.html"]],
   ["▦","8. إدارة المخزون والتوزيع","./warehouse-admin.html",["warehouse-admin.html"]],
   ["↩","9. المرتجعات والتسويات","./returns.html",["returns.html"]],
-  ["⚙","10. إدارة النظام والصلاحيات","./users.html",["users.html","audit.html"]]
+  ["⚙","10. إدارة النظام والصلاحيات","./users.html",["users.html","audit.html"]],
+  ["⚙","الإعدادات العامة","./admin-settings.html",["admin-settings.html"]]
  ];
  var nav=document.querySelector(".dv-admin-bottom-nav");
  if(!nav){
@@ -56,6 +57,10 @@
  /* The representative sales visit page is shared; productivity tools are admin-only. */
  if(path!=="visit-sales.html"&&!document.querySelector("script[data-devanto-enhancements]")){
   var featureScript=document.createElement("script");featureScript.src="./admin-enhancements.js?v=2026-12-31-final-fix-1";featureScript.async=false;featureScript.dataset.devantoEnhancements="true";document.body.appendChild(featureScript);
+ }
+ /* Load the saved Arabic/English preference across every admin section. */
+ if(!document.querySelector("script[data-devanto-i18n]")){
+  var localeScript=document.createElement("script");localeScript.src="./admin-i18n.js?v=2027-01-01-settings";localeScript.async=false;localeScript.dataset.devantoI18n="true";document.head.appendChild(localeScript);
  }
  /* Final UI-only normalization: English numerals and private header identity. */
  (function(){
