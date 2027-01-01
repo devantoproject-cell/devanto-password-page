@@ -91,3 +91,14 @@ td,th{border-bottom:1px solid #e8eff2!important}
  .priceform{min-width:720px!important}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Replace the chess-pawn welcome decoration with the official DEVANTO mark. */
+.heading:after{
+ content:""!important;
+ background:rgba(255,255,255,.16) url("assets/devanto-logo.webp") center/78% auto no-repeat!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+ font-size:0!important;color:transparent!important;
+}
+@media(max-width:700px){
+ .heading:after{width:48px!important;height:48px!important;background-size:80% auto!important}
+}
