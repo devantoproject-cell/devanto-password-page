@@ -189,7 +189,7 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 </style>
 </head>
 <body>
-<header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
+<header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام" aria-expanded="false">☰</button><div class="top-brand"><div class="brand">DEVANTO</div></div></header>
 <main class="wrap">
 <div class="heading"><div><div class="welcome-kicker">مساحة الإدارة</div><h1>مرحبًا بك في DEVANTO</h1><div class="muted" id="today"></div></div><div class="heading-note">نظرة عامة على أداء النظام وحركة العمل</div></div>
 <section class="grid" id="metrics" aria-live="polite">
@@ -214,7 +214,7 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 <a href="#salesChart"><strong>▥</strong>المبيعات</a>
 <a href="./users.html"><strong>⚙</strong>الإعدادات</a>
 </nav>
-<aside class="admin-drawer" id="adminDrawer" aria-label="أقسام لوحة الأدمن"><div class="drawer-head"><b>أقسام DEVANTO</b><button id="closeDrawer" aria-label="إغلاق القائمة">×</button></div><a href="./admin.html">الرئيسية ومركز المتابعة</a><a href="./customers-admin.html">العملاء والحسابات</a><a href="./models.html">إدارة الموديلات</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./pricing-admin.html">الأسعار والخصومات</a><a href="./sales.html">إدارة المبيعات</a><a href="./commissions.html">إدارة العمولات</a><a href="./warehouse-admin.html">المخزون والتوزيع</a><a href="./returns.html">المرتجعات والتسويات</a><a href="./users.html">النظام والصلاحيات</a></aside><div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="admin-drawer" id="adminDrawer" aria-label="أقسام لوحة الأدمن"><div class="drawer-head"><b>أقسام DEVANTO</b><button id="closeDrawer" aria-label="إغلاق القائمة">×</button></div><a href="./admin.html">الرئيسية ومركز المتابعة</a><a href="./customers-admin.html">العملاء والحسابات</a><a href="./models.html">إدارة الموديلات</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./pricing-admin.html">الأسعار والخصومات</a><a href="./sales.html">إدارة المبيعات</a><a href="./commissions.html">إدارة العمولات</a><a href="./warehouse-admin.html">المخزون والتوزيع</a><a href="./returns.html">المرتجعات والتسويات</a><a href="./users.html">النظام والصلاحيات</a><div class="drawer-tools-section"><div class="drawer-tools-title">أدوات الإدارة</div><button type="button" class="drawer-action refresh-action" id="refresh">↻ تحديث البيانات</button><div id="adminUtilityTools" aria-label="الأدوات الإضافية"></div><button type="button" class="drawer-action logout-action" id="logout">⇥ خروج</button></div></aside><div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="footer">DEVANTO — لوحة مسؤول النظام · صلاحيات القراءة محكومة بسياسات Supabase RLS</div>
 </main>
 <script>
@@ -272,12 +272,13 @@ async function loadDashboard(){
  }
 }
 const drawer=document.getElementById("adminDrawer"),backdrop=document.getElementById("drawerBackdrop");
-function openDrawer(){drawer.classList.add("open");backdrop.classList.add("show");}
-function closeDrawer(){drawer.classList.remove("open");backdrop.classList.remove("show");}
+function openDrawer(){drawer.classList.add("open");backdrop.classList.add("show");document.getElementById("menuToggle").setAttribute("aria-expanded","true");}
+function closeDrawer(){drawer.classList.remove("open");backdrop.classList.remove("show");document.getElementById("menuToggle").setAttribute("aria-expanded","false");}
 document.getElementById("menuToggle").addEventListener("click",openDrawer);
 document.getElementById("closeDrawer").addEventListener("click",closeDrawer);
 backdrop.addEventListener("click",closeDrawer);
 drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer));
+document.getElementById("refresh").addEventListener("click",()=>{closeDrawer();loadDashboard();});
 document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 loadDashboard();
