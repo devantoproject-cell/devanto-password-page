@@ -39,7 +39,7 @@
   document.body.append(backdrop,drawer);close.addEventListener("click",hide);backdrop.addEventListener("click",hide);
  }else{
   backdrop=backdrop||document.getElementById("drawerBackdrop");drawer.querySelectorAll("a").forEach(function(a){a.remove()});
-  links.forEach(function(item){var a=document.createElement("a");a.href=item[2];a.textContent=item[1];if(item[3].indexOf(path)>=0)a.setAttribute("aria-current","page");drawer.appendChild(a)});
+  links.forEach(function(item){var a=document.createElement("a");a.href=item[2];a.textContent=item[1];if(item[3].indexOf(path)>=0)a.setAttribute("aria-current","page");var utility=drawer.querySelector(".drawer-tools-section");if(utility)drawer.insertBefore(a,utility);else drawer.appendChild(a)});
  }
  function show(){drawer.classList.add("open");if(backdrop)backdrop.classList.add("show");toggle.setAttribute("aria-expanded","true")}
  function hide(){drawer.classList.remove("open");if(backdrop)backdrop.classList.remove("show");toggle.setAttribute("aria-expanded","false")}
