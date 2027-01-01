@@ -192,7 +192,6 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 <header class="top"><button class="menu-toggle" id="menuToggle" aria-label="فتح قائمة الأقسام">☰</button><div class="top-brand"><div class="brand">DEVANTO</div></div><div class="actions"><button class="light" id="refresh">↻ تحديث</button><button class="danger" id="logout">خروج</button></div></header>
 <main class="wrap">
 <div class="heading"><div><div class="welcome-kicker">مساحة الإدارة</div><h1>مرحبًا بك في DEVANTO</h1><div class="muted" id="today"></div></div><div class="heading-note">نظرة عامة على أداء النظام وحركة العمل</div></div>
-<div id="message" class="notice">جارٍ التحقق من صلاحيات الحساب وتحميل الملخص...</div>
 <section class="grid" id="metrics" aria-live="polite">
 <div class="card metric-card"><span class="metric-icon">👥</span><div class="metric-info"><div class="klabel">العملاء</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">🧾</span><div class="metric-info"><div class="klabel">فواتير البيع</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💳</span><div class="metric-info"><div class="klabel">عمليات التحصيل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📍</span><div class="metric-info"><div class="klabel">الزيارات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">📦</span><div class="metric-info"><div class="klabel">طلبات التحميل</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">↩️</span><div class="metric-info"><div class="klabel">المرتجعات</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⏳</span><div class="metric-info"><div class="klabel">تحصيلات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">⌛</span><div class="metric-info"><div class="klabel">مرتجعات معلّقة</div><div class="number">—</div></div></div><div class="card metric-card"><span class="metric-icon">💰</span><div class="metric-info"><div class="klabel">طلبات صرف العمولات</div><div class="number">—</div></div></div>
 </section>
@@ -212,7 +211,7 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 <nav class="admin-mobile-nav" aria-label="التنقل الرئيسي للأدمن">
 <a class="active" href="./admin.html"><strong>⌂</strong>الرئيسية</a>
 <a href="./commissions.html#salesReport"><strong>▤</strong>التقارير</a>
-<a href="#message"><strong>♢</strong>التنبيهات</a>
+<a href="#salesChart"><strong>▥</strong>المبيعات</a>
 <a href="./users.html"><strong>⚙</strong>الإعدادات</a>
 </nav>
 <aside class="admin-drawer" id="adminDrawer" aria-label="أقسام لوحة الأدمن"><div class="drawer-head"><b>أقسام DEVANTO</b><button id="closeDrawer" aria-label="إغلاق القائمة">×</button></div><a href="./admin.html">الرئيسية ومركز المتابعة</a><a href="./customers-admin.html">العملاء والحسابات</a><a href="./models.html">إدارة الموديلات</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./pricing-admin.html">الأسعار والخصومات</a><a href="./sales.html">إدارة المبيعات</a><a href="./commissions.html">إدارة العمولات</a><a href="./warehouse-admin.html">المخزون والتوزيع</a><a href="./returns.html">المرتجعات والتسويات</a><a href="./users.html">النظام والصلاحيات</a></aside><div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -220,9 +219,9 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 </main>
 <script>
 const client=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");
-const message=document.getElementById("message"),metrics=document.getElementById("metrics");
+const message=null,metrics=document.getElementById("metrics");
 const defs=[["العملاء","customers","👥",null,"./customers-admin.html"],["فواتير البيع","invoices","🧾",null,"./sales.html"],["عمليات التحصيل","collections","💳",null,"./sales.html"],["الزيارات","visits","📍",null,"./visit-sales.html"],["طلبات التحميل","loading_requests","📦",null,"./warehouse-admin.html"],["المرتجعات","returns","↩️",null,"./returns.html"],["تحصيلات معلّقة","collections","⏳","pending","./sales.html"],["مرتجعات معلّقة","returns","⌛","pending","./returns.html"],["طلبات صرف العمولات","commission_payouts","💰",null,"./commissions.html"]];
-function showMessage(t,error=false){message.textContent=t;message.className=error?"notice error":"notice"}
+function showMessage(t,error=false){if(message){message.textContent=t;message.className=error?"notice error":"notice";}}
 async function countRows(table,status){let q=client.from(table).select("id",{count:"exact",head:true});if(status)q=q.eq("status",status);const {count,error}=await q;if(error)throw new Error(table+": "+error.message);return count??0;}
 async function loadSalesChart(){
  const host=document.getElementById("salesChart");
