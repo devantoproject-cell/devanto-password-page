@@ -212,9 +212,9 @@ body{background-color:#f4f8f8!important;background-image:linear-gradient(rgba(24
 <a class="active" href="./admin.html"><strong>⌂</strong>الرئيسية</a>
 <a href="./commissions.html#salesReport"><strong>▤</strong>التقارير</a>
 <a href="#salesChart"><strong>▥</strong>المبيعات</a>
-<a href="./users.html"><strong>⚙</strong>الإعدادات</a>
+<a href="./admin-settings.html"><strong>⚙</strong>الإعدادات</a>
 </nav>
-<aside class="admin-drawer" id="adminDrawer" aria-label="أقسام لوحة الأدمن"><div class="drawer-head"><b>أقسام DEVANTO</b><button id="closeDrawer" aria-label="إغلاق القائمة">×</button></div><a href="./admin.html">الرئيسية ومركز المتابعة</a><a href="./customers-admin.html">العملاء والحسابات</a><a href="./models.html">إدارة الموديلات</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./pricing-admin.html">الأسعار والخصومات</a><a href="./sales.html">إدارة المبيعات</a><a href="./commissions.html">إدارة العمولات</a><a href="./warehouse-admin.html">المخزون والتوزيع</a><a href="./returns.html">المرتجعات والتسويات</a><a href="./users.html">النظام والصلاحيات</a><div class="drawer-tools-section"><div class="drawer-tools-title">أدوات الإدارة</div><button type="button" class="drawer-action refresh-action" id="refresh">↻ تحديث البيانات</button><div id="adminUtilityTools" aria-label="الأدوات الإضافية"></div><button type="button" class="drawer-action logout-action" id="logout">⇥ خروج</button></div></aside><div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="admin-drawer" id="adminDrawer" aria-label="أقسام لوحة الأدمن"><div class="drawer-head"><b>أقسام DEVANTO</b><button id="closeDrawer" aria-label="إغلاق القائمة">×</button></div><a href="./admin.html">الرئيسية ومركز المتابعة</a><a href="./customers-admin.html">العملاء والحسابات</a><a href="./models.html">إدارة الموديلات</a><a href="./catalog-admin.html">إدارة الكتالوج</a><a href="./pricing-admin.html">الأسعار والخصومات</a><a href="./sales.html">إدارة المبيعات</a><a href="./commissions.html">إدارة العمولات</a><a href="./warehouse-admin.html">المخزون والتوزيع</a><a href="./returns.html">المرتجعات والتسويات</a><a href="./users.html">النظام والصلاحيات</a><a href="./admin-settings.html">الإعدادات العامة</a><div class="drawer-tools-section"><div class="drawer-tools-title">أدوات الإدارة</div><button type="button" class="drawer-action refresh-action" id="refresh">↻ تحديث البيانات</button><div id="adminUtilityTools" aria-label="الأدوات الإضافية"></div><button type="button" class="drawer-action logout-action" id="logout">⇥ خروج</button></div></aside><div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="footer">DEVANTO — لوحة مسؤول النظام · صلاحيات القراءة محكومة بسياسات Supabase RLS</div>
 </main>
 <script>
@@ -282,4 +282,4 @@ document.getElementById("refresh").addEventListener("click",()=>{closeDrawer();l
 document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 loadDashboard();
-</script><script src="admin-reference.js?v=2026-12-31-final-ui-1"></script></body></html>
+</script><script src="admin-reference.js?v=2026-12-31-final-ui-1"></script><script src="admin-i18n.js?v=2027-01-01-settings"></script></body></html>
