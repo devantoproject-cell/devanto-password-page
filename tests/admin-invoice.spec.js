@@ -23,6 +23,9 @@ async function installAdminSupabaseMock(page, role="admin") {
    invoice_item_price_overrides:[{invoice_id:invoiceId,variant_id:variantId,base_unit_price:500,entered_unit_price:450,created_at:new Date().toISOString()}],
    collections:[{id:"qa-collection-001",customer_id:customerId,invoice_id:invoiceId,amount:300,method:"cash",wallet_name:null,status:"confirmed",created_at:new Date().toISOString(),confirmed_at:new Date().toISOString(),review_reason:null}],
    sales_discount_requests:[],customer_debt_deferral_requests:[],customer_payment_promises:[],product_model_price_change_log:[],
+   admin_app_settings:[{setting_key:"company_name",setting_value:"DEVANTO QA"},{setting_key:"default_locale",setting_value:"en"}],
+   admin_app_settings_audit:[],
+   operational_rule_versions:[{rule_key:"visit_radius_km",numeric_value:2,effective_from:"2026-12-29",effective_to:null,reason:"QA"},{rule_key:"max_debt_age_months",numeric_value:3,effective_from:"2026-12-29",effective_to:null,reason:"QA"}],
    commission_rate_rules:[{rate_percent:1,effective_from:"2026-12-29",effective_to:null,reason:"اختبار"}],
    commission_accruals:[{id:"qa-accrual-001",rep_user_id:rep.id,collection_amount:300,rate_percent:1,commission_amount:3,confirmed_at:new Date().toISOString(),period_month:"2026-12",payout_id:null}],
    commission_payouts:[],commission_reversals:[],rep_collection_targets:[]
@@ -52,7 +55,7 @@ async function installAdminSupabaseMock(page, role="admin") {
   window.supabase={createClient(){return {
    auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:{user,access_token:"mock-token"}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},
    from:builder,
-   rpc:async(name)=>({data:name==="get_sales_performance_report"||name==="get_customer_collection_report"?sales:[],error:null}),
+   rpc:async(name)=>({data:name==="is_admin"?true:(name==="get_sales_performance_report"||name==="get_customer_collection_report"?sales:[]),error:null}),
    functions:{invoke:async()=>({data:{users:[rep]},error:null})},
    storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:""}}),createSignedUrl:async()=>({data:null,error:null})})}
   }}};
@@ -60,6 +63,20 @@ async function installAdminSupabaseMock(page, role="admin") {
  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js**", route => route.fulfill({status:200,contentType:"application/javascript",body}));
  await page.route("https://*.supabase.co/**", route => route.abort());
 }
+test("admin settings page boots with admin access and loads persisted controls", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/admin-settings.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("#companyName")).toHaveValue("DEVANTO QA");
+ await expect(page.locator("#locale")).toHaveValue("en");
+ await expect(page.locator("#visitRadius")).toHaveValue("2");
+ await expect(page.locator("#debtAge")).toHaveValue("3");
+ await expect(page.locator("#commissionRate")).toHaveValue("1");
+ await expect(page.locator("#auditHistory")).toContainText("No changes yet.");
+ expect(errors).toEqual([]);
+});
+
 test("admin settings page exposes guarded, versioned controls without changing invoice numbering", async ({ request }) => {
  const response=await request.get("admin-settings.html");
  expect(response.status()).toBe(200);
