@@ -77,6 +77,8 @@ test("admin settings page exposes guarded, versioned controls without changing i
  expect(html).toContain("invoicePrefix");
  expect(html).toMatch(/id="invoicePrefix"[^>]*disabled/);
  expect(html).toContain("لا تعدّل السجلات التاريخية");
+ const localeResponse=await request.get("admin-i18n.js");expect(localeResponse.status()).toBe(200);const localeScript=await localeResponse.text();
+ expect(localeScript).toContain("General settings saved.");expect(localeScript).toContain("Could not save operational rules:");expect(localeScript).toContain("Both rules were saved in one transaction.");expect(localeScript).toContain("No changes yet.");
  const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/i.test(m[1])&&!/\btype\s*=["']module["']/i.test(m[1]));
  for(const [i,match] of scripts.entries()) expect(()=>new vm.Script(match[2],{filename:"admin-settings.html#"+(i+1)})).not.toThrow();
 });
