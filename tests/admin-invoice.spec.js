@@ -205,7 +205,8 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
- await page.waitForFunction(()=>document.querySelectorAll("#adminDrawer > a").length===11 && document.querySelector("#adminDrawer > a")?.textContent.includes("1. مركز المعلومات والمتابعة"));
+ await expect(page.locator("#adminDrawer > a")).toHaveCount(11);
+ await expect(page.locator("#adminDrawer > a").first()).toContainText("1. مركز المعلومات والمتابعة");
  await page.locator("#menuToggle").click();
  const labels=await page.locator("#adminDrawer > a").allTextContents();
  expect(labels).toEqual([
