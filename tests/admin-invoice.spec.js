@@ -297,7 +297,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
     if(path==="customers-list.html"){
       expect(await screenPage.locator("#search").isVisible()).toBeTruthy();
       await expect(screenPage.locator("#rows .customer-link")).toContainText("عميل اختبار DEVANTO");
-      await expect(screenPage.locator("#rows .status.active")).toContainText("نشط");
+      await expect(screenPage.locator("#rows .status.active")).toContainText((await screenPage.locator("html").getAttribute("lang"))==="en"?"Active":"نشط");
       await screenPage.locator("#search").fill("CUS-QA-001");
       await expect(screenPage.locator("#rows .customer-link")).toHaveCount(1);
       await screenPage.locator("#search").fill("لا يوجد عميل");
