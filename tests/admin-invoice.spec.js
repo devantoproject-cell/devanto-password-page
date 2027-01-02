@@ -77,7 +77,7 @@ test("admin settings page exposes guarded, versioned controls without changing i
  expect(html).toContain("invoicePrefix");
  expect(html).toMatch(/id="invoicePrefix"[^>]*disabled/);
  expect(html).toContain("لا تعدّل السجلات التاريخية");
- const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\\bsrc\\s*=/i.test(m[1])&&!/\\btype\\s*=["']module["']/i.test(m[1]));
+ const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/i.test(m[1])&&!/\btype\s*=["']module["']/i.test(m[1]));
  for(const [i,match] of scripts.entries()) expect(()=>new vm.Script(match[2],{filename:"admin-settings.html#"+(i+1)})).not.toThrow();
 });
 
