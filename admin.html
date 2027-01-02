@@ -279,7 +279,6 @@ document.getElementById("closeDrawer").addEventListener("click",closeDrawer);
 backdrop.addEventListener("click",closeDrawer);
 drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer));
 document.getElementById("refresh").addEventListener("click",()=>{closeDrawer();loadDashboard();});
-document.getElementById("refresh").addEventListener("click",loadDashboard);
 document.getElementById("logout").addEventListener("click",async()=>{await client.auth.signOut();location.replace("./app.html");});
 loadDashboard();
 </script><script src="admin-reference.js?v=2026-12-31-final-ui-1"></script></body></html>
