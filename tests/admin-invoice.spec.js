@@ -67,6 +67,8 @@ test("dashboard welcome logo stays beside the title instead of overlapping it", 
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("html")).toHaveAttribute("lang","en");await expect(page.locator("#salesChartTitle")).toContainText("Sales activity");
+ await expect(page.locator("#today")).not.toContainText(/[٠-٩]/);await expect(page.locator("#metrics .number").first()).not.toContainText(/[٠-٩]/);
  const logoStyle=await page.locator(".heading").evaluate(el=>{const s=getComputedStyle(el,"::after");return {position:s.position,width:s.width,height:s.height,layout:getComputedStyle(el).display}});
  expect(logoStyle.layout).toBe("flex");expect(logoStyle.position).toBe("static");
  expect(logoStyle.width).toBe("48px");
