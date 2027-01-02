@@ -6,12 +6,13 @@ create or replace function public.current_operational_rule_value(
 ) returns numeric
 language sql
 stable
-security invoker
+security definer
 set search_path = ''
 as $$
   select v.numeric_value
   from public.operational_rule_versions v
-  where v.rule_key = p_rule_key
+  where p_rule_key in ('visit_radius_km', 'max_debt_age_months')
+    and v.rule_key = p_rule_key
     and v.effective_from <= p_as_of
     and (v.effective_to is null or v.effective_to >= p_as_of)
   order by v.effective_from desc
