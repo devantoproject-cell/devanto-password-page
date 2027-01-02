@@ -1234,3 +1234,9 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
 
 /* Header logout/refresh actions now live in the shared admin drawer. */
 header.top #logout,header.top #refresh,.top #logout,.top #refresh{display:none!important}
+
+/* Secondary admin pages: logo stays at the far left and shared menu at the far right. */
+header.top,.top{direction:ltr!important;justify-content:space-between!important}
+header.top>div:first-child,.top>div:first-child{order:0!important;margin-right:auto!important}
+header.top .actions,.top .actions{order:1!important}
+header.top .dv-admin-menu-toggle,.top .dv-admin-menu-toggle{order:2!important;margin-left:10px!important;margin-right:0!important;flex:0 0 42px!important}
