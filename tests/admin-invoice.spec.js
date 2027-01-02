@@ -85,7 +85,7 @@ test("shared admin productivity tools live inside the sidebar on secondary pages
  await expect(page.locator("#dvAdminDrawer [data-dv-refresh]")).toBeAttached();
  await expect(page.locator("#dvAdminDrawer [data-dv-logout]")).toBeAttached();
  await expect(page.locator("#adminUtilityTools .dv-tools-bar")).toBeAttached();
- await expect(page.locator("#adminUtilityTools .dv-tools-bar button")).toHaveCount(7);
+ await expect(page.locator("#adminUtilityTools .dv-tools > *")).toHaveCount(7);
  await expect(page.locator("body > .dv-tools-bar")).toHaveCount(0);
  await expect(page.locator("header.top #logout")).toBeHidden();
  const headerOrder=await page.locator("header.top").evaluate(el=>({brand:el.querySelector(".brand").getBoundingClientRect().left,menu:el.querySelector(".dv-admin-menu-toggle").getBoundingClientRect().left,width:el.getBoundingClientRect().width}));
