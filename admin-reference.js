@@ -37,6 +37,14 @@
   var head=document.createElement("div");head.className="drawer-head";var title=document.createElement("b");title.textContent="قائمة DEVANTO";
   var close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","إغلاق القائمة");head.append(title,close);drawer.appendChild(head);
   links.forEach(function(item){var a=document.createElement("a");a.href=item[2];a.textContent=item[1];if(item[3].indexOf(path)>=0)a.setAttribute("aria-current","page");drawer.appendChild(a)});
+  if(path!=="visit-sales.html"){
+   var toolsSection=document.createElement("section");toolsSection.className="drawer-tools-section";
+   var toolsTitle=document.createElement("div");toolsTitle.className="drawer-tools-title";toolsTitle.textContent="أدوات الإدارة";
+   var refresh=document.createElement("button");refresh.type="button";refresh.className="drawer-action refresh-action";refresh.setAttribute("data-dv-refresh","");refresh.textContent="↻ تحديث البيانات";
+   var utility=document.createElement("div");utility.id="adminUtilityTools";utility.setAttribute("aria-label","الأدوات الإضافية");
+   var logout=document.createElement("button");logout.type="button";logout.className="drawer-action logout-action";logout.setAttribute("data-dv-logout","");logout.textContent="⇥ خروج";
+   toolsSection.append(toolsTitle,refresh,utility,logout);drawer.appendChild(toolsSection);
+  }
   document.body.append(backdrop,drawer);close.addEventListener("click",hide);backdrop.addEventListener("click",hide);
  }else{
   backdrop=backdrop||document.getElementById("drawerBackdrop");drawer.querySelectorAll("a").forEach(function(a){a.remove()});
@@ -46,6 +54,10 @@
  function hide(){drawer.classList.remove("open");if(backdrop)backdrop.classList.remove("show");toggle.setAttribute("aria-expanded","false")}
  if(!hasExistingDrawer)toggle.addEventListener("click",function(){drawer.classList.contains("open")?hide():show()});
  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",hide)});
+ var drawerRefresh=drawer.querySelector("[data-dv-refresh]");
+ if(drawerRefresh)drawerRefresh.addEventListener("click",function(){location.reload()});
+ var drawerLogout=drawer.querySelector("[data-dv-logout]");
+ if(drawerLogout)drawerLogout.addEventListener("click",async function(){drawerLogout.disabled=true;drawerLogout.textContent="جارٍ الخروج...";try{if(window.supabase&&window.supabase.createClient){var authClient=window.supabase.createClient("https://zigmswmjgfriacjgafiu.supabase.co","sb_publishable_M1xG2A-QbzfplHrLIflfTw_MThChWFC");await authClient.auth.signOut()}}catch(_){}location.href="./app.html"});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")hide()});
  var mobileNav=document.querySelector(".dv-admin-mobile-nav");
  if(mobileNav){
