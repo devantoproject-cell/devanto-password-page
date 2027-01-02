@@ -60,6 +60,27 @@ async function installAdminSupabaseMock(page, role="admin") {
  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js**", route => route.fulfill({status:200,contentType:"application/javascript",body}));
  await page.route("https://*.supabase.co/**", route => route.abort());
 }
+test("admin settings page exposes guarded, versioned controls without changing invoice numbering", async ({ request }) => {
+ const response=await request.get("admin-settings.html");
+ expect(response.status()).toBe(200);
+ const html=await response.text();
+ for(const id of ["companyName","locale","theme","saveGeneral","visitRadius","visitDate","debtAge","debtDate","ruleReason","saveRules","commissionRate","commissionDate","commissionReason","saveCommission","auditHistory"]) {
+  expect(html,'settings control '+id).toContain('id="'+id+'"');
+ }
+ expect(html).toContain("client.auth.getSession()");
+ expect(html).toContain("client.rpc('is_admin')");
+ expect(html).toContain("admin_set_operational_rules");
+ expect(html).toContain("set_commission_rate");
+ expect(html).toContain("localStorage.setItem('devanto-locale'");
+ expect(html).toContain("localStorage.setItem('devanto-theme'");
+ expect(html).toContain(':root[data-theme="dark"] .panel');
+ expect(html).toContain("invoicePrefix");
+ expect(html).toMatch(/id="invoicePrefix"[^>]*disabled/);
+ expect(html).toContain("لا تعدّل السجلات التاريخية");
+ const scripts=[...html.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc\\s*=/i.test(m[1])&&!/\\btype\\s*=\\s*["']module["']/i.test(m[1]));
+ for(const [i,match] of scripts.entries()) expect(()=>new vm.Script(match[2],{filename:"admin-settings.html#"+(i+1)})).not.toThrow();
+});
+
 test("admin pages load the DEVANTO stylesheet and official logo", async ({ request }) => {
  for(const path of adminPages){const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();expect(html,path+" stylesheet").toContain("devanto-brand.css");expect(html,path+" brand element").toMatch(/class=["'][^"']*\bbrand\b/);}
  const css=await request.get("devanto-brand.css");expect(css.status()).toBe(200);expect(await css.text()).toContain("--dv-teal:#12b8b0");
