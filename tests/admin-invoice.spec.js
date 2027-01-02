@@ -77,6 +77,8 @@ test("shared admin productivity tools live inside the sidebar on secondary pages
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/models.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("html")).toHaveAttribute("lang","en");
+ await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Customers");await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Sales");await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Warehouse");await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Sections");
  await expect(page.locator("#dvAdminDrawer .drawer-tools-section")).toBeAttached();
  await expect(page.locator("#dvAdminDrawer [data-dv-refresh]")).toBeAttached();
  await expect(page.locator("#dvAdminDrawer [data-dv-logout]")).toBeAttached();
