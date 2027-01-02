@@ -206,10 +206,23 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
  await expect(page.locator("#adminDrawer > a")).toHaveCount(11);
- await expect(page.locator("#adminDrawer > a").first()).toContainText("1. مركز المعلومات والمتابعة");
+ await expect(page.locator("#adminDrawer > a").first()).toContainText(/1\\. (مركز المعلومات والمتابعة|Information & Monitoring Center)/);
  await page.locator("#menuToggle").click();
  const labels=await page.locator("#adminDrawer > a").allTextContents();
- expect(labels).toEqual([
+ const locale=await page.locator("html").getAttribute("lang");
+ const expected=locale==="en"?[
+  "1. Information & Monitoring Center",
+  "2. Customer & Account Management",
+  "3. Model Management",
+  "4. Catalog Management",
+  "5. Pricing & Discounts",
+  "6. Sales Management",
+  "7. Commissions",
+  "8. Inventory & Distribution",
+  "9. Returns & Adjustments",
+  "10. System & Permissions",
+  "General Settings"
+ ]:[
   "1. مركز المعلومات والمتابعة",
   "2. إدارة العملاء والحسابات",
   "3. إدارة الموديلات",
@@ -221,7 +234,8 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
   "9. المرتجعات والتسويات",
   "10. إدارة النظام والصلاحيات",
   "الإعدادات العامة"
- ]);
+ ];
+ expect(labels).toEqual(expected);
  await page.goto("http://127.0.0.1:4173/warehouse-admin.html",{waitUntil:"domcontentloaded"});
  for(const tab of ["inventory","factoryReturns","factoryCreate","factoryOpening"]){
   await expect(page.locator('.tabs button[data-tab="'+tab+'"]')).toBeVisible();
