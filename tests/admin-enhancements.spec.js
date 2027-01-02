@@ -78,6 +78,7 @@ test.describe("DEVANTO admin productivity layer on real admin page", () => {
   test.beforeEach(async ({ page }) => {
     await mockAdminSession(page);
     await page.goto("/admin.html");
+    await page.locator("#menuToggle").click();
     await expect(page.getByRole("button", { name: /بحث شامل/ })).toBeVisible();
   });
 
@@ -108,7 +109,7 @@ test.describe("DEVANTO admin productivity layer on real admin page", () => {
   test("toggles and persists the dark theme on the real admin page", async ({ page }) => {
     await page.getByRole("button", { name: "تبديل الوضع الليلي" }).click();
     await expect(page.locator("body")).toHaveClass(/dv-dark-mode/);
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("devanto-admin-theme"))).toBe("dark");
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("devanto-theme"))).toBe("dark");
     await page.reload();
     await expect(page.locator("body")).toHaveClass(/dv-dark-mode/);
   });
