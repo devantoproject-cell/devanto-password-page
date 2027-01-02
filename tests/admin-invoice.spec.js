@@ -75,6 +75,18 @@ test("dashboard welcome logo stays beside the title instead of overlapping it", 
  expect(logoStyle.height).toBe("48px");
 });
 
+test("Arabic admin mode keeps RTL layout and English numerals", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ await page.addInitScript(()=>localStorage.setItem("devanto-locale","ar"));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("html")).toHaveAttribute("lang","ar");
+ await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+ await expect(page.locator("#today")).not.toContainText(/[٠-٩]/);
+ await expect(page.locator("#metrics .number").first()).not.toContainText(/[٠-٩]/);
+ await expect(page.locator("#salesChartTitle")).toContainText("حركة المبيعات");
+});
+
 test("shared admin productivity tools live inside the sidebar on secondary pages", async ({ page }) => {
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
