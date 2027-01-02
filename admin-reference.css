@@ -1164,3 +1164,81 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
     margin-top:auto!important;padding-top:22px!important;
   }
 }
+
+
+/* DEVANTO final requested UI refinements — 2026-12-31 */
+.heading:after{
+ content:""!important;
+ background-color:rgba(255,255,255,.2)!important;
+ background-image:url("assets/devanto-logo.webp")!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+ background-size:contain!important;
+ padding:5px!important;
+ border:1px solid rgba(255,255,255,.28)!important;
+}
+.heading:after{font-size:0!important;color:transparent!important}
+
+/* Customer actions: complete, compact frame around every action control */
+@media(max-width:700px){
+ .tablebox tbody td:nth-child(10){
+  grid-column:1/-1!important;
+  padding:8px!important;
+  border:1px solid #d7e5e8!important;
+  border-radius:12px!important;
+  background:#f9fcfc!important;
+ }
+ .tablebox tbody td:nth-child(10):before{margin:0 0 7px!important}
+ .tablebox .row-actions{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;min-width:0!important;
+  gap:6px!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+ }
+ .tablebox .row-actions button,.tablebox .row-actions select{
+  width:100%!important;min-width:0!important;max-width:none!important;
+  min-height:34px!important;padding:6px 7px!important;
+  border-radius:9px!important;font-size:10px!important;
+ }
+}
+
+/* Model color choices: a true-color swatch on every option */
+#colors .choice{
+ position:relative!important;display:inline-flex!important;align-items:center!important;
+ gap:8px!important;min-height:42px!important;padding:8px 11px!important;
+ border:1px solid #dce5e8!important;border-radius:11px!important;
+ background:#fff!important;color:#26383b!important;
+ font-weight:800!important;box-shadow:0 2px 7px rgba(18,42,45,.045)!important;
+}
+#colors .choice:before{
+ content:""!important;display:inline-block!important;flex:0 0 17px!important;
+ width:17px!important;height:17px!important;border-radius:50%!important;
+ background:#9aa5a8!important;border:1px solid rgba(0,0,0,.16)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)!important;
+}
+#colors .choice:has(input[value="أسود"]):before{background:#17191c!important}
+#colors .choice:has(input[value="أبيض"]):before{background:#fff!important;border:1px solid #9ba9ad!important}
+#colors .choice:has(input[value="كحلي"]):before{background:#172b55!important}
+#colors .choice:has(input[value="رمادي"]):before{background:#858b91!important}
+#colors .choice:has(input[value="زيتي"]):before{background:#65734b!important}
+#colors .choice:has(input[value="بيج"]):before{background:#d8c5a2!important}
+#colors .choice:has(input[value="أحمر"]):before{background:#d62828!important}
+#colors .choice:has(input[value="نبيتي"]):before{background:#701c36!important}
+#colors .choice:has(input[value="أزرق"]):before{background:#2374c6!important}
+#colors .choice:has(input[value="بني"]):before{background:#79513a!important}
+#colors .choice:has(input[value="أصفر"]):before{background:#f4ce35!important}
+#colors .choice:has(input[id="otherToggle"]):before{background:conic-gradient(#e53935 0 25%,#fdd835 0 50%,#43a047 0 75%,#1e88e5 0)!important}
+#colors .choice:has(input:checked){border-color:#079b95!important;background:#e9f9f8!important;box-shadow:0 0 0 2px rgba(7,155,149,.13)!important}
+#colors .choice input{accent-color:#079b95!important;width:16px!important;height:16px!important;min-height:16px!important;margin:0!important}
+
+/* Header logout/refresh actions now live in the shared admin drawer. */
+header.top #logout,header.top #refresh,.top #logout,.top #refresh{display:none!important}
+
+/* Secondary admin pages: logo stays at the far left and shared menu at the far right. */
+header.top,.top{direction:ltr!important;justify-content:space-between!important}
+header.top>div:first-child,.top>div:first-child{order:0!important;margin-right:auto!important}
+header.top .actions,.top .actions{order:1!important}
+header.top .dv-admin-menu-toggle,.top .dv-admin-menu-toggle{order:2!important;margin-left:10px!important;margin-right:0!important;flex:0 0 42px!important}
+
+header.top>div:first-of-type,.top>div:first-of-type{justify-content:flex-start!important;margin-right:auto!important}

@@ -23,6 +23,9 @@ async function installAdminSupabaseMock(page, role="admin") {
    invoice_item_price_overrides:[{invoice_id:invoiceId,variant_id:variantId,base_unit_price:500,entered_unit_price:450,created_at:new Date().toISOString()}],
    collections:[{id:"qa-collection-001",customer_id:customerId,invoice_id:invoiceId,amount:300,method:"cash",wallet_name:null,status:"confirmed",created_at:new Date().toISOString(),confirmed_at:new Date().toISOString(),review_reason:null}],
    sales_discount_requests:[],customer_debt_deferral_requests:[],customer_payment_promises:[],product_model_price_change_log:[],
+   admin_app_settings:[{setting_key:"company_name",setting_value:"DEVANTO QA"},{setting_key:"default_locale",setting_value:"en"}],
+   admin_app_settings_audit:[],
+   operational_rule_versions:[{rule_key:"visit_radius_km",numeric_value:2,effective_from:"2026-12-29",effective_to:null,reason:"QA"},{rule_key:"max_debt_age_months",numeric_value:3,effective_from:"2026-12-29",effective_to:null,reason:"QA"}],
    commission_rate_rules:[{rate_percent:1,effective_from:"2026-12-29",effective_to:null,reason:"اختبار"}],
    commission_accruals:[{id:"qa-accrual-001",rep_user_id:rep.id,collection_amount:300,rate_percent:1,commission_amount:3,confirmed_at:new Date().toISOString(),period_month:"2026-12",payout_id:null}],
    commission_payouts:[],commission_reversals:[],rep_collection_targets:[]
@@ -52,7 +55,7 @@ async function installAdminSupabaseMock(page, role="admin") {
   window.supabase={createClient(){return {
    auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:{user,access_token:"mock-token"}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},
    from:builder,
-   rpc:async(name)=>({data:name==="get_sales_performance_report"||name==="get_customer_collection_report"?sales:[],error:null}),
+   rpc:async(name)=>({data:name==="is_admin"?true:(name==="get_sales_performance_report"||name==="get_customer_collection_report"?sales:[]),error:null}),
    functions:{invoke:async()=>({data:{users:[rep]},error:null})},
    storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:""}}),createSignedUrl:async()=>({data:null,error:null})})}
   }}};
@@ -60,6 +63,94 @@ async function installAdminSupabaseMock(page, role="admin") {
  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js**", route => route.fulfill({status:200,contentType:"application/javascript",body}));
  await page.route("https://*.supabase.co/**", route => route.abort());
 }
+test("dashboard welcome logo stays beside the title instead of overlapping it", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ await page.addInitScript(()=>localStorage.setItem("devanto-locale","en"));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("html")).toHaveAttribute("lang","en");await expect(page.locator("#salesChartTitle")).toContainText("Sales activity");
+ await expect(page.locator("#today")).toContainText(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/);await expect(page.locator("#today")).not.toContainText(/[٠-٩]/);await expect(page.locator("#metrics .number").first()).not.toContainText(/[٠-٩]/);
+ const logoStyle=await page.locator(".heading").evaluate(el=>{const s=getComputedStyle(el,"::after");return {position:s.position,width:s.width,height:s.height,layout:getComputedStyle(el).display}});
+ expect(logoStyle.layout).toBe("flex");expect(logoStyle.position).toBe("static");
+ expect(logoStyle.width).toBe("48px");
+ expect(logoStyle.height).toBe("48px");
+});
+
+test("Arabic admin mode keeps RTL layout and English numerals", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ await page.addInitScript(()=>localStorage.setItem("devanto-locale","ar"));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("html")).toHaveAttribute("lang","ar");
+ await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+ await expect(page.locator("#today")).not.toContainText(/[٠-٩]/);
+ await expect(page.locator("#metrics .number").first()).not.toContainText(/[٠-٩]/);
+ await expect(page.locator("#salesChartTitle")).toContainText("حركة المبيعات");
+});
+
+test("shared admin productivity tools live inside the sidebar on secondary pages", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/models.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("html")).toHaveAttribute("lang","en");
+ await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Customers");await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Sales");await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Warehouse");await expect(page.locator(".dv-admin-mobile-nav")).toContainText("Sections");
+ await expect(page.locator("#dvAdminDrawer .drawer-tools-section")).toBeAttached();
+ await expect(page.locator("#dvAdminDrawer [data-dv-refresh]")).toBeAttached();
+ await expect(page.locator("#dvAdminDrawer [data-dv-logout]")).toBeAttached();
+ await expect(page.locator("#adminUtilityTools .dv-tools-bar")).toBeAttached();
+ await expect(page.locator("#adminUtilityTools .dv-tools > *")).toHaveCount(7);
+ await expect(page.locator("body > .dv-tools-bar")).toHaveCount(0);
+ await expect(page.locator("header.top #logout")).toBeHidden();
+ const headerOrder=await page.locator("header.top").evaluate(el=>({brand:el.querySelector(".brand").getBoundingClientRect().left,menu:el.querySelector(".dv-admin-menu-toggle").getBoundingClientRect().left,width:el.getBoundingClientRect().width}));
+ expect(headerOrder.brand).toBeLessThan(60);expect(headerOrder.menu).toBeGreaterThan(headerOrder.width-60);
+ await page.locator(".dv-admin-menu-toggle").click();
+ await expect(page.locator("#dvAdminDrawer")).toHaveClass(/open/);
+});
+
+test("admin settings page boots with admin access and loads persisted controls", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/admin-settings.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("#companyName")).toHaveValue("DEVANTO QA");
+ await expect(page.locator("#locale")).toHaveValue("en");
+ await expect(page.locator("#visitRadius")).toHaveValue("2");
+ await expect(page.locator("#debtAge")).toHaveValue("3");
+ await expect(page.locator("#commissionRate")).toHaveValue("1");
+ await expect(page.locator("#auditHistory")).toContainText("No changes yet.");
+ await page.locator("#locale").selectOption("ar");await page.locator("#theme").selectOption("dark");await page.locator("#saveGeneral").click();
+ await expect(page.locator("html")).toHaveAttribute("lang","ar");
+ await expect.poll(()=>page.locator("html").evaluate(el=>el.dataset.theme)).toBe("dark");
+ expect(await page.evaluate(()=>localStorage.getItem("devanto-locale"))).toBe("ar");
+ expect(await page.evaluate(()=>localStorage.getItem("devanto-theme"))).toBe("dark");
+ expect(errors).toEqual([]);
+});
+
+test("admin settings page exposes guarded, versioned controls without changing invoice numbering", async ({ request }) => {
+ const response=await request.get("admin-settings.html");
+ expect(response.status()).toBe(200);
+ const html=await response.text();
+ for(const id of ["companyName","locale","theme","saveGeneral","visitRadius","visitDate","debtAge","debtDate","ruleReason","saveRules","commissionRate","commissionDate","commissionReason","saveCommission","auditHistory"]) {
+  expect(html,'settings control '+id).toContain('id="'+id+'"');
+ }
+ expect(html).toContain("client.auth.getSession()");
+ expect(html).toContain("client.rpc('is_admin')");
+ expect(html).toContain("admin_set_operational_rules");
+ expect(html).toContain("set_commission_rate");
+ expect(html).toContain("localStorage.setItem('devanto-locale'");
+ expect(html).toContain("localStorage.setItem('devanto-theme'");
+ expect(html).toContain(':root[data-theme="dark"] .panel');
+ expect(html).toContain("invoicePrefix");
+ expect(html).toMatch(/id="invoicePrefix"[^>]*disabled/);
+ expect(html).toContain("لا تعدّل السجلات التاريخية");
+ const localeResponse=await request.get("admin-i18n.js");expect(localeResponse.status()).toBe(200);const localeScript=await localeResponse.text();
+ expect(localeScript).toContain("General settings saved.");expect(localeScript).toContain("Could not save operational rules:");expect(localeScript).toContain("Both rules were saved in one transaction.");expect(localeScript).toContain("No changes yet.");
+ const runtimeRules=await request.get("supabase/migrations/20270102120000_apply_operational_rules_to_runtime.sql");expect(runtimeRules.status()).toBe(200);const rulesSql=await runtimeRules.text();
+ expect(rulesSql).toContain("current_operational_rule_value");expect(rulesSql).toContain("v_radius_meters");expect(rulesSql).toContain("apply_operational_credit_due_date");expect(rulesSql).toContain("customer_debt_open_items");expect(rulesSql).toContain("make_interval(months");
+ const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/i.test(m[1])&&!/\btype\s*=["']module["']/i.test(m[1]));
+ for(const [i,match] of scripts.entries()) expect(()=>new vm.Script(match[2],{filename:"admin-settings.html#"+(i+1)})).not.toThrow();
+});
+
 test("admin pages load the DEVANTO stylesheet and official logo", async ({ request }) => {
  for(const path of adminPages){const response=await request.get(path);expect(response.status(),path).toBe(200);const html=await response.text();expect(html,path+" stylesheet").toContain("devanto-brand.css");expect(html,path+" brand element").toMatch(/class=["'][^"']*\bbrand\b/);}
  const css=await request.get("devanto-brand.css");expect(css.status()).toBe(200);expect(await css.text()).toContain("--dv-teal:#12b8b0");
@@ -147,10 +238,25 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
- await page.waitForFunction(()=>document.querySelectorAll("#adminDrawer a").length===10 && document.querySelector("#adminDrawer a")?.textContent.includes("1. مركز المعلومات والمتابعة"));
+ await expect(page.locator("html")).toHaveAttribute("lang","en");
+ await expect(page.locator("#adminDrawer > a")).toHaveCount(11);
+ await expect(page.locator("#adminDrawer > a").first()).toContainText(/1\. (مركز المعلومات والمتابعة|Information & Monitoring Center)/);
  await page.locator("#menuToggle").click();
- const labels=await page.locator("#adminDrawer a").allTextContents();
- expect(labels).toEqual([
+ const labels=await page.locator("#adminDrawer > a").allTextContents();
+ const locale=await page.locator("html").getAttribute("lang");
+ const expected=locale==="en"?[
+  "1. Information & Monitoring Center",
+  "2. Customer & Account Management",
+  "3. Model Management",
+  "4. Catalog Management",
+  "5. Pricing & Discounts",
+  "6. Sales Management",
+  "7. Commissions",
+  "8. Inventory & Distribution",
+  "9. Returns & Adjustments",
+  "10. System & Permissions",
+  "General Settings"
+ ]:[
   "1. مركز المعلومات والمتابعة",
   "2. إدارة العملاء والحسابات",
   "3. إدارة الموديلات",
@@ -160,8 +266,10 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
   "7. إدارة العمولات",
   "8. إدارة المخزون والتوزيع",
   "9. المرتجعات والتسويات",
-  "10. إدارة النظام والصلاحيات"
- ]);
+  "10. إدارة النظام والصلاحيات",
+  "الإعدادات العامة"
+ ];
+ expect(labels).toEqual(expected);
  await page.goto("http://127.0.0.1:4173/warehouse-admin.html",{waitUntil:"domcontentloaded"});
  for(const tab of ["inventory","factoryReturns","factoryCreate","factoryOpening"]){
   await expect(page.locator('.tabs button[data-tab="'+tab+'"]')).toBeVisible();
@@ -180,7 +288,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
     await screenPage.locator("body").waitFor({state:"visible"});
     await screenPage.waitForFunction(()=>document.fonts.status==="loaded");
     await screenPage.waitForFunction(()=>document.fonts.status==="loaded");
-    if(path==="admin.html") await screenPage.waitForFunction(()=>document.querySelector("#metrics .metric-card") && document.querySelector("#message")?.textContent.includes("تم تحديث المؤشرات"));
+    if(path==="admin.html") await screenPage.waitForFunction(()=>document.querySelector("#metrics .metric-card") && document.querySelector("#refresh") && !document.querySelector("#refresh").disabled);
     if(path==="customers-list.html") await screenPage.waitForFunction(()=>document.querySelectorAll("#rows .customer-link").length>0 && document.querySelector("#message")?.textContent.includes("تم تحميل العملاء"));
     if(path==="sales.html") await screenPage.waitForFunction(()=>document.querySelector("#invoiceRows button[data-action='invoice-details']"));
     if(path==="commissions.html") await screenPage.waitForFunction(()=>document.querySelector("#message")?.textContent.includes("تم تحميل بيانات العمولات"));
@@ -202,7 +310,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
     if(path==="customers-list.html"){
       expect(await screenPage.locator("#search").isVisible()).toBeTruthy();
       await expect(screenPage.locator("#rows .customer-link")).toContainText("عميل اختبار DEVANTO");
-      await expect(screenPage.locator("#rows .status.active")).toContainText("نشط");
+      await expect(screenPage.locator("#rows .status.active")).toContainText((await screenPage.locator("html").getAttribute("lang"))==="en"?"Active":"نشط");
       await screenPage.locator("#search").fill("CUS-QA-001");
       await expect(screenPage.locator("#rows .customer-link")).toHaveCount(1);
       await screenPage.locator("#search").fill("لا يوجد عميل");

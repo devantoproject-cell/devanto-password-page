@@ -1,0 +1,131 @@
+/* DEVANTO — six admin centers visual alignment layer
+   Presentation-only overrides. Existing page logic, Supabase calls and permissions stay untouched. */
+:root{
+ --dv6-teal:#12b8b0;--dv6-teal-deep:#087f86;--dv6-ink:#172326;
+ --dv6-muted:#647b83;--dv6-line:#dce8ee;--dv6-surface:#fff;--dv6-bg:#f3f8fa;
+ --dv6-shadow:0 8px 24px rgba(18,48,58,.075);
+}
+html[dir="rtl"] body{
+ background-color:var(--dv6-bg)!important;color:var(--dv6-ink)!important;
+ font-family:Tahoma,Arial,sans-serif!important;
+ background-image:linear-gradient(rgba(243,248,250,.955),rgba(243,248,250,.955)),url("assets/devanto-logo.webp")!important;
+ background-repeat:no-repeat!important;background-position:center center!important;
+ background-size:cover,min(64vw,350px)!important;background-attachment:fixed!important;
+}
+header.top,.top{
+ min-height:68px!important;padding:10px 15px!important;display:flex!important;
+ align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ flex-wrap:wrap!important;background:linear-gradient(112deg,#087f86,#12333c)!important;
+ color:#fff!important;border:0!important;border-bottom:4px solid var(--dv6-teal)!important;
+ box-shadow:0 5px 18px rgba(13,53,63,.13)!important;
+}
+header.top .brand,.top .brand{
+ display:inline-flex!important;align-items:center!important;gap:9px!important;
+ min-height:42px!important;font-size:0!important;font-weight:900!important;
+}
+header.top .brand:before,.top .brand:before{
+ content:""!important;display:block!important;width:48px!important;height:48px!important;
+ background:url("assets/devanto-logo.webp") center/contain no-repeat!important;
+}
+header.top .who,header.top .sub,.top .who,.top .sub{
+ color:#e4fbfa!important;font-size:11px!important;line-height:1.5!important;
+}
+header.top .actions,.top .actions{display:flex!important;align-items:center!important;gap:7px!important}
+.wrap,main.wrap{width:min(100% - 28px,1180px)!important;margin:18px auto!important}
+h1,h2,h3{color:var(--dv6-ink)!important;font-weight:900!important}
+.head,.heading{margin:8px 0 14px!important}
+.head h1,.heading h1{font-size:21px!important;line-height:1.45!important}
+.muted,.hint,.chart-subtitle{color:var(--dv6-muted)!important;line-height:1.8!important}
+.notice,#message,#status{
+ border:1px solid #d7eceb!important;border-radius:13px!important;
+ background:#effafa!important;color:#24565b!important;line-height:1.8!important;
+}
+.error,.notice.error{background:#fff1ef!important;border-color:#f0d3ce!important;color:#923c34!important}
+.panel,.card,.tile,.module,.stat,.metric-card{
+ background:var(--dv6-surface)!important;border:1px solid var(--dv6-line)!important;
+ border-radius:16px!important;box-shadow:var(--dv6-shadow)!important;
+}
+.panel{padding:16px!important;margin:13px 0!important}
+.panel h2{font-size:16px!important;margin:0 0 12px!important}
+button,.btn,.back,.link,input[type=button],input[type=submit]{
+ min-height:39px!important;border-radius:11px!important;font-weight:800!important;
+}
+button,.primary,.back{background:var(--dv6-teal-deep)!important;color:#fff!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid rgba(18,184,176,.35)!important;outline-offset:2px!important;
+}
+input,select,textarea{
+ border:1px solid #cadbe1!important;border-radius:10px!important;
+ background:#fff!important;color:var(--dv6-ink)!important;min-height:40px!important;
+}
+label{color:#49636b!important;font-weight:800!important}
+.tabs{gap:7px!important;margin:13px 0!important}
+.tabs button{background:#e8f3f5!important;color:#31545c!important}
+.tabs button.active{background:var(--dv6-teal-deep)!important;color:#fff!important}
+table{border-collapse:separate!important;border-spacing:0!important;border:1px solid var(--dv6-line)!important;border-radius:12px!important;overflow:hidden!important}
+th{background:#e8f7f8!important;color:#17515a!important;font-weight:900!important}
+td,th{border-bottom:1px solid #e8eff2!important}
+.pill,.state-tag{border-radius:30px!important;background:#e8f7f7!important;color:#087f86!important;font-weight:800!important}
+.footer{color:#81949a!important}
+@media(max-width:700px){
+ html[dir="rtl"] body{background-position:center center,center 53%!important;background-size:cover,min(78vw,285px)!important;padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+ header.top,.top{position:sticky!important;top:0!important;z-index:10010!important;min-height:62px!important;padding:7px 9px!important;gap:6px!important;flex-wrap:nowrap!important}
+ header.top .brand:before,.top .brand:before{width:40px!important;height:40px!important}
+ header.top .who,header.top .sub,.top .who,.top .sub{font-size:9px!important;max-width:145px!important}
+ header.top .actions,.top .actions{gap:4px!important}
+ header.top .actions button,header.top .actions .back,.top .actions button{min-height:34px!important;padding:6px 8px!important;font-size:10px!important}
+ .wrap,main.wrap{width:calc(100% - 18px)!important;margin:11px auto 18px!important}
+ .panel{padding:12px!important;margin:10px 0!important;border-radius:14px!important}
+ .head h1,.heading h1{font-size:18px!important}
+ .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;white-space:nowrap!important;padding:0 0 5px!important}
+ .tabs button{flex:0 0 auto!important;font-size:11px!important;padding:8px 11px!important}
+ .grid,.formgrid,.fieldgrid{grid-template-columns:1fr!important;gap:9px!important}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .stat{padding:10px!important;min-width:0!important}
+ .stat b,.metric{font-size:19px!important}
+ .tablewrap{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+ table{min-width:620px!important;font-size:11px!important}
+ td,th{padding:8px!important}
+ .actions,.actions-row{gap:6px!important}
+ .actions button,.actions-row button{font-size:11px!important;padding:8px 10px!important}
+ .priceform{min-width:720px!important}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Replace the chess-pawn welcome decoration with the official DEVANTO mark. */
+.heading:after{
+ content:""!important;
+ background:rgba(255,255,255,.16) url("assets/devanto-logo.webp") center/78% auto no-repeat!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+ font-size:0!important;color:transparent!important;
+}
+@media(max-width:700px){
+ .heading:after{width:48px!important;height:48px!important;background-size:80% auto!important}
+}
+
+/* Larger official mark at far left; menu at far right. */
+header.top,.top{direction:ltr!important;justify-content:space-between!important}header.top .top-brand,.top .top-brand{order:0!important;margin-right:auto!important;margin-left:0!important}header.top .menu-toggle,.top .menu-toggle{order:1!important;margin-left:auto!important}header.top .brand:before,.top .brand:before{width:62px!important;height:54px!important;flex-basis:62px!important;background-image:url("assets/devanto-logo.webp")!important;background-size:contain!important}@media(max-width:700px){header.top .brand:before,.top .brand:before{width:56px!important;height:48px!important;flex-basis:56px!important}}
+/* Keep the welcome logo in normal flow; the legacy absolute pawn position overlapped the heading. */
+.heading:after{
+ position:static!important;transform:none!important;display:block!important;
+ flex:0 0 54px!important;width:54px!important;height:54px!important;
+ align-self:center!important;margin-inline-start:12px!important;border-radius:14px!important;
+ background:rgba(255,255,255,.16) url("assets/devanto-logo.webp") center/82% auto no-repeat!important;
+}
+@media(max-width:700px){
+ .heading:after{flex-basis:48px!important;width:48px!important;height:48px!important;margin-inline-start:8px!important}
+}
+
+/* The dashboard welcome banner keeps its text and logo on one mobile row. */
+@media(max-width:700px){
+ body:has(#admin-sections) .heading{
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;
+ }
+ body:has(#admin-sections) .heading>div:first-child{flex:1 1 auto!important;min-width:0!important}
+ body:has(#admin-sections) .heading:after{flex:0 0 48px!important;width:48px!important;height:48px!important}
+}
+
+body:has(#admin-sections) .heading{
+ display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;
+}
+body:has(#admin-sections) .heading>div:first-child{flex:1 1 auto!important;min-width:0!important}
