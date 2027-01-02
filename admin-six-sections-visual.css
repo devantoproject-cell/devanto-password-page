@@ -115,3 +115,12 @@ header.top,.top{direction:ltr!important;justify-content:space-between!important}
 @media(max-width:700px){
  .heading:after{flex-basis:48px!important;width:48px!important;height:48px!important;margin-inline-start:8px!important}
 }
+
+/* The dashboard welcome banner keeps its text and logo on one mobile row. */
+@media(max-width:700px){
+ body:has(#admin-sections) .heading{
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;
+ }
+ body:has(#admin-sections) .heading>div:first-child{flex:1 1 auto!important;min-width:0!important}
+ body:has(#admin-sections) .heading:after{flex:0 0 48px!important;width:48px!important;height:48px!important}
+}
