@@ -1231,3 +1231,6 @@ body::before{opacity:.022!important;background-size:min(42vw,230px)!important}
 #colors .choice:has(input[id="otherToggle"]):before{background:conic-gradient(#e53935 0 25%,#fdd835 0 50%,#43a047 0 75%,#1e88e5 0)!important}
 #colors .choice:has(input:checked){border-color:#079b95!important;background:#e9f9f8!important;box-shadow:0 0 0 2px rgba(7,155,149,.13)!important}
 #colors .choice input{accent-color:#079b95!important;width:16px!important;height:16px!important;min-height:16px!important;margin:0!important}
+
+/* Header logout/refresh actions now live in the shared admin drawer. */
+header.top #logout,header.top #refresh,.top #logout,.top #refresh{display:none!important}
