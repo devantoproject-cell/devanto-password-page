@@ -63,6 +63,19 @@ async function installAdminSupabaseMock(page, role="admin") {
  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js**", route => route.fulfill({status:200,contentType:"application/javascript",body}));
  await page.route("https://*.supabase.co/**", route => route.abort());
 }
+test("shared admin productivity tools live inside the sidebar on secondary pages", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/models.html",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("#dvAdminDrawer .drawer-tools-section")).toBeAttached();
+ await expect(page.locator("#dvAdminDrawer [data-dv-refresh]")).toBeAttached();
+ await expect(page.locator("#dvAdminDrawer [data-dv-logout]")).toBeAttached();
+ await expect(page.locator("#adminUtilityTools .dv-tools-bar")).toBeAttached();
+ await expect(page.locator("body > .dv-tools-bar")).toHaveCount(0);
+ await page.locator("#dvAdminMenuToggle").click().catch(async()=>{await page.locator(".dv-admin-menu-toggle").click()});
+ await expect(page.locator("#dvAdminDrawer")).toHaveClass(/open/);
+});
+
 test("admin settings page boots with admin access and loads persisted controls", async ({ page }) => {
  await installAdminSupabaseMock(page,"admin");
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
