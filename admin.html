@@ -229,7 +229,7 @@ async function loadSalesChart(){
   const since=new Date();since.setMonth(since.getMonth()-5);since.setDate(1);since.setHours(0,0,0,0);
   const {data,error}=await client.from("invoices").select("total,status,created_at").eq("status","issued").gte("created_at",since.toISOString()).order("created_at",{ascending:true});
   if(error)throw error;
-  const names=new Intl.DateTimeFormat("ar-EG",{month:"short",timeZone:"Africa/Cairo"});
+  const names=new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-GB":"ar-EG-u-nu-latn",{month:"short",timeZone:"Africa/Cairo"});
   const buckets=[];
   for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setHours(0,0,0,0);d.setMonth(d.getMonth()-i);buckets.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:names.format(d),total:0});}
   const byKey=new Map(buckets.map(x=>[x.key,x]));
@@ -252,9 +252,9 @@ async function loadDashboard(){
   if(userError||!user){showMessage("انتهت الجلسة. برجاء تسجيل الدخول مرة أخرى.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),900);return;}
   const {data:profile,error:profileError}=await client.from("user_roles").select("role,is_active,is_deleted").eq("user_id",user.id).maybeSingle();
   if(profileError||!profile||profile.role!=="admin"||profile.is_active!==true||profile.is_deleted===true){showMessage("هذا القسم مخصص لمسؤول النظام النشط فقط. سيتم إعادتك لصفحة الدخول.",true);await client.auth.signOut();setTimeout(()=>location.replace("./app.html"),1300);return;}
-  document.getElementById("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
+  document.getElementById("today").textContent=new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-GB":"ar-EG-u-nu-latn",{dateStyle:"full",timeZone:"Africa/Cairo"}).format(new Date());
   const values=await Promise.all(defs.map(x=>countRows(x[1],x[3])));
-  metrics.innerHTML=defs.map((x,i)=>'<a class="card metric-card metric-link" href="'+x[4]+'" aria-label="فتح '+x[0]+'"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("ar-EG")+'</div><div class="state">قراءة مباشرة · فتح القسم ←</div></div></a>').join("");
+  metrics.innerHTML=defs.map((x,i)=>'<a class="card metric-card metric-link" href="'+x[4]+'" aria-label="فتح '+x[0]+'"><span class="metric-icon">'+x[2]+'</span><div class="metric-info"><div class="klabel">'+x[0]+'</div><div class="number">'+Number(values[i]).toLocaleString("en-US")+'</div><div class="state">قراءة مباشرة · فتح القسم ←</div></div></a>').join("");
   await loadSalesChart();
   showMessage("تم تحديث المؤشرات وحركة المبيعات. الأرقام قراءة مباشرة فقط؛ لم يتم تعديل أي بيانات.");
   refreshSucceeded=true;
