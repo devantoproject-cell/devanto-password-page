@@ -65,6 +65,7 @@ async function installAdminSupabaseMock(page, role="admin") {
 }
 test("dashboard welcome logo stays beside the title instead of overlapping it", async ({ page }) => {
  await installAdminSupabaseMock(page,"admin");
+ await page.addInitScript(()=>localStorage.setItem("devanto-locale","en"));
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
  await expect(page.locator("html")).toHaveAttribute("lang","en");await expect(page.locator("#salesChartTitle")).toContainText("Sales activity");
