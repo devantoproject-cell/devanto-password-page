@@ -41,8 +41,8 @@
  var panel=document.createElement("section");panel.className="dv-tool-panel";panel.setAttribute("aria-live","polite");document.body.appendChild(panel);
  var close=function(){panel.classList.remove("open");backdrop.classList.remove("open")},open=function(){panel.classList.add("open");backdrop.classList.add("open")};
  backdrop.addEventListener("click",close);document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
- var themeKey="devanto-admin-theme";try{if(localStorage.getItem(themeKey)==="dark")document.body.classList.add("dv-dark-mode")}catch(_){}
- $("[data-theme]",tools).addEventListener("click",function(){document.body.classList.toggle("dv-dark-mode");try{localStorage.setItem(themeKey,document.body.classList.contains("dv-dark-mode")?"dark":"light")}catch(_){}});
+ var themeKey="devanto-theme";try{if(localStorage.getItem(themeKey)==="dark"||(localStorage.getItem(themeKey)==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("dv-dark-mode")}catch(_){}
+ $("[data-theme]",tools).addEventListener("click",function(){document.body.classList.toggle("dv-dark-mode");try{localStorage.setItem(themeKey,document.body.classList.contains("dv-dark-mode")?"dark":"light");document.documentElement.dataset.theme=document.body.classList.contains("dv-dark-mode")?"dark":"light"}catch(_){}});
  var token=function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k)||"{}");if(v.access_token)return v.access_token;if(v.currentSession&&v.currentSession.access_token)return v.currentSession.access_token}}}catch(_){}return null};
  var request=async function(path,extra){var t=token();if(!t)throw new Error("انتهت الجلسة أو تعذر الوصول إليها. سجّل الدخول من جديد.");var r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{headers:Object.assign({apikey:SUPABASE_KEY,Authorization:"Bearer "+t},extra||{})});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+").");return r};
  var api=async function(path){var r=await request(path);return r.json()};
