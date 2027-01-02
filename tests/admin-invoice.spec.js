@@ -100,6 +100,11 @@ test("admin settings page boots with admin access and loads persisted controls",
  await expect(page.locator("#debtAge")).toHaveValue("3");
  await expect(page.locator("#commissionRate")).toHaveValue("1");
  await expect(page.locator("#auditHistory")).toContainText("No changes yet.");
+ await page.locator("#locale").selectOption("ar");await page.locator("#theme").selectOption("dark");await page.locator("#saveGeneral").click();
+ await expect(page.locator("html")).toHaveAttribute("lang","ar");
+ await expect.poll(()=>page.locator("html").evaluate(el=>el.dataset.theme)).toBe("dark");
+ expect(await page.evaluate(()=>localStorage.getItem("devanto-locale"))).toBe("ar");
+ expect(await page.evaluate(()=>localStorage.getItem("devanto-theme"))).toBe("dark");
  expect(errors).toEqual([]);
 });
 
