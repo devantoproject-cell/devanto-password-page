@@ -63,6 +63,16 @@ async function installAdminSupabaseMock(page, role="admin") {
  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js**", route => route.fulfill({status:200,contentType:"application/javascript",body}));
  await page.route("https://*.supabase.co/**", route => route.abort());
 }
+test("dashboard welcome logo stays beside the title instead of overlapping it", async ({ page }) => {
+ await installAdminSupabaseMock(page,"admin");
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
+ const logoStyle=await page.locator(".heading").evaluate(el=>{const s=getComputedStyle(el,"::after");return {position:s.position,width:s.width,height:s.height}});
+ expect(logoStyle.position).toBe("static");
+ expect(logoStyle.width).toBe("48px");
+ expect(logoStyle.height).toBe("48px");
+});
+
 test("shared admin productivity tools live inside the sidebar on secondary pages", async ({ page }) => {
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
