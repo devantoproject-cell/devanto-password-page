@@ -147,7 +147,7 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
  await installAdminSupabaseMock(page,"admin");
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://127.0.0.1:4173/admin.html",{waitUntil:"domcontentloaded"});
- await page.waitForFunction(()=>document.querySelectorAll("#adminDrawer a").length===10 && document.querySelector("#adminDrawer a")?.textContent.includes("1. مركز المعلومات والمتابعة"));
+ await page.waitForFunction(()=>document.querySelectorAll("#adminDrawer a").length===11 && document.querySelector("#adminDrawer a")?.textContent.includes("1. مركز المعلومات والمتابعة"));
  await page.locator("#menuToggle").click();
  const labels=await page.locator("#adminDrawer a").allTextContents();
  expect(labels).toEqual([
@@ -160,7 +160,8 @@ test("the drawer matches all ten dashboard sections and warehouse tabs remain ac
   "7. إدارة العمولات",
   "8. إدارة المخزون والتوزيع",
   "9. المرتجعات والتسويات",
-  "10. إدارة النظام والصلاحيات"
+  "10. إدارة النظام والصلاحيات",
+  "الإعدادات العامة"
  ]);
  await page.goto("http://127.0.0.1:4173/warehouse-admin.html",{waitUntil:"domcontentloaded"});
  for(const tab of ["inventory","factoryReturns","factoryCreate","factoryOpening"]){
@@ -180,7 +181,7 @@ test("approved admin reference screens render real mobile screenshots", async ({
     await screenPage.locator("body").waitFor({state:"visible"});
     await screenPage.waitForFunction(()=>document.fonts.status==="loaded");
     await screenPage.waitForFunction(()=>document.fonts.status==="loaded");
-    if(path==="admin.html") await screenPage.waitForFunction(()=>document.querySelector("#metrics .metric-card") && document.querySelector("#message")?.textContent.includes("تم تحديث المؤشرات"));
+    if(path==="admin.html") await screenPage.waitForFunction(()=>document.querySelector("#metrics .metric-card") && document.querySelector("#refresh") && !document.querySelector("#refresh").disabled);
     if(path==="customers-list.html") await screenPage.waitForFunction(()=>document.querySelectorAll("#rows .customer-link").length>0 && document.querySelector("#message")?.textContent.includes("تم تحميل العملاء"));
     if(path==="sales.html") await screenPage.waitForFunction(()=>document.querySelector("#invoiceRows button[data-action='invoice-details']"));
     if(path==="commissions.html") await screenPage.waitForFunction(()=>document.querySelector("#message")?.textContent.includes("تم تحميل بيانات العمولات"));
