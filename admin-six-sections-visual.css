@@ -124,3 +124,8 @@ header.top,.top{direction:ltr!important;justify-content:space-between!important}
  body:has(#admin-sections) .heading>div:first-child{flex:1 1 auto!important;min-width:0!important}
  body:has(#admin-sections) .heading:after{flex:0 0 48px!important;width:48px!important;height:48px!important}
 }
+
+body:has(#admin-sections) .heading{
+ display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;
+}
+body:has(#admin-sections) .heading>div:first-child{flex:1 1 auto!important;min-width:0!important}
